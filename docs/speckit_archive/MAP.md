@@ -2560,7 +2560,7 @@ Paths after the move: `docs/rules/`, `docs/adr/`, `docs/plans/`, `docs/speckit_a
 | 015-reliability-shortcuts-models-060 | rule quality/code: tests use XCTest or Swift Testing | part: list of tested logic is feature detail | - |
 | 015-reliability-shortcuts-models-061 | archive | - | process note of spec 015 |
 | 015-reliability-shortcuts-models-062 | rule platform/stack: support macOS 15, 26 and higher | whole (same as constitution rule) | - |
-| 015-reliability-shortcuts-models-063 | rule platform/stack: add new files to project.pbxproj and keep project.yml in sync | whole | - |
+| 015-reliability-shortcuts-models-063 | rule platform/stack: the Xcode project is generated from project.yml | whole | - |
 | 015-reliability-shortcuts-models-064 | rule audio/capture: recording start finishes or fails within the deadline | whole; number in limits.md › recording-start-deadline | - |
 | 015-reliability-shortcuts-models-065 | rule product/principles: hotkey to recording latency | part: measured median 44 ms is detail | - |
 | 015-reliability-shortcuts-models-066 | archive | - | feature detail of spec 015 |
@@ -2652,7 +2652,7 @@ Paths after the move: `docs/rules/`, `docs/adr/`, `docs/plans/`, `docs/speckit_a
 | 015-reliability-shortcuts-models-D4 | rule security/app-hardening: ad-hoc signing by default | part: build setting values; Hardened Runtime is its own rule | - |
 | 015-reliability-shortcuts-models-149 | rule security/app-hardening: detect re-ask of Accessibility and login item re-approval | whole (same as constitution rule) | - |
 | 015-reliability-shortcuts-models-150 | dropped | - | replaced by ad-hoc signing, no team (project.yml) |
-| 015-reliability-shortcuts-models-151 | rule platform/stack: add new files to project.pbxproj and keep project.yml in sync | part: project.yml synced with pbxproj | - |
+| 015-reliability-shortcuts-models-151 | rule platform/stack: the Xcode project is generated from project.yml | part: project.yml synced with pbxproj | - |
 | 015-reliability-shortcuts-models-152 | rule security/app-hardening: Hardened Runtime for release builds | whole (same as constitution rule) | - |
 | 015-reliability-shortcuts-models-153 | agents | whole | - |
 | 015-reliability-shortcuts-models-154 | archive | - | rejected option of spec 015 |

@@ -67,6 +67,6 @@ Enforced: VerborraTests/Services/TranscriptionServiceTests.swift, VerborraTests/
 The approved SPM dependencies are swift-markdown (swiftlang, MIT, from 0.4.0), KeyboardShortcuts (sindresorhus, MIT, from 2.0.0) and swift-atomics (apple, from 1.3.0). KeyboardShortcuts is used for Carbon hotkey registration only; its `Recorder` is not used.
 Why: docs/speckit_archive/specs/001-voice-input/plan.md:130-131, docs/speckit_archive/specs/010-default-audio-device/plan.md:15, docs/speckit_archive/specs/015-reliability-shortcuts-models/plan.md:28
 
-### Rule: add new files to project.pbxproj and keep project.yml in sync
-The Xcode project has explicit file references, so new files must be added to `Verborra.xcodeproj/project.pbxproj`, and `project.yml` kept in sync with it (including the swift-atomics package) so regenerating does not reintroduce drift.
-Why: docs/speckit_archive/specs/015-reliability-shortcuts-models/plan.md:36, docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:51
+### Rule: the Xcode project is generated from project.yml
+New files go under a `project.yml` source path (`Verborra/`, `VerborraTests/`); packages (including swift-atomics) are declared in `project.yml`. Run `xcodegen generate` after editing `project.yml`; never edit `Verborra.xcodeproj/project.pbxproj` by hand. Spec 015 added files to the pbxproj by hand; AGENTS.md and CONTRIBUTING.md replace that.
+Why: AGENTS.md:11, CONTRIBUTING.md:73-75, project.yml:24, docs/speckit_archive/specs/015-reliability-shortcuts-models/plan.md:36

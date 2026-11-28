@@ -46,5 +46,5 @@ Why: docs/speckit_archive/specs/013-dictation-flow-rework/spec.md:162
 Enforced: VerborraTests/SystemPromptTests.swift (testDecode_v2WithoutField_defaultsToFalse)
 
 ### Rule: unknown stored model falls back to default
-A persisted model identifier of a removed model falls back silently to the default (`LLMModel.default`, now `.gpt6Luna`) via the `?? .default` clause in `AppSettings`; no migration is needed.
-Why: docs/speckit_archive/specs/014-voice-level-and-language/plan.md:161, docs/speckit_archive/specs/014-voice-level-and-language/spec.md:82
+A persisted model identifier of a removed model falls back silently to the default (`LLMModel.default`, now `.gpt6Luna`) via the `?? .default` clause in `AppSettings`. This is the read-time safety net; at launch `ModelSelectionMigrator` rewrites removed models first (see integrations/openai › removed models are migrated at launch by ModelSelectionMigrator).
+Why: docs/speckit_archive/specs/014-voice-level-and-language/plan.md:161, docs/speckit_archive/specs/014-voice-level-and-language/spec.md:82, Verborra/VerborraApp.swift:95
