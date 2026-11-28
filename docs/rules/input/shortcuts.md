@@ -43,7 +43,7 @@ Why: docs/speckit_archive/specs/015-reliability-shortcuts-models/plan.md:40, doc
 
 ### Rule: KeyboardShortcuts is used only for Carbon registration
 Use KeyboardShortcuts only through `setShortcut`/`onKeyDown`/`disable`; do not use its `Recorder`.
-Why: docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:193
+Why: docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:175, docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:193
 
 ### Rule: the event tap re-enables itself after macOS disables it
 On `tapDisabledByTimeout` or `tapDisabledByUserInput` the event tap re-enables itself and logs.

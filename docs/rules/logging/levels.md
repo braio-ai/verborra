@@ -30,7 +30,7 @@ Why: docs/speckit_archive/constitution.md:186-189, docs/speckit_archive/specs/01
 Enforced: VerborraTests/Logging/LogLevelFilterTests.swift
 
 ### Rule: DEBUG mode content
-DEBUG mode: everything: audio stream parameters, intermediate states, timings, full payload of API requests and responses (except confidential data). Spec 007 adds: the API payload is logged as its first 500 characters (see limits.md › debug-payload-max-chars).
+DEBUG mode: everything: audio stream parameters, intermediate states, timings, full payload of API requests and responses (except confidential data). The 500-character cap of spec 007 and the code contradicts this: see logging/implementation › cap logged payloads (an open question for the owner).
 Why: docs/speckit_archive/constitution.md:190-193, docs/speckit_archive/specs/007-diagnostic-logging/plan.md:120
 
 ### Rule: WARN severity
@@ -52,6 +52,6 @@ The logging level MUST be configurable in the app's Advanced Settings. Spec 007 
 Why: docs/speckit_archive/constitution.md:224-225, docs/speckit_archive/specs/007-diagnostic-logging/plan.md:36, docs/speckit_archive/specs/007-diagnostic-logging/research.md:137
 
 ### Rule: level change without restart
-Switching the level MUST take effect immediately, without restarting the app. Spec 007 adds: the level is checked on every logging call; a switch during active recording applies immediately and does not interrupt the recording (OFF is the exception, see logging/implementation › OFF during recording takes effect after it ends).
+Switching the level MUST take effect immediately, without restarting the app. Spec 007 adds: the level is checked on every logging call; a switch during active recording applies immediately and does not interrupt the recording. The deferred OFF of spec 007 contradicts this: see logging/implementation › OFF during recording takes effect after it ends (an open question for the owner).
 Why: docs/speckit_archive/constitution.md:226-227, docs/speckit_archive/specs/007-diagnostic-logging/plan.md:124, docs/speckit_archive/specs/007-diagnostic-logging/spec.md:267
 Enforced: VerborraTests/Logging/DiagnosticLoggerTests.swift, VerborraTests/Logging/DeferredOffTests.swift

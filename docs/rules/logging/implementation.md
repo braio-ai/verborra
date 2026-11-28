@@ -24,7 +24,7 @@ Each DiagnosticLogger wraps an `os.Logger` with subsystem `dev.apeek.verborra`.
 Why: docs/speckit_archive/specs/007-diagnostic-logging/plan.md:102
 
 ### Rule: OFF during recording takes effect after it ends
-Switching to OFF during an active recording is deferred until the current recording operation completes, so context is not lost in case of an error; until then only ERROR is written.
+Switching to OFF during an active recording is deferred until the current recording operation completes, so context is not lost in case of an error; until then only ERROR is written. This contradicts logging/levels › level change without restart (the constitution's "immediately"); the owner decides which stands.
 Why: docs/speckit_archive/specs/007-diagnostic-logging/spec.md:269
 Enforced: VerborraTests/Logging/DeferredOffTests.swift
 
@@ -52,7 +52,7 @@ Why: docs/speckit_archive/specs/007-diagnostic-logging/plan.md:147, docs/speckit
 Enforced: VerborraTests/Logging/SensitiveMaskerTests.swift
 
 ### Rule: cap logged payloads
-Log API request/response payloads in DEBUG as their first 500 characters (see limits.md › debug-payload-max-chars); `FormattingService` logs the first 200 characters of the prompt and input text. Cap OpenAI error bodies (see limits.md › openai-error-body-log-cap), streaming error bodies (see limits.md › streaming-error-body-log-cap) and the logged system prompt (see limits.md › system-prompt-log-cap). A cap never allows logging confidential data (see logging/sinks › no confidential data in logs).
+Spec 007 (and the code) logs API request/response payloads in DEBUG as their first 500 characters, which contradicts the constitution's full payload in logging/levels › DEBUG mode content (the owner decides) (see limits.md › debug-payload-max-chars); `FormattingService` logs the first 200 characters of the prompt and input text. Cap OpenAI error bodies (see limits.md › openai-error-body-log-cap), streaming error bodies (see limits.md › streaming-error-body-log-cap) and the logged system prompt (see limits.md › system-prompt-log-cap). A cap never allows logging confidential data (see logging/sinks › no confidential data in logs).
 Why: docs/speckit_archive/specs/007-diagnostic-logging/plan.md:149
 
 ### Rule: log audio metadata only, never samples
@@ -76,7 +76,7 @@ Why: docs/speckit_archive/specs/007-diagnostic-logging/research.md:27
 Enforced: VerborraTests/Logging/LogEntryTests.swift
 
 ### Rule: throttle Bluetooth events per device
-Log each Bluetooth connect/disconnect event, but no more often than once per 100 ms per device, throttling each device independently (see limits.md › bluetooth-log-throttle).
+Log each Bluetooth connect/disconnect event, but no more often than once per 100 ms per device, throttling each device independently (see limits.md › bluetooth-log-throttle). The constitution's logging/events › log Bluetooth events has no throttle; the owner decides whether throttled events may be dropped.
 Why: docs/speckit_archive/specs/007-diagnostic-logging/spec.md:263
 Enforced: VerborraTests/Logging/BluetoothLogThrottleTests.swift
 

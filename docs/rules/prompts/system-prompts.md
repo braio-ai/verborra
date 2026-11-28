@@ -34,7 +34,7 @@ Every instruction section added to the system prompt (Personal Preferences, Voca
 Why: docs/speckit_archive/specs/012-vocabularies/spec.md:39, docs/speckit_archive/specs/012-vocabularies/research.md:139
 Enforced: VerborraTests/Services/LanguageResolutionTests.swift
 ### Rule: RFC 2119 obligation keywords in prompt instructions
-All instructions added to the LLM system prompt (from Vocabularies and Personal Preferences) MUST use a single obligation standard based on RFC 2119 and the OpenAI GPT-4.1 Prompting Guide: MUST / MUST NOT is a mandatory requirement the model cannot ignore; SHOULD / SHOULD NOT is a recommendation that allows deviation when there is a compelling reason.
+All instructions added to the LLM system prompt (from Vocabularies and Personal Preferences) MUST use a single obligation standard based on RFC 2119 and the OpenAI GPT-4.1 Prompting Guide: MUST / MUST NOT is a mandatory requirement the model cannot ignore; SHOULD / SHOULD NOT is a recommendation that allows deviation when there is a compelling reason. In the sections named by `[MUST] only, never [MUST NOT]` (spec 014, later) only `[MUST]` is used.
 Why: docs/speckit_archive/specs/012-vocabularies/spec.md:32-35, docs/speckit_archive/specs/012-vocabularies/spec.md:335
 Enforced: VerborraTests/Services/LanguageResolutionTests.swift
 ### Rule: each prompt section starts with a level-2 Markdown heading
@@ -53,8 +53,8 @@ For every message after the first voice turn (`isFirstVoiceTurn == false`, alway
 Why: docs/speckit_archive/specs/013-dictation-flow-rework/research.md:195, docs/speckit_archive/specs/013-dictation-flow-rework/spec.md:17
 Enforced: VerborraTests/ChatSessionTests.swift (testContinuation_dropsDictationPrompt_keepsChatMode)
 ### Rule: assemble every system prompt in SystemPromptBuilder.build
-`SystemPromptBuilder.build(_: Input) -> String` is the only place that assembles a dictation-style system prompt, with the same shape and section order for every formatting call on every code path; every caller funnels through it, calling `build(...)` first and passing the result to the service as `systemPrompt`; do not mutate `PromptEnhancer` per call.
-Why: docs/speckit_archive/specs/014-voice-level-and-language/spec.md:57, docs/speckit_archive/specs/014-voice-level-and-language/plan.md:13
+`SystemPromptBuilder.build(_: Input) -> String` is the only place that assembles a dictation-style system prompt, with the same shape and section order for every formatting call on every code path; every caller funnels through it, calling `build(...)` first and passing the result to the service as `systemPrompt`; never patch the prompt per call outside the builder.
+Why: docs/speckit_archive/specs/014-voice-level-and-language/spec.md:56-58, docs/speckit_archive/specs/014-voice-level-and-language/plan.md:13
 ### Rule: fixed section order
 Assemble the prompt in this fixed order: base prompt (always English) → `## Personal Preferences` (only if non-empty) → `## Vocabulary Replacements` (only if entries exist) → `## Response Instruction` (only on the first voice turn; the plan's "only if `injectDoNotAnswer`" was amended by spec 014, see "exactly one Response Instruction on the first voice turn only") → `## Response Language Override` (always last).
 Why: docs/speckit_archive/specs/014-voice-level-and-language/plan.md:13, docs/speckit_archive/specs/014-voice-level-and-language/spec.md:51-53

@@ -7,7 +7,7 @@ paths: ["Verborra/**"]
 
 ### Rule: UI strings live in String Catalogs
 Localize with the standard Apple mechanism, String Catalogs (.xcstrings), compiled into .strings/.stringsdict; add new localization strings to `Localizable.xcstrings`, reusing the existing localization mechanism.
-Why: docs/speckit_archive/specs/003-multilanguage-support/spec.md:219, docs/speckit_archive/specs/003-multilanguage-support/plan.md:27
+Why: docs/speckit_archive/specs/003-multilanguage-support/spec.md:219, docs/speckit_archive/specs/003-multilanguage-support/plan.md:27, docs/speckit_archive/specs/003-multilanguage-support/plan.md:82, docs/speckit_archive/specs/003-multilanguage-support/research.md:13
 
 ### Rule: interface language switches instantly without restart
 Switching the interface language does NOT require a restart: the UI MUST update instantly, through the custom `LocalizationManager` with String Catalogs as the source of strings (see limits.md › ui-language-switch).

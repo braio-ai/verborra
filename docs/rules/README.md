@@ -22,7 +22,7 @@ Optional lines after it: `Why: ADR-NNNN` (the decision behind the rule) and `Enf
 A file has at most 100 lines.
 
 ## Who changes rules
-- Changes to rules require the explicit approval of the project owner, in a reviewed PR, with the reason in the PR or in an ADR
+- Changes to rules require the explicit approval of the project owner, in a reviewed PR, with the change and its reason described in an ADR in `docs/adr/`
   (see `process/governance`).
 - An agent proposes a new rule or a change in its PR or in its notes; it never weakens a rule to make its own task pass.
 - The same mistake twice → a rule, a lint or a test, the same day.

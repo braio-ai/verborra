@@ -20,6 +20,9 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 - Toolchain: Swift 5.9+, Xcode 15+ (old CLAUDE.md); project.yml sets xcodeVersion 16.0, README says Xcode 16+.
 - Hotkeys: Carbon RegisterEventHotKey; CGEventTap for Fn on a background thread; one Objective-C NSException shim.
 - Storage: UserDefaults/@AppStorage settings; Keychain API key; JSON in ~/Library/Application Support/Verborra/.
+- Stores: prompts.json (PromptsStore), vocabularies.json (VocabularyStore); Personal Preferences text in @AppStorage.
+- Defaults: response language `AppSettings.globalTextLanguage`; shortcut in UserDefaults `globalShortcut.v1`.
+- Reserved system shortcuts come from Carbon CopySymbolicHotKeys.
 - Prompts file is prompts.json (PromptsStore.swift:21); the old CLAUDE.md said system_prompts.json.
 - Logs: JSONL in ~/Library/Application Support/Verborra/Logs/; the level lives in UserDefaults.
 - Model catalog with per-model request options: Verborra/Models/LLMModel.swift and STTModel.swift.

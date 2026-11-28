@@ -11,8 +11,8 @@ Why: docs/speckit_archive/constitution.md:105-107
 Enforced: VerborraTests/Services/PermissionManagerTests.swift
 
 ### Rule: no App Sandbox, compensating controls
-The application runs without App Sandbox; in its place compensating controls are REQUIRED (the rules of this file and of security/input-observers). Spec 015 adds: because the app is not sandboxed (`Verborra.entitlements` has no `app-sandbox`), active event taps are allowed.
-Why: ADR-0001, docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:184
+The application runs without App Sandbox, because its core functions are incompatible with it: the global hotkey via an active CGEventTap (required for Fn/globe shortcuts), CGEvent paste simulation into other apps, and the Accessibility API. Because the app has access to the microphone and system input, user trust is critical: in place of the sandbox, compensating controls are REQUIRED (the rules of this file and of security/input-observers). Spec 015 adds: because the app is not sandboxed (`Verborra.entitlements` has no `app-sandbox`), active event taps are allowed.
+Why: ADR-0001, docs/speckit_archive/constitution.md:111-115, docs/speckit_archive/constitution.md:141-143, docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:184
 
 ### Rule: minimal entitlements
 Entitlements MUST be limited to the minimum the features need (currently: audio input, app-scoped security bookmarks).
