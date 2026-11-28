@@ -35,10 +35,6 @@ docs/adr/_index.md
 # - docs/synthesize-roadmap.md
 # - docs/adr/*.md (except _index.md)
 
-# spec-kit runtime
-.specify/cache/
-.specify/scripts/**/*.log
-.specify/scripts/**/*.out
 *.tmp
 
 # Claude Code
