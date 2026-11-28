@@ -1,0 +1,31 @@
+# Verborra
+
+Verborra: macOS menu-bar voice-input app (Swift/SwiftUI): global hotkey → record → OpenAI transcription and formatting → paste.
+
+Read `docs/rules/INDEX.md` and `docs/adr/INDEX.md` first; open every rule file marked always.
+Plans live in `docs/plans/`.
+The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
+
+## Commands
+
+- `xcodegen generate` after editing `project.yml`; never edit `Verborra.xcodeproj` by hand.
+- Build and test: `xcodebuild test -project Verborra.xcodeproj -scheme Verborra -destination platform=macOS`.
+- Lint: `swiftlint lint Verborra VerborraTests` (development only, `brew install swiftlint`).
+
+## Project
+
+- Speech recognition: OpenAI Audio Transcriptions API; text post-processing: OpenAI Chat Completions API.
+- Frameworks: SwiftUI, AppKit (NSPanel, NSWindow, NSAlert), AVFoundation, CoreAudio, Security, ServiceManagement, Observation, os.Logger.
+- Packages (SPM): swift-markdown 0.4.0+, KeyboardShortcuts 2.0.0+, swift-atomics 1.2.0+ (project.yml pins from 1.3.0).
+- Toolchain: Swift 5.9+, Xcode 15+ (old CLAUDE.md); project.yml sets xcodeVersion 16.0, README says Xcode 16+.
+- Hotkeys: Carbon RegisterEventHotKey; CGEventTap for Fn on a background thread; one Objective-C NSException shim.
+- Storage: UserDefaults/@AppStorage settings; Keychain API key; JSON in ~/Library/Application Support/Verborra/.
+- Prompts file is prompts.json (PromptsStore.swift:21); the old CLAUDE.md said system_prompts.json.
+- Logs: JSONL in ~/Library/Application Support/Verborra/Logs/; the level lives in UserDefaults.
+- Model catalog with per-model request options: Verborra/Models/LLMModel.swift and STTModel.swift.
+- Code layout: Verborra/{Models,Services,ViewModels,Views}; logging in Verborra/Services/Logging/.
+- SystemPromptBuilder lives in Verborra/Services/PromptEnhancer.swift (old file name kept).
+- NSPanel frames animate only through NSAnimationContext; SwiftUI withAnimation does not move the window.
+- Tests: XCTest and Swift Testing in VerborraTests.
+- Ad-hoc signing changes the code identity every build: the login item may need re-approval after an update.
+- One global hotkey `.toggleOverlay`, default ⌥Space.
