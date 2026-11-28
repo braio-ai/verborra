@@ -17,6 +17,7 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 - Speech recognition: OpenAI Audio Transcriptions API; text post-processing: OpenAI Chat Completions API.
 - Frameworks: SwiftUI, AppKit (NSPanel, NSWindow, NSAlert), AVFoundation, CoreAudio, Security, ServiceManagement, Observation, os.Logger.
 - Packages (SPM): swift-markdown 0.4.0+, KeyboardShortcuts 2.0.0+, swift-atomics 1.2.0+ (project.yml pins from 1.3.0).
+- The old CLAUDE.md said swift-markdown 4.0+ for 013/014 (a typo: there is no 4.x); project.yml has 0.4.0+.
 - Toolchain: Swift 5.9+, Xcode 15+ (old CLAUDE.md); project.yml sets xcodeVersion 16.0, README says Xcode 16+.
 - Hotkeys: Carbon RegisterEventHotKey; CGEventTap for Fn on a background thread; one Objective-C NSException shim.
 - Storage: UserDefaults/@AppStorage settings; Keychain API key; JSON in ~/Library/Application Support/Verborra/.
@@ -24,6 +25,7 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 - Defaults: response language `AppSettings.globalTextLanguage`; shortcut in UserDefaults `globalShortcut.v1`.
 - Reserved system shortcuts come from Carbon CopySymbolicHotKeys.
 - Prompts file is prompts.json (PromptsStore.swift:21); the old CLAUDE.md said system_prompts.json.
+- The response-language resolution of the first voice turn is logged as a structured event in the JSONL log.
 - Logs: JSONL in ~/Library/Application Support/Verborra/Logs/; the level lives in UserDefaults.
 - Model catalog with per-model request options: Verborra/Models/LLMModel.swift and STTModel.swift.
 - Code layout: Verborra/{Models,Services,ViewModels,Views}; logging in Verborra/Services/Logging/.
