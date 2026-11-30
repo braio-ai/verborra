@@ -1,140 +1,80 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - Language Resolution Tests (014, T003)
+// MARK: - Language Resolution Tests (014)
 //
-// Covers the pure-logic pieces of the forced response language path:
-//   - Override-source classification (settings-default vs user-changed).
-//   - PromptEnhancer's new skipResponseLanguageSection flag.
-//   - System-message assembly: first-voice-turn includes the
-//     TranslateToTargetInstruction substring; continuation does NOT.
-//
-// Behavioral / end-to-end assertions about RecordingViewModel.streamChat
-// live in DictationFlowTests; here we keep the helpers pure so they can
-// run without spinning up the recording stack.
+// Covers `SystemPromptBuilder.build(_:)`, the single place that assembles the
+// first-voice-turn system prompt: section order with the Response Language
+// Override last, `[MUST]`-only rules, skipped empty sections and exactly one
+// Response Instruction.
 
 final class LanguageResolutionTests: XCTestCase {
 
-    // MARK: - Override-source classification (FR-014, R5)
+    private let base = "Base prompt."
 
-    func testOverrideSourceClassifiedAsSettingsDefaultWhenUnchanged() {
-        let initial: SupportedLanguage = .en
-        let current: SupportedLanguage = .en
-        XCTAssertEqual(classifyOverrideSource(current: current, initial: initial), "settings-default")
-    }
-
-    func testOverrideSourceClassifiedAsUserChangedWhenDifferent() {
-        let initial: SupportedLanguage = .en
-        let current: SupportedLanguage = .fr
-        XCTAssertEqual(classifyOverrideSource(current: current, initial: initial), "user-changed")
-    }
-
-    func testOverrideSourceClassifiedAsSettingsDefaultWhenInitialMissing() {
-        // Defensive: if no snapshot was captured (e.g. window opened mid-test),
-        // we treat it as settings-default to avoid false "user-changed" reports.
-        XCTAssertEqual(classifyOverrideSource(current: .en, initial: nil), "settings-default")
-    }
-
-    // MARK: - PromptEnhancer skipResponseLanguageSection (FR-011, contract)
-
-    func testPromptEnhancerDefaultIncludesResponseLanguageSection() {
-        let result = PromptEnhancer().enhance(
-            basePrompt: "Base instructions.",
-            textLanguage: .en,
-            vocabularyEntries: [],
-            personalPreferences: ""
-        )
-        XCTAssertTrue(result.contains("## Response Language"),
-                      "Default behavior must include Response Language section")
-        XCTAssertTrue(result.contains("You MUST respond in the following language"),
-                      "Default must contain the canonical response-language wording")
-    }
-
-    func testPromptEnhancerSkippedOmitsResponseLanguageSection() {
-        let result = PromptEnhancer().enhance(
-            basePrompt: "Base instructions.",
-            textLanguage: .en,
-            vocabularyEntries: [],
-            personalPreferences: "",
-            skipResponseLanguageSection: true
-        )
-        XCTAssertFalse(result.contains("## Response Language"),
-                       "skipResponseLanguageSection=true must omit Response Language heading")
-        XCTAssertFalse(result.contains("You MUST respond in the following language"),
-                       "skipResponseLanguageSection=true must omit the canonical wording")
-    }
-
-    func testPromptEnhancerSkippedKeepsPersonalPreferencesAndVocabulary() {
-        let entry = VocabularyEntry(targetWord: "OpenAI", alternatives: ["open ai"])
-        let result = PromptEnhancer().enhance(
-            basePrompt: "Base instructions.",
-            textLanguage: .en,
-            vocabularyEntries: [entry],
-            personalPreferences: "Be concise.",
-            skipResponseLanguageSection: true
-        )
-        XCTAssertTrue(result.contains("## Personal Preferences"),
-                      "Personal Preferences section must still appear when skipped Response Language only")
-        XCTAssertTrue(result.contains("## Vocabulary Replacements"),
-                      "Vocabulary Replacements section must still appear")
-        XCTAssertTrue(result.contains("Be concise."),
-                      "Personal preferences body must be preserved")
-    }
-
-    // MARK: - First-voice-turn system-message assembly (FR-011/FR-012, contract)
-
-    func testFirstVoiceTurnAssemblyContainsDirectiveSubstring() {
-        let base = "Base prompt."
-        let target: SupportedLanguage = .fr
-        let directive = TranslateToTargetInstruction.text(for: target)
-
-        // First voice turn assembly: base + "\n\n" + directive,
-        // then PromptEnhancer with skipResponseLanguageSection: true.
-        let withDirective = base + "\n\n" + directive
-        let enhanced = PromptEnhancer().enhance(
-            basePrompt: withDirective,
-            textLanguage: target,
-            vocabularyEntries: [],
-            personalPreferences: "",
-            skipResponseLanguageSection: true
-        )
-
-        XCTAssertTrue(enhanced.contains(directive),
-                      "First-voice-turn message must contain the localized directive substring")
-        XCTAssertFalse(enhanced.contains("You MUST respond in the following language"),
-                       "First-voice-turn must NOT contain the default English wording (suppressed by skip flag)")
-    }
-
-    func testContinuationAssemblyDoesNotContainDirective() {
-        let base = "Base prompt."
-        let target: SupportedLanguage = .fr
-        let directive = TranslateToTargetInstruction.text(for: target)
-
-        // Continuation assembly: base passed straight to PromptEnhancer with
-        // skipResponseLanguageSection: false (default).
-        let enhanced = PromptEnhancer().enhance(
-            basePrompt: base,
-            textLanguage: target,
-            vocabularyEntries: [],
-            personalPreferences: ""
-        )
-
-        XCTAssertFalse(enhanced.contains(directive),
-                       "Continuation turns must NOT carry the TranslateToTargetInstruction directive")
-        XCTAssertTrue(enhanced.contains("## Response Language"),
-                      "Continuation turns continue to receive the default Response Language section")
-    }
-
-    // MARK: - Helpers
-
-    /// Pure-function mirror of the override-source classification logic that
-    /// RecordingViewModel performs at submission time. Extracted here so the
-    /// rule is unit-testable without bringing up the full ViewModel stack.
-    private func classifyOverrideSource(
-        current: SupportedLanguage,
-        initial: SupportedLanguage?
+    private func build(
+        preferences: String = "Be concise.",
+        vocabulary: [VocabularyEntry] = [VocabularyEntry(targetWord: "OpenAI", alternatives: ["open ai"])],
+        injectDoNotAnswer: Bool = true,
+        injectAnswerQuestion: Bool = false
     ) -> String {
-        guard let initial else { return "settings-default" }
-        return current == initial ? "settings-default" : "user-changed"
+        SystemPromptBuilder.build(.init(
+            basePrompt: base,
+            targetLanguage: .fr,
+            personalPreferences: preferences,
+            vocabularyEntries: vocabulary,
+            injectDoNotAnswer: injectDoNotAnswer,
+            injectAnswerQuestion: injectAnswerQuestion
+        ))
+    }
+
+    func testSectionOrderEndsWithResponseLanguageOverride() throws {
+        let result = build()
+        XCTAssertTrue(result.hasPrefix(base))
+        let headings = [
+            "## Personal Preferences",
+            "## Vocabulary Replacements",
+            "## Response Instruction",
+            "## Response Language Override"
+        ]
+        let positions = try headings.map { heading in
+            try XCTUnwrap(result.range(of: heading)?.lowerBound, "Missing \(heading)")
+        }
+        XCTAssertEqual(positions, positions.sorted(), "Sections are out of order")
+        XCTAssertTrue(result.hasSuffix(TranslateToTargetInstruction.text(for: .fr)))
+    }
+
+    func testEverySectionUsesMustOnly() {
+        let sections = build().components(separatedBy: "\n## ").dropFirst()
+        XCTAssertEqual(sections.count, 4)
+        for section in sections {
+            XCTAssertTrue(section.contains("[MUST]"), "No [MUST] in section: \(section.prefix(40))")
+            XCTAssertFalse(section.contains("[MUST NOT]"), "[MUST NOT] in section: \(section.prefix(40))")
+        }
+    }
+
+    func testEmptySectionsAreSkipped() {
+        let result = build(preferences: "  \n\t ", vocabulary: [])
+        XCTAssertFalse(result.contains("## Personal Preferences"))
+        XCTAssertFalse(result.contains("## Vocabulary Replacements"))
+    }
+
+    func testExactlyOneResponseInstruction() {
+        let both = build(injectDoNotAnswer: true, injectAnswerQuestion: true)
+        XCTAssertTrue(both.contains(DoNotAnswerInstruction.text))
+        XCTAssertFalse(both.contains(AnswerQuestionInstruction.text))
+        XCTAssertEqual(both.components(separatedBy: "## Response Instruction").count, 2)
+
+        let answer = build(injectDoNotAnswer: false, injectAnswerQuestion: true)
+        XCTAssertTrue(answer.contains(AnswerQuestionInstruction.text))
+        XCTAssertFalse(answer.contains(DoNotAnswerInstruction.text))
+
+        let neither = build(injectDoNotAnswer: false, injectAnswerQuestion: false)
+        XCTAssertFalse(neither.contains("## Response Instruction"))
+    }
+
+    func testAnswerModeEndsWithOutputLanguageRuleOnly() {
+        let result = build(injectDoNotAnswer: false)
+        XCTAssertTrue(result.hasSuffix(TranslateToTargetInstruction.text(for: .fr, allowAnswering: true)))
     }
 }
