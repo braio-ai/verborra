@@ -82,8 +82,8 @@ final class JSONLFileWriter: @unchecked Sendable {
     }
 
     private func writeEntry(_ entry: LogEntry) {
-        guard let data = try? encoder.encode(entry),
-              let newline = "\n".data(using: .utf8) else { return }
+        guard let data = try? encoder.encode(entry) else { return }
+        let newline = Data("\n".utf8)
 
         do {
             try fileHandle?.write(contentsOf: data)
