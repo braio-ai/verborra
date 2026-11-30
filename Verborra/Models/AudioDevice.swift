@@ -15,6 +15,16 @@ enum AudioDeviceTransportType: Sendable, Equatable, Hashable {
         self == .bluetooth || self == .bluetoothLE
     }
 
+    /// SF Symbol shown on the microphone button of the control bar.
+    var symbolName: String {
+        switch self {
+        case .builtIn: "laptopcomputer"
+        case .bluetooth, .bluetoothLE: "headphones"
+        case .usb: "cable.connector"
+        case .virtual, .unknown: "mic"
+        }
+    }
+
     init(coreAudioTransportType: UInt32) {
         switch coreAudioTransportType {
         case kAudioDeviceTransportTypeBuiltIn:

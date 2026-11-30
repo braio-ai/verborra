@@ -1,3 +1,4 @@
+import AppKit
 import CoreAudio
 import Testing
 @testable import Verborra
@@ -189,5 +190,34 @@ struct AudioDeviceManagerTests {
         provider.simulateDefaultInputChange()
 
         #expect(defaultChangedCalled)
+    }
+
+    // MARK: - Transport Symbols
+
+    @Test("Transport types map to the microphone button symbols")
+    func testTransportSymbolNames() {
+        #expect(AudioDeviceTransportType.builtIn.symbolName == "laptopcomputer")
+        #expect(AudioDeviceTransportType.bluetooth.symbolName == "headphones")
+        #expect(AudioDeviceTransportType.bluetoothLE.symbolName == "headphones")
+        #expect(AudioDeviceTransportType.usb.symbolName == "cable.connector")
+        #expect(AudioDeviceTransportType.virtual.symbolName == "mic")
+        #expect(AudioDeviceTransportType.unknown.symbolName == "mic")
+    }
+
+    @Test("Every transport symbol exists in SF Symbols")
+    func testTransportSymbolsExist() {
+        let types: [AudioDeviceTransportType] = [.builtIn, .usb, .bluetooth, .bluetoothLE, .virtual, .unknown]
+        for type in types {
+            #expect(NSImage(systemSymbolName: type.symbolName, accessibilityDescription: nil) != nil)
+        }
+    }
+
+    @Test("System Default entry shows the mic symbol")
+    func testSystemDefaultEntrySymbol() {
+        let provider = makeProvider(devices: [Self.builtInMic], defaultUID: Self.builtInMic.uid)
+        let manager = AudioDeviceManager(provider: provider, settings: makeSettings())
+
+        #expect(manager.devices[0].isSystemDefaultEntry)
+        #expect(manager.devices[0].transportType.symbolName == "mic")
     }
 }

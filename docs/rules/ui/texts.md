@@ -26,7 +26,7 @@ Error texts MUST be concise: only the essence of the problem, no instructions on
 Why: docs/speckit_archive/specs/003-multilanguage-support/spec.md:231
 
 ### Rule: shortcut modifiers are shown as symbols separated by spaces
-Show shortcut modifiers in the container as short symbolic icons separated only by a space (e.g. "⌥ Space", "⌥ ⌘ ⇧ Space").
+Show shortcut modifiers in the container as short symbolic icons separated only by a space (e.g. "⌥ ␣", "⌥ ⌘ ⇧ ␣"); the Space key is shown as the open-box symbol ␣ (U+2423).
 Why: docs/speckit_archive/specs/011-language-ui-rework/spec.md:198
 Enforced: VerborraTests/Models/GlobalShortcutTests.swift
 
@@ -36,6 +36,6 @@ Why: docs/speckit_archive/specs/011-language-ui-rework/spec.md:198
 Enforced: VerborraTests/Models/GlobalShortcutTests.swift
 
 ### Rule: Fn is shown as the globe symbol 🌐︎
-Show Fn as the globe symbol 🌐︎ (`"🌐\u{FE0E}"`, as macOS menus show it and the same glyph KeyboardShortcuts uses), e.g. "🌐︎ ⌥ Space".
+Show Fn as the globe symbol 🌐︎ (`"🌐\u{FE0E}"`, as macOS menus show it and the same glyph KeyboardShortcuts uses), e.g. "🌐︎ ⌥ ␣".
 Why: docs/speckit_archive/specs/015-reliability-shortcuts-models/spec.md:30, docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:170
 Enforced: VerborraTests/Models/GlobalShortcutTests.swift

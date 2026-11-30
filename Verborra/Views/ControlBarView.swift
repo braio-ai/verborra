@@ -83,7 +83,6 @@ struct ControlBarView: View {
         if windowPhase == .preProcessing && isStarting {
             controlBarButton(
                 title: LocalizationManager.shared.string("controlbar.cancel"),
-                sfSymbol: "xmark",
                 hotkeyLabel: formattedShortcutLabel,
                 isEnabled: true,
                 action: { viewModel.cancelStart(trigger: "button") }
@@ -91,7 +90,6 @@ struct ControlBarView: View {
         } else if windowPhase == .preProcessing || !isProcessing {
             controlBarButton(
                 title: LocalizationManager.shared.string(isRecording ? "controlbar.stop" : "controlbar.start"),
-                sfSymbol: isRecording ? "stop.fill" : "play.fill",
                 hotkeyLabel: formattedShortcutLabel,
                 isEnabled: windowPhase == .preProcessing ? (!isProcessing && viewModel.settings.hasApiKey && !viewModel.audioDeviceManager.isBluetoothSwitching) : true,
                 action: {
@@ -107,7 +105,6 @@ struct ControlBarView: View {
         // Exit button
         controlBarButton(
             title: "Exit",
-            sfSymbol: "rectangle.portrait.and.arrow.right.fill",
             hotkeyLabel: "Esc",
             isEnabled: true,
             action: { viewModel.dismissOverlay() }
@@ -120,28 +117,22 @@ struct ControlBarView: View {
     private var preProcessingButtons: some View {
         // Bluetooth switching indicator
         if viewModel.audioDeviceManager.isBluetoothSwitching {
-            HStack(spacing: 4) {
-                ProgressView()
-                    .controlSize(.small)
-                Text(LocalizationManager.shared.string("controlbar.switching"))
-                    .font(.system(size: 12))
-                    .foregroundColor(Color(hex: 0x666666))
-            }
-            .padding(.horizontal, 8)
+            ProgressView()
+                .controlSize(.small)
+                .help(LocalizationManager.shared.string("controlbar.switching"))
+                .accessibilityLabel(LocalizationManager.shared.string("controlbar.switching"))
         }
 
         // spec 015 (R29): 1 microphone, 2 output language, 3 prompt; each menu starts with a title.
-        // Width (R34, FR-063, FR-064): each button follows its title, no fixed cap. When the row is too
-        // narrow the microphone title shrinks first (priority 0), then the prompt (1), then the language (2);
+        // Width (R34, FR-063): the microphone shows only a symbol and the language only its ISO code;
+        // the prompt name is the only title that shrinks when the row is too narrow;
         // the right-hand buttons never shrink.
 
         // Microphone (hotkey 1)
         controlBarMenu(
-            title: microphoneTitle,
-            sfSymbol: "mic.fill",
+            sfSymbol: viewModel.audioDeviceManager.selectedDevice?.transportType.symbolName ?? "mic",
             hotkeyLabel: "1",
-            isEnabled: !isProcessing && !isStarting && !viewModel.audioDeviceManager.isBluetoothSwitching,
-            truncatesTitle: true
+            isEnabled: !isProcessing && !isStarting && !viewModel.audioDeviceManager.isBluetoothSwitching
         ) {
             let manager = viewModel.audioDeviceManager
             let realDevices = manager.devices.filter { !$0.isSystemDefaultEntry }
@@ -180,16 +171,16 @@ struct ControlBarView: View {
                 }
             }
         }
+        .help(microphoneTitle)
+        .accessibilityLabel(microphoneTitle)
         .id(viewModel.audioDeviceManager.deviceListVersion) // FR-010: close on hot-plug
         .layoutPriority(0)
 
         // Output language (hotkey 2)
         controlBarMenu(
-            title: viewModel.selectedTextLanguage.localizedDisplayName(for: LocalizationManager.shared.currentLanguage),
-            sfSymbol: "text.bubble.fill",
+            title: viewModel.selectedTextLanguage.apiCode.uppercased(),
             hotkeyLabel: "2",
-            isEnabled: !isProcessing && !isStarting,
-            truncatesTitle: true
+            isEnabled: !isProcessing && !isStarting
         ) {
             Section(LocalizationManager.shared.string("controlbar.menu.outputLanguage")) {
                 ForEach(SupportedLanguage.allCases, id: \.self) { language in
@@ -206,13 +197,14 @@ struct ControlBarView: View {
                 }
             }
         }
+        .help(languageName)
+        .accessibilityLabel(languageName)
         .layoutPriority(2)
 
         // Prompt (hotkey 3) — moved here from the window header (spec 015, FR-023);
         // width follows the name up to the room left before the right-hand buttons (FR-063)
         controlBarMenu(
             title: PromptNameRule.display(viewModel.selectedPrompt.name),
-            sfSymbol: "text.quote",
             hotkeyLabel: "3",
             isEnabled: !isProcessing && !isStarting,
             truncatesTitle: true
@@ -239,7 +231,11 @@ struct ControlBarView: View {
         viewModel.audioDeviceManager.selectedDevice?.name ?? "System Default"
     }
 
-    /// The global shortcut as symbols separated by spaces, including 🌐︎ (e.g. "⌥ Space", "🌐︎ ⌘ R") — FR-028.
+    private var languageName: String {
+        viewModel.selectedTextLanguage.localizedDisplayName(for: LocalizationManager.shared.currentLanguage)
+    }
+
+    /// The global shortcut as symbols separated by spaces, including 🌐︎ (e.g. "⌥ ␣", "🌐︎ ⌘ R") — FR-028.
     private var formattedShortcutLabel: String {
         ShortcutFormatter.string(GlobalShortcutStore.shared.current)
     }
@@ -272,8 +268,8 @@ struct ControlBarView: View {
     // MARK: - Menu Component (same visual as buttons)
 
     private func controlBarMenu<Content: View>(
-        title: String,
-        sfSymbol: String,
+        title: String? = nil,
+        sfSymbol: String? = nil,
         hotkeyLabel: String,
         isEnabled: Bool,
         truncatesTitle: Bool = false,
@@ -298,7 +294,7 @@ struct ControlBarView: View {
 
     private func controlBarButton(
         title: String,
-        sfSymbol: String,
+        sfSymbol: String? = nil,
         hotkeyLabel: String,
         isEnabled: Bool,
         action: @escaping () -> Void
@@ -319,8 +315,10 @@ struct ControlBarView: View {
 // MARK: - Shared Button Label (used by ControlBarView)
 
 struct ControlBarButtonLabel: View {
-    let title: String
-    let sfSymbol: String
+    /// nil omits the title.
+    let title: String?
+    /// nil omits the icon.
+    let sfSymbol: String?
     let hotkeyLabel: String
     let isEnabled: Bool
     /// The title may shrink (tail-truncated) when the bar runs out of room; otherwise it keeps its full width.
@@ -328,16 +326,19 @@ struct ControlBarButtonLabel: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: sfSymbol)
-                .font(.system(size: 12))
-            Text(title)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .fixedSize(horizontal: !truncatesTitle, vertical: false)
+            if let sfSymbol {
+                Image(systemName: sfSymbol)
+                    .font(.system(size: 12))
+            }
+            if let title {
+                Text(title)
+                    .font(.system(size: 12, weight: .medium))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .fixedSize(horizontal: !truncatesTitle, vertical: false)
+            }
 
-            Text(hotkeyLabel)
-                .font(.system(size: 10, weight: .regular))
+            ShortcutText(text: hotkeyLabel, size: 10)
                 .padding(.horizontal, 4)
                 .padding(.vertical, 2)
                 .background(Color(hex: 0xF4F4F4))
@@ -348,5 +349,32 @@ struct ControlBarButtonLabel: View {
         .background(isEnabled ? Color(hex: 0xDCDCDC) : Color(hex: 0xEBEBEB))
         .foregroundColor(isEnabled ? Color(hex: 0x2C2C2C) : Color(hex: 0xACACAC))
         .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+// MARK: - ShortcutText
+
+/// A shortcut label with the Space symbol ␣ drawn `ShortcutFormatter.spaceWidthScale` times wider.
+struct ShortcutText: View {
+    let text: String
+    let size: CGFloat
+    var weight: Font.Weight = .regular
+
+    var body: some View {
+        let parts = text.components(separatedBy: ShortcutFormatter.spaceSymbol)
+        HStack(spacing: 0) {
+            ForEach(parts.indices, id: \.self) { index in
+                if index > 0 {
+                    // shortcut: ␣ is about 0.6 em wide in SF Pro, so 0.15 em per side pads it to 1.5×; recompute if the scale changes.
+                    Text(ShortcutFormatter.spaceSymbol)
+                        .scaleEffect(x: ShortcutFormatter.spaceWidthScale, y: 1)
+                        .padding(.horizontal, size * 0.15)
+                }
+                Text(parts[index])
+            }
+        }
+        .font(.system(size: size, weight: weight))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }

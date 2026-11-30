@@ -28,62 +28,69 @@ struct RecordingView: View {
                 }
             }
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 8)
-        .padding(.top, 6)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
     }
 
     // MARK: - States
 
+    /// One row height for idle, starting, recording, transcribing and formatting, so the content does not jump.
+    private static let rowHeight: CGFloat = 40
+    /// The most the fixed 120 pt window leaves for content: the error and no-microphone rows never grow past it.
+    private static let contentHeight: CGFloat = 56
+
     private var noMicrophoneAccessView: some View {
-        VStack(spacing: 12) {
+        HStack(spacing: 8) {
             Image(systemName: "mic.slash.fill")
-                .font(.system(size: 40))
+                .font(.system(size: 16))
                 .foregroundStyle(.red)
 
-            Text(l10n.string("recording.noMicAccess.title"))
-                .font(.headline)
-                .foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(l10n.string("recording.noMicAccess.title"))
+                    .font(.headline)
+                    .foregroundStyle(.primary)
 
-            Text(l10n.string("recording.noMicAccess.description"))
-                .font(.body)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                Text(l10n.string("recording.noMicAccess.description"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Button(l10n.string("recording.noMicAccess.openSettings")) {
                 viewModel.openSettings()
             }
             .buttonStyle(.borderedProminent)
+            .controlSize(.small)
         }
+        .frame(height: Self.contentHeight)
     }
 
     private var idleView: some View {
-        VStack(spacing: 12) {
+        HStack(spacing: 8) {
             Image(systemName: "mic.fill")
-                .font(.system(size: 40))
+                .font(.system(size: 16))
                 .foregroundStyle(.secondary)
 
             Text(l10n.string("recording.idle.hint"))
                 .font(.headline)
                 .foregroundStyle(.secondary)
-
-            Text(l10n.string("recording.idle.maxDuration", args: viewModel.settings.maxRecordingDuration.displayName))
-                .font(.caption)
-                .foregroundStyle(.tertiary)
         }
+        .frame(height: Self.rowHeight)
+        .help(l10n.string("recording.idle.maxDuration", args: viewModel.settings.maxRecordingDuration.displayName))
     }
 
     private func recordingView(duration: TimeInterval, remaining: TimeInterval) -> some View {
         let isWarning = remaining <= 30 && remaining > 0
 
-        return VStack(spacing: 2) {
+        return HStack(spacing: 8) {
             AudioWaveformView(audioLevel: viewModel.audioLevel)
-                .frame(height: 110)
+                .frame(height: Self.rowHeight)
 
             Text(formatRemaining(remaining))
                 .font(.system(.body, design: .monospaced))
                 .foregroundStyle(isWarning ? Color(hex: 0xD94040) : Color(hex: 0x9A9A9A))
-
+                .fixedSize()
         }
     }
 
@@ -96,84 +103,85 @@ struct RecordingView: View {
     }
 
     private var startingView: some View {
-        HStack(spacing: 8) {
-            ProgressView()
-                .controlSize(.small)
-            Text(startingCaption)
-                .font(.headline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(height: 110)
+        progressRow(startingCaption)
     }
 
     private var transcribingView: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .controlSize(.large)
-
-            Text(l10n.string("recording.transcribing"))
-                .font(.headline)
-                .foregroundStyle(.secondary)
-        }
+        progressRow(l10n.string("recording.transcribing"))
     }
 
     private var formattingView: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .controlSize(.large)
+        progressRow(l10n.string("recording.formatting"))
+    }
 
-            Text(l10n.string("recording.formatting"))
+    private func progressRow(_ caption: String) -> some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            Text(caption)
                 .font(.headline)
                 .foregroundStyle(.secondary)
         }
+        .frame(height: Self.rowHeight)
     }
 
+    /// One row inside the fixed window: the message takes up to three lines, the full text is in the tooltip,
+    /// and the actions are icon buttons whose names are in the tooltip and the accessibility label.
     private func errorView(error: RecordingError) -> some View {
-        VStack(spacing: 12) {
+        let message = error.errorDescription ?? l10n.string("error.unknown")
+
+        return HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 36))
+                .font(.system(size: 12))
                 .foregroundStyle(.red)
 
-            Text(error.errorDescription ?? l10n.string("error.unknown"))
-                .font(.body)
-                .multilineTextAlignment(.center)
+            Text(message)
+                .font(.callout)
                 .foregroundStyle(.primary)
+                .lineLimit(3)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .help(message)
 
             if error == .apiKeyNotConfigured || error.isModelUnavailable {
-                Button(l10n.string("recording.error.openSettings")) {
+                iconButton("gearshape.fill", title: l10n.string("recording.error.openSettings")) {
                     viewModel.openSettings()
                 }
-                .buttonStyle(.borderedProminent)
             }
 
             if case .microphonePermissionDenied = error {
-                Button(l10n.string("recording.error.openSystemSettings")) {
+                iconButton("gearshape.fill", title: l10n.string("recording.error.openSystemSettings")) {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
                         NSWorkspace.shared.open(url)
                     }
                 }
-                .buttonStyle(.borderedProminent)
             }
 
             if case .accessibilityNotGranted = error {
-                Button(l10n.string("recording.error.openSystemSettings")) {
+                iconButton("gearshape.fill", title: l10n.string("recording.error.openSystemSettings")) {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
                         NSWorkspace.shared.open(url)
                     }
                 }
-                .buttonStyle(.borderedProminent)
             }
 
             if isRetryableError(error) {
-                Button {
+                iconButton("arrow.clockwise", title: l10n.string("recording.error.retry")) {
                     viewModel.retryFromError()
-                } label: {
-                    Label(l10n.string("recording.error.retry"), systemImage: "arrow.clockwise.circle.fill")
                 }
-                .buttonStyle(.borderedProminent)
             }
-
         }
+        .frame(height: Self.contentHeight)
+    }
+
+    private func iconButton(_ symbol: String, title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.small)
+        .help(title)
+        .accessibilityLabel(title)
     }
 
     // MARK: - Helpers

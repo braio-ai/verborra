@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import Verborra
@@ -25,7 +26,7 @@ struct GlobalShortcutTests {
         defaults.set(#"{"carbonKeyCode":49,"carbonModifiers":2048}"#, forKey: GlobalShortcutStore.legacyStorageKey)
         let store = GlobalShortcutStore(defaults: defaults)
         #expect(store.current == GlobalShortcut(keyCode: 49, modifiers: [.option]))
-        #expect(ShortcutFormatter.string(store.current) == "⌥ Space")
+        #expect(ShortcutFormatter.string(store.current) == "⌥ ␣")
         #expect(defaults.data(forKey: GlobalShortcutStore.storageKey) != nil)
     }
 
@@ -49,7 +50,7 @@ struct GlobalShortcutTests {
     @Test func formatterOrdersModifiers() {
         let all = GlobalShortcut(keyCode: 40, modifiers: [.command, .shift, .option, .control, .fn])
         #expect(ShortcutFormatter.string(all) == "🌐︎ ⌃ ⌥ ⇧ ⌘ K")
-        #expect(ShortcutFormatter.string(.default) == "⌥ Space")
+        #expect(ShortcutFormatter.string(.default) == "⌥ ␣")
         #expect(ShortcutFormatter.string(GlobalShortcut(keyCode: 96, modifiers: [.fn])) == "🌐︎ F5")
     }
 
@@ -70,5 +71,15 @@ struct GlobalShortcutTests {
         #expect(GlobalShortcut(keyCode: 179, modifiers: [.fn]).isValid == false)
         #expect(GlobalShortcut(keyCode: 96, modifiers: [.fn]).requiresEventTap)
         #expect(GlobalShortcut.default.requiresEventTap == false)
+    }
+
+    @Test func recorderDrawsSpaceOneAndAHalfTimesWider() {
+        let font = NSFont.systemFont(ofSize: 13)
+        let plain = NSAttributedString(string: "␣", attributes: [.font: font]).size().width
+        let wide = ShortcutRecorderNSView.attributed("␣", font: font, color: .labelColor).size().width
+        #expect(abs(wide / plain - 1.5) < 0.05)
+        let mixed = ShortcutRecorderNSView.attributed("⌥ ␣", font: font, color: .labelColor)
+        #expect(mixed.attribute(.expansion, at: 0, effectiveRange: nil) == nil)
+        #expect(mixed.attribute(.expansion, at: 2, effectiveRange: nil) != nil)
     }
 }

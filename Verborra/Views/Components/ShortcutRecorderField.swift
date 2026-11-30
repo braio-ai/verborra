@@ -128,10 +128,28 @@ final class ShortcutRecorderNSView: NSView {
         } else {
             text = ShortcutFormatter.string(shortcut)
         }
-        label.stringValue = text
-        label.textColor = isRecording && heldModifiers.isEmpty ? .secondaryLabelColor : .labelColor
+        let color: NSColor = isRecording && heldModifiers.isEmpty ? .secondaryLabelColor : .labelColor
+        label.attributedStringValue = Self.attributed(text, font: label.font ?? .systemFont(ofSize: NSFont.systemFontSize), color: color)
         layer?.borderColor = (isRecording ? NSColor.controlAccentColor : NSColor.separatorColor).cgColor
         layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+    }
+}
+
+extension ShortcutRecorderNSView {
+    /// Centered label text with the Space symbol ␣ stretched to `ShortcutFormatter.spaceWidthScale` (log-scale expansion).
+    static func attributed(_ text: String, font: NSFont, color: NSColor) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineBreakMode = .byTruncatingTail
+        let result = NSMutableAttributedString(string: text, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: paragraph])
+        let nsText = text as NSString
+        var range = nsText.range(of: ShortcutFormatter.spaceSymbol)
+        while range.location != NSNotFound {
+            result.addAttribute(.expansion, value: log(ShortcutFormatter.spaceWidthScale), range: range)
+            let next = range.location + range.length
+            range = nsText.range(of: ShortcutFormatter.spaceSymbol, range: NSRange(location: next, length: nsText.length - next))
+        }
+        return result
     }
 }
 
