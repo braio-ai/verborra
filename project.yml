@@ -6,8 +6,8 @@ options:
   xcodeVersion: "26.3"
   generateEmptyDirectories: false
 
-# Settings and test excludes below copy what Xcode and hand edits had put only into the project file
-# (found in #7): without them `xcodegen generate` changes the app icon and breaks the test build.
+# Settings below copy what Xcode and hand edits had put only into the project file
+# (found in #7): without them `xcodegen generate` changes the app icon.
 settings:
   base:
     CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED: YES
@@ -69,10 +69,6 @@ targets:
     platform: macOS
     sources:
       - path: VerborraTests
-        # shortcut: these files were never in the project and two no longer compile (PromptEnhancer is gone);
-        # follow-up #14: remove an entry when its file builds and passes (root ChatSessionTests.swift also needs a new name).
-        excludes:
-          - ViewModels/DictationFlowTests.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.braio.verborra.tests
