@@ -13,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          sparse-checkout-cone-mode: false   # cone mode takes folders only; these are files
           sparse-checkout: |
             .github/labels
             scripts/issue-labels
