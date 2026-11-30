@@ -235,7 +235,7 @@ struct ControlBarView: View {
         viewModel.selectedTextLanguage.localizedDisplayName(for: LocalizationManager.shared.currentLanguage)
     }
 
-    /// The global shortcut as symbols separated by spaces, including 🌐︎ (e.g. "⌥ Space", "🌐︎ ⌘ R") — FR-028.
+    /// The global shortcut as symbols separated by spaces, including 🌐︎ (e.g. "⌥ ␣", "🌐︎ ⌘ R") — FR-028.
     private var formattedShortcutLabel: String {
         ShortcutFormatter.string(GlobalShortcutStore.shared.current)
     }

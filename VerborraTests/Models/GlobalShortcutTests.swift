@@ -25,7 +25,7 @@ struct GlobalShortcutTests {
         defaults.set(#"{"carbonKeyCode":49,"carbonModifiers":2048}"#, forKey: GlobalShortcutStore.legacyStorageKey)
         let store = GlobalShortcutStore(defaults: defaults)
         #expect(store.current == GlobalShortcut(keyCode: 49, modifiers: [.option]))
-        #expect(ShortcutFormatter.string(store.current) == "⌥ Space")
+        #expect(ShortcutFormatter.string(store.current) == "⌥ ␣")
         #expect(defaults.data(forKey: GlobalShortcutStore.storageKey) != nil)
     }
 
@@ -49,7 +49,7 @@ struct GlobalShortcutTests {
     @Test func formatterOrdersModifiers() {
         let all = GlobalShortcut(keyCode: 40, modifiers: [.command, .shift, .option, .control, .fn])
         #expect(ShortcutFormatter.string(all) == "🌐︎ ⌃ ⌥ ⇧ ⌘ K")
-        #expect(ShortcutFormatter.string(.default) == "⌥ Space")
+        #expect(ShortcutFormatter.string(.default) == "⌥ ␣")
         #expect(ShortcutFormatter.string(GlobalShortcut(keyCode: 96, modifiers: [.fn])) == "🌐︎ F5")
     }
 

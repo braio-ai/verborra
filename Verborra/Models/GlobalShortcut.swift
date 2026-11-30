@@ -129,7 +129,7 @@ enum ShortcutFormatter {
     // MARK: - Private
 
     private static let namedKeys: [Int: String] = [
-        kVK_Space: "Space", kVK_Return: "Return", kVK_Tab: "Tab", kVK_Delete: "Delete",
+        kVK_Space: "␣", kVK_Return: "Return", kVK_Tab: "Tab", kVK_Delete: "Delete",
         kVK_ForwardDelete: "⌦", kVK_Escape: "Esc", kVK_ANSI_KeypadEnter: "Enter",
         kVK_LeftArrow: "←", kVK_RightArrow: "→", kVK_UpArrow: "↑", kVK_DownArrow: "↓",
         kVK_Home: "Home", kVK_End: "End", kVK_PageUp: "PgUp", kVK_PageDown: "PgDn",
