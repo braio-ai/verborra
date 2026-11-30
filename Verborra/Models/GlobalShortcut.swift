@@ -101,6 +101,9 @@ struct GlobalShortcut: Codable, Equatable, Sendable {
 enum ShortcutFormatter {
     /// Символ Fn/Globe. U+FE0E — текстовое (не эмодзи) начертание.
     static let fnSymbol = "\u{1F310}\u{FE0E}"
+    /// Space key; views draw it `spaceWidthScale` times wider than the font's glyph.
+    static let spaceSymbol = "␣"
+    static let spaceWidthScale: CGFloat = 1.5
 
     static func symbols(_ modifiers: ShortcutModifiers) -> [String] {
         var result: [String] = []
@@ -129,7 +132,7 @@ enum ShortcutFormatter {
     // MARK: - Private
 
     private static let namedKeys: [Int: String] = [
-        kVK_Space: "␣", kVK_Return: "Return", kVK_Tab: "Tab", kVK_Delete: "Delete",
+        kVK_Space: spaceSymbol, kVK_Return: "Return", kVK_Tab: "Tab", kVK_Delete: "Delete",
         kVK_ForwardDelete: "⌦", kVK_Escape: "Esc", kVK_ANSI_KeypadEnter: "Enter",
         kVK_LeftArrow: "←", kVK_RightArrow: "→", kVK_UpArrow: "↑", kVK_DownArrow: "↓",
         kVK_Home: "Home", kVK_End: "End", kVK_PageUp: "PgUp", kVK_PageDown: "PgDn",

@@ -22,9 +22,7 @@ struct CompletionStep: View {
                 .multilineTextAlignment(.center)
 
             // spec 015 (FR-028): includes 🌐︎ for Fn shortcuts
-            Text(ShortcutFormatter.string(GlobalShortcutStore.shared.current))
-                .font(.title2)
-                .fontWeight(.semibold)
+            ShortcutText(text: ShortcutFormatter.string(GlobalShortcutStore.shared.current), size: 17, weight: .semibold)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary))

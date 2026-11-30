@@ -338,8 +338,7 @@ struct ControlBarButtonLabel: View {
                     .fixedSize(horizontal: !truncatesTitle, vertical: false)
             }
 
-            Text(hotkeyLabel)
-                .font(.system(size: 10, weight: .regular))
+            ShortcutText(text: hotkeyLabel, size: 10)
                 .padding(.horizontal, 4)
                 .padding(.vertical, 2)
                 .background(Color(hex: 0xF4F4F4))
@@ -350,5 +349,32 @@ struct ControlBarButtonLabel: View {
         .background(isEnabled ? Color(hex: 0xDCDCDC) : Color(hex: 0xEBEBEB))
         .foregroundColor(isEnabled ? Color(hex: 0x2C2C2C) : Color(hex: 0xACACAC))
         .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+// MARK: - ShortcutText
+
+/// A shortcut label with the Space symbol ␣ drawn `ShortcutFormatter.spaceWidthScale` times wider.
+struct ShortcutText: View {
+    let text: String
+    let size: CGFloat
+    var weight: Font.Weight = .regular
+
+    var body: some View {
+        let parts = text.components(separatedBy: ShortcutFormatter.spaceSymbol)
+        HStack(spacing: 0) {
+            ForEach(parts.indices, id: \.self) { index in
+                if index > 0 {
+                    // shortcut: ␣ is about 0.6 em wide in SF Pro, so 0.15 em per side pads it to 1.5×; recompute if the scale changes.
+                    Text(ShortcutFormatter.spaceSymbol)
+                        .scaleEffect(x: ShortcutFormatter.spaceWidthScale, y: 1)
+                        .padding(.horizontal, size * 0.15)
+                }
+                Text(parts[index])
+            }
+        }
+        .font(.system(size: size, weight: weight))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }
