@@ -7,12 +7,16 @@ struct OverlayContentView: View {
 
     private let permissionManager = PermissionManager.shared
 
+    /// Natural heights before processing; their sum is the window height (grows for a wrapped error).
+    @State private var recordingHeight: CGFloat = 0
+    @State private var barHeight: CGFloat = 0
+
     var body: some View {
         VStack(spacing: 0) {
             // Content area
             Group {
                 if permissionManager.microphoneStatus != .granted {
-                    RecordingView(viewModel: viewModel)
+                    measuredRecordingView
                 } else if viewModel.windowPhase == .postProcessing,
                           let chatSession = viewModel.chatSession,
                           !chatSession.messages.isEmpty {
@@ -46,7 +50,7 @@ struct OverlayContentView: View {
                         }
                     )
                 } else {
-                    RecordingView(viewModel: viewModel)
+                    measuredRecordingView
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -70,6 +74,12 @@ struct OverlayContentView: View {
                 viewModel: viewModel,
                 hasAccessibility: permissionManager.accessibilityStatus == .granted
             )
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { newHeight in
+                barHeight = newHeight
+                updatePreProcessingHeight()
+            }
         }
         .background(Color(hex: 0xE9E9E9))
         .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -87,6 +97,24 @@ struct OverlayContentView: View {
             viewModel.cleanup()  // T025: FR-020 — stop timers and recording
             permissionManager.stopMonitoring()
         }
+    }
+
+    /// RecordingView at its natural height; the fixed size stays off the Group so ChatView keeps filling the window.
+    private var measuredRecordingView: some View {
+        RecordingView(viewModel: viewModel)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { newHeight in
+                recordingHeight = newHeight
+                updatePreProcessingHeight()
+            }
+    }
+
+    /// Checked when the callback runs, so a late pre-processing report never replaces the chat height.
+    private func updatePreProcessingHeight() {
+        guard viewModel.windowPhase == .preProcessing else { return }
+        viewModel.overlayManager.updateHeight(recordingHeight + barHeight)
     }
 }
 

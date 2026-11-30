@@ -6,9 +6,9 @@ import SwiftUI
 final class OverlayPanel: NSPanel {
     private var hostingView: NSHostingView<AnyView>?
 
-    /// Fixed pre-recording size (spec 015, FR-065): 200 pt fits the recording layout and the tallest
-    /// pre-recording view ("no microphone access", 154 pt) above the 45 pt bottom bar.
-    static let initialSize = NSSize(width: 800, height: 200)
+    /// Compact pre-recording size (issue #1): one content row above the bottom bar; also the minimum height.
+    /// The window grows upward only when an error message needs more lines.
+    static let initialSize = NSSize(width: 440, height: 120)
 
     init() {
         super.init(
@@ -29,6 +29,7 @@ final class OverlayPanel: NSPanel {
 
     func show(with view: some View) {
         let hostingView = NSHostingView(rootView: AnyView(view))
+        hostingView.sizingOptions = [] // OverlayManager alone sizes the panel
         hostingView.wantsLayer = true
         hostingView.layer?.backgroundColor = .clear
         contentView = hostingView
