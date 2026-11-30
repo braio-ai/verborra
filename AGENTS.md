@@ -20,7 +20,7 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 - Frameworks: SwiftUI, AppKit (NSPanel, NSWindow, NSAlert), AVFoundation, CoreAudio, Security, ServiceManagement, Observation, os.Logger.
 - Packages (SPM): swift-markdown 0.4.0+, KeyboardShortcuts 2.0.0+, swift-atomics 1.2.0+ (project.yml pins from 1.3.0).
 - The old CLAUDE.md said swift-markdown 4.0+ for 013/014 (a typo: there is no 4.x); project.yml has 0.4.0+.
-- Toolchain: Swift 5.9+, Xcode 15+ (old CLAUDE.md); project.yml sets xcodeVersion 16.0, README says Xcode 16+.
+- Toolchain: Swift 5.9+, Xcode 26+ (macOS 26 SDK); project.yml sets xcodeVersion 26.3 and deployment target macOS 26.0.
 - Hotkeys: Carbon RegisterEventHotKey; CGEventTap for Fn on a background thread; one Objective-C NSException shim.
 - Storage: UserDefaults/@AppStorage settings; Keychain API key; JSON in ~/Library/Application Support/Verborra/.
 - Stores: prompts.json (PromptsStore), vocabularies.json (VocabularyStore); Personal Preferences text in @AppStorage.

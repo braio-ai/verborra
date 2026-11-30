@@ -4,7 +4,7 @@
 
 Voice text input for macOS. Press a global hotkey, speak, get clean Markdown-formatted text inserted into the focused app.
 
-![macOS 15+](https://img.shields.io/badge/macOS-15%2B-blue) ![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-orange) ![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-blue) ![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-orange) ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
 ## What it does
 
@@ -38,7 +38,7 @@ The whole loop is designed to feel like Alfred / Raycast: instant, transient, ne
 
 ## Requirements
 
-- macOS 15 (Sequoia) or newer
+- macOS 26 (Tahoe) or newer; on macOS 15–25 use Verborra 1.4.x from the Releases page
 - An [OpenAI API key](https://platform.openai.com/api-keys) — stored in the macOS Keychain
 - Microphone permission
 - Accessibility permission (for `Cmd+V` simulation into the active app)
@@ -53,7 +53,7 @@ Download the latest `Verborra.app.zip` from the [Releases](https://github.com/db
 
 ### From source
 
-Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Requires Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
 git clone https://github.com/dbknv/verborra.git

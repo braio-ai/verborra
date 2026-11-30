@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Verborra now requires macOS 26 (Tahoe) or newer; Macs on macOS 15–25 stay on Verborra 1.4.x.
+
 ## [1.4.1] - 2026-10-15
 
 ### Fixed
