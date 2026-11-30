@@ -9,13 +9,13 @@ always: true
 The UI MUST use exclusively SwiftUI and native macOS components (NSPanel, NSWindow). Changes stay within the existing native macOS stack.
 Why: docs/speckit_archive/constitution.md:27-28
 
-### Rule: minimum macOS 15
-The minimum supported version is macOS 15 (Sequoia); `project.yml` sets the deployment target to 15.0.
-Why: docs/speckit_archive/constitution.md:29
+### Rule: minimum macOS 26
+The minimum supported version is macOS 26 (Tahoe); `project.yml` sets the deployment target to 26.0. Macs on macOS 15–25 stay on Verborra 1.4.x.
+Why: ADR-0003
 
-### Rule: support macOS 15, 26 and higher
-The app MUST support macOS 15 (Sequoia), 26 (Tahoe), and higher.
-Why: docs/speckit_archive/constitution.md:30
+### Rule: support macOS 26 and higher
+The app MUST support macOS 26 (Tahoe) and higher.
+Why: ADR-0003
 
 ### Rule: global hotkey via Accessibility API or CGEvent
 The global hotkey MUST work in any application via the Accessibility API / CGEvent.
