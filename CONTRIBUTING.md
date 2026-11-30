@@ -17,8 +17,8 @@ By participating, you agree to abide by the [Code of Conduct](CODE_OF_CONDUCT.md
 
 Prerequisites:
 
-- macOS 15 (Sequoia) or newer
-- Xcode 16+
+- macOS 26 (Tahoe) or newer
+- Xcode 26+
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`
 - An [OpenAI API key](https://platform.openai.com/api-keys) for runtime testing
 
