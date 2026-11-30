@@ -28,15 +28,16 @@ struct RecordingView: View {
                 }
             }
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 8)
-        .padding(.top, 6)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
     }
 
     // MARK: - States
 
     /// One row height for idle, starting, recording, transcribing and formatting, so the content does not jump.
     private static let rowHeight: CGFloat = 40
+    /// The most the fixed 120 pt window leaves for content: the error and no-microphone rows never grow past it.
+    private static let contentHeight: CGFloat = 56
 
     private var noMicrophoneAccessView: some View {
         HStack(spacing: 8) {
@@ -52,6 +53,7 @@ struct RecordingView: View {
                 Text(l10n.string("recording.noMicAccess.description"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -61,6 +63,7 @@ struct RecordingView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.small)
         }
+        .frame(height: Self.contentHeight)
     }
 
     private var idleView: some View {
@@ -122,57 +125,63 @@ struct RecordingView: View {
         .frame(height: Self.rowHeight)
     }
 
+    /// One row inside the fixed window: the message takes up to three lines, the full text is in the tooltip,
+    /// and the actions are icon buttons whose names are in the tooltip and the accessibility label.
     private func errorView(error: RecordingError) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.red)
+        let message = error.errorDescription ?? l10n.string("error.unknown")
 
-                Text(error.errorDescription ?? l10n.string("error.unknown"))
-                    .font(.body)
-                    .multilineTextAlignment(.leading)
-                    .foregroundStyle(.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+        return HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(.red)
 
-            HStack(spacing: 8) {
-                if error == .apiKeyNotConfigured || error.isModelUnavailable {
-                    Button(l10n.string("recording.error.openSettings")) {
-                        viewModel.openSettings()
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
+            Text(message)
+                .font(.callout)
+                .foregroundStyle(.primary)
+                .lineLimit(3)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .help(message)
 
-                if case .microphonePermissionDenied = error {
-                    Button(l10n.string("recording.error.openSystemSettings")) {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-
-                if case .accessibilityNotGranted = error {
-                    Button(l10n.string("recording.error.openSystemSettings")) {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-
-                if isRetryableError(error) {
-                    Button {
-                        viewModel.retryFromError()
-                    } label: {
-                        Label(l10n.string("recording.error.retry"), systemImage: "arrow.clockwise.circle.fill")
-                    }
-                    .buttonStyle(.borderedProminent)
+            if error == .apiKeyNotConfigured || error.isModelUnavailable {
+                iconButton("gearshape.fill", title: l10n.string("recording.error.openSettings")) {
+                    viewModel.openSettings()
                 }
             }
-            .controlSize(.small)
+
+            if case .microphonePermissionDenied = error {
+                iconButton("gearshape.fill", title: l10n.string("recording.error.openSystemSettings")) {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+
+            if case .accessibilityNotGranted = error {
+                iconButton("gearshape.fill", title: l10n.string("recording.error.openSystemSettings")) {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+
+            if isRetryableError(error) {
+                iconButton("arrow.clockwise", title: l10n.string("recording.error.retry")) {
+                    viewModel.retryFromError()
+                }
+            }
         }
+        .frame(height: Self.contentHeight)
+    }
+
+    private func iconButton(_ symbol: String, title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.small)
+        .help(title)
+        .accessibilityLabel(title)
     }
 
     // MARK: - Helpers

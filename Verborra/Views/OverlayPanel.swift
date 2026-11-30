@@ -7,7 +7,7 @@ final class OverlayPanel: NSPanel {
     private var hostingView: NSHostingView<AnyView>?
 
     /// Compact pre-recording size (issue #1): one content row above the bottom bar; also the minimum height.
-    /// The window grows upward only when an error message needs more lines.
+    /// The size never changes before processing: an error fits in the same row (issue #1).
     static let initialSize = NSSize(width: 440, height: 120)
 
     init() {
