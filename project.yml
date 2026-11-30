@@ -72,9 +72,7 @@ targets:
         # shortcut: these files were never in the project and two no longer compile (PromptEnhancer is gone);
         # follow-up #14: remove an entry when its file builds and passes (root ChatSessionTests.swift also needs a new name).
         excludes:
-          - AudioAmplitudeMappingTests.swift
           - ChatSessionTests.swift
-          - Models/TranslateToTargetInstructionTests.swift
           - Services/LanguageResolutionTests.swift
           - ViewModels/DictationFlowTests.swift
     settings:
