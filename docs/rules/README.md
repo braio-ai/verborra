@@ -8,7 +8,7 @@ A decision and its reasons go in an ADR, not here. Test: how we build → a rule
   The id of the file is that path without `.md`.
 - Reserved names in this folder, not rule files: `README.md`, `limits.md`, `INDEX.md`, `_template.md`.
 - Shared numbers (sizes, timeouts, limits) go in `limits.md`; a rule links to it instead of repeating them.
-- `INDEX.md` is generated. Never edit it by hand: run `knowledge-index` (`.mangal/bin/knowledge-index` in a project from the template).
+- `INDEX.md` is generated. Never edit it by hand: run `scripts/knowledge-index` (`--check` only checks).
 
 ## When a rule file applies
 - `always: true`: in every task.
