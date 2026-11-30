@@ -6,7 +6,7 @@ import Foundation
 final class JSONLFileWriter: @unchecked Sendable {
     static let shared = JSONLFileWriter()
 
-    private let queue = DispatchQueue(label: "dev.apeek.verborra.jsonl-writer", qos: .utility)
+    private let queue = DispatchQueue(label: "ai.braio.verborra.jsonl-writer", qos: .utility)
     private var fileHandle: FileHandle?
     private var currentFileURL: URL?
     private var flushTimer: DispatchSourceTimer?
@@ -82,8 +82,8 @@ final class JSONLFileWriter: @unchecked Sendable {
     }
 
     private func writeEntry(_ entry: LogEntry) {
-        guard let data = try? encoder.encode(entry),
-              let newline = "\n".data(using: .utf8) else { return }
+        guard let data = try? encoder.encode(entry) else { return }
+        let newline = Data("\n".utf8)
 
         do {
             try fileHandle?.write(contentsOf: data)

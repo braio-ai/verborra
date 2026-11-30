@@ -56,7 +56,7 @@ final class DiagnosticLogger: @unchecked Sendable {
     private let category: LogCategory
     private let osLogger: os.Logger
 
-    private static let subsystem = "dev.apeek.verborra"
+    private static let subsystem = "ai.braio.verborra"
 
     private init(category: LogCategory) {
         self.category = category

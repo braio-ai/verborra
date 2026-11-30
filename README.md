@@ -68,11 +68,13 @@ Build & Run in Xcode (`⌘R`). Or, for a release build:
 xcodebuild -project Verborra.xcodeproj -scheme Verborra -configuration Release
 ```
 
-Builds are signed ad-hoc ("Sign to Run Locally", no Apple Developer account needed) with Hardened Runtime. Because an ad-hoc signature changes with every build, after installing a new build macOS may ask for Accessibility again, and launch at login may need re-approval in System Settings › General › Login Items (Settings shows this). Check a build with:
+Builds are signed with the `Apple Development` certificate of team G292C8CN3X, with Hardened Runtime. The bundle ID is `ai.braio.verborra`, and the signing identity stays the same across builds, so macOS keeps the Microphone and Accessibility permissions and the login item after an update. Check a build with:
 
 ```bash
-codesign -dv /Applications/Verborra.app   # expect flags=0x10002(adhoc,runtime)
+codesign -dv --verbose=4 /Applications/Verborra.app   # expect Identifier=ai.braio.verborra, flags=0x10000(runtime), TeamIdentifier=G292C8CN3X
 ```
+
+Without that certificate, build ad-hoc instead: add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to the `xcodebuild` command. An ad-hoc signature changes with every build, so macOS may ask for Accessibility again and launch at login may need re-approval in System Settings › General › Login Items (Settings shows this).
 
 You can also build the executable target via SwiftPM (`swift build`), but the macOS app bundle and entitlements come from the Xcode project.
 

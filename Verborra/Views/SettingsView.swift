@@ -419,9 +419,9 @@ struct AboutSettingsTab: View {
                 .foregroundStyle(.secondary)
 
             HStack(spacing: 16) {
-                Link(l10n.string("settings.about.documentation"), destination: URL(string: "https://github.com/apeek/speech-to-text")!)
+                Link(l10n.string("settings.about.documentation"), destination: URL(string: "https://github.com/dbknv/verborra")!)
                     .font(.caption)
-                Link(l10n.string("settings.about.support"), destination: URL(string: "https://github.com/apeek/speech-to-text/issues")!)
+                Link(l10n.string("settings.about.support"), destination: URL(string: "https://github.com/dbknv/verborra/issues")!)
                     .font(.caption)
             }
 

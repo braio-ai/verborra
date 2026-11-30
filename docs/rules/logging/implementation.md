@@ -19,8 +19,8 @@ Store the logs as JSONL files (`*.jsonl`) in `~/Library/Application Support/Verb
 Why: docs/speckit_archive/specs/007-diagnostic-logging/plan.md:129
 Enforced: VerborraTests/Logging/LogFileManagerTests.swift
 
-### Rule: os.Logger subsystem dev.apeek.verborra
-Each DiagnosticLogger wraps an `os.Logger` with subsystem `dev.apeek.verborra`.
+### Rule: os.Logger subsystem ai.braio.verborra
+Each DiagnosticLogger wraps an `os.Logger` with subsystem `ai.braio.verborra`.
 Why: docs/speckit_archive/specs/007-diagnostic-logging/plan.md:102
 
 ### Rule: OFF during recording takes effect after it ends

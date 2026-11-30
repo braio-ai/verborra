@@ -37,6 +37,8 @@ Build & run in Xcode (`⌘R`).
 xcodebuild test -project Verborra.xcodeproj -scheme Verborra -destination 'platform=macOS'
 ```
 
+Without the team's `Apple Development` certificate, add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to build and test ad-hoc.
+
 The full test suite must be green before opening a PR.
 
 ---

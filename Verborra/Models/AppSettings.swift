@@ -8,7 +8,9 @@ import SwiftUI
 @Observable
 final class AppSettings {
     private let keychainService: KeychainServiceProtocol
-    private static let apiKeyKeychainKey = "openai-api-key"
+    /// Called on the first key read when the current Keychain service has no key (#16).
+    private let legacyAPIKeyMigration: ((KeychainServiceProtocol) -> String?)?
+    static let apiKeyKeychainKey = "openai-api-key"
 
     @ObservationIgnored
     @AppStorage("autoRecord")
@@ -335,7 +337,10 @@ final class AppSettings {
             if let cached = _cachedApiKey {
                 return cached
             }
-            let value = (try? keychainService.retrieve(forKey: Self.apiKeyKeychainKey)) ?? ""
+            var value = (try? keychainService.retrieve(forKey: Self.apiKeyKeychainKey)) ?? ""
+            if value.isEmpty {
+                value = legacyAPIKeyMigration?(keychainService) ?? ""
+            }
             _cachedApiKey = value
             return value
         }
@@ -355,7 +360,11 @@ final class AppSettings {
         !apiKey.isEmpty
     }
 
-    init(keychainService: KeychainServiceProtocol = KeychainService()) {
+    init(
+        keychainService: KeychainServiceProtocol = KeychainService(),
+        legacyAPIKeyMigration: ((KeychainServiceProtocol) -> String?)? = nil
+    ) {
         self.keychainService = keychainService
+        self.legacyAPIKeyMigration = legacyAPIKeyMigration
     }
 }

@@ -34,5 +34,6 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 - SystemPromptBuilder lives in Verborra/Services/PromptEnhancer.swift (old file name kept).
 - NSPanel frames animate only through NSAnimationContext; SwiftUI withAnimation does not move the window.
 - Tests: XCTest and Swift Testing in VerborraTests.
-- Ad-hoc signing changes the code identity every build: the login item may need re-approval after an update.
+- Bundle ID `ai.braio.verborra`, signed with team G292C8CN3X (`Apple Development`, ADR-0004); without the certificate build with `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=`.
+- `LegacyBundleIDMigrator` copies settings once from `com.apeek.Verborra` at launch and moves the API key on the first key read.
 - One global hotkey `.toggleOverlay`, default ⌥Space.

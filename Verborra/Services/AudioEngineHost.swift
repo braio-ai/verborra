@@ -186,7 +186,7 @@ protocol AudioEngineHosting: AnyObject, Sendable {
 /// on its own serial queue, never on the main thread. Never touches `@MainActor` state.
 /// If a call hangs, the facade abandons this host and creates a new one for the next attempt.
 final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
-    private let queue = DispatchQueue(label: "dev.apeek.verborra.audio-engine", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "ai.braio.verborra.audio-engine", qos: .userInitiated)
     /// Only mutated on `queue`; read under the lock for `isEngineRunning`.
     private let engineBox = OSAllocatedUnfairLock<AVAudioEngine?>(initialState: nil)
     /// Generation of the engine currently owned (only touched on `queue`).

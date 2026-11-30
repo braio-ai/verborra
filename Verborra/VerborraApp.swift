@@ -34,7 +34,13 @@ struct VerborraApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let appSettings = AppSettings()
+    // Must stay the first property: the prompts store reads promptsDataVersion at init (#16).
+    private let legacyDefaultsMigration = LegacyBundleIDMigrator.migrateDefaults()
+    let appSettings = AppSettings(legacyAPIKeyMigration: {
+        LegacyBundleIDMigrator.migrateAPIKey(
+            from: KeychainService(service: LegacyBundleIDMigrator.legacyBundleID), to: $0
+        )
+    })
     let promptsStore = PromptsStore()
     let vocabularyStore = VocabularyStore()
     private(set) var appController: AppController?
@@ -83,6 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             "sessionId": DiagnosticLogger.sessionId,
             "logLevel": appSettings.logLevel.displayName
         ])
+        logLegacyDefaultsMigration()
 
         // spec 015 (US2, FR-011): report main-thread stalls longer than 2 s
         mainThreadWatchdog.start()
@@ -114,6 +121,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self, selector: #selector(handleUILanguageChange(_:)),
             name: .uiLanguageDidChange, object: nil
         )
+    }
+
+    /// Outcome and key count only, never values.
+    private func logLegacyDefaultsMigration() {
+        let (outcome, keys): (String, Int) = switch legacyDefaultsMigration {
+        case .alreadyMigrated: ("alreadyMigrated", 0)
+        case .noLegacySettings: ("noLegacySettings", 0)
+        case .copied(let count): ("copied", count)
+        }
+        lifecycleLog.info("Legacy bundle ID migration", metadata: ["outcome": outcome, "keys": String(keys)])
     }
 
     // T017
