@@ -35,55 +35,59 @@ struct RecordingView: View {
 
     // MARK: - States
 
+    /// One row height for idle, starting, recording, transcribing and formatting, so the content does not jump.
+    private static let rowHeight: CGFloat = 40
+
     private var noMicrophoneAccessView: some View {
-        VStack(spacing: 12) {
+        HStack(spacing: 8) {
             Image(systemName: "mic.slash.fill")
-                .font(.system(size: 40))
+                .font(.system(size: 16))
                 .foregroundStyle(.red)
 
-            Text(l10n.string("recording.noMicAccess.title"))
-                .font(.headline)
-                .foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(l10n.string("recording.noMicAccess.title"))
+                    .font(.headline)
+                    .foregroundStyle(.primary)
 
-            Text(l10n.string("recording.noMicAccess.description"))
-                .font(.body)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                Text(l10n.string("recording.noMicAccess.description"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Button(l10n.string("recording.noMicAccess.openSettings")) {
                 viewModel.openSettings()
             }
             .buttonStyle(.borderedProminent)
+            .controlSize(.small)
         }
     }
 
     private var idleView: some View {
-        VStack(spacing: 12) {
+        HStack(spacing: 8) {
             Image(systemName: "mic.fill")
-                .font(.system(size: 40))
+                .font(.system(size: 16))
                 .foregroundStyle(.secondary)
 
             Text(l10n.string("recording.idle.hint"))
                 .font(.headline)
                 .foregroundStyle(.secondary)
-
-            Text(l10n.string("recording.idle.maxDuration", args: viewModel.settings.maxRecordingDuration.displayName))
-                .font(.caption)
-                .foregroundStyle(.tertiary)
         }
+        .frame(height: Self.rowHeight)
+        .help(l10n.string("recording.idle.maxDuration", args: viewModel.settings.maxRecordingDuration.displayName))
     }
 
     private func recordingView(duration: TimeInterval, remaining: TimeInterval) -> some View {
         let isWarning = remaining <= 30 && remaining > 0
 
-        return VStack(spacing: 2) {
+        return HStack(spacing: 8) {
             AudioWaveformView(audioLevel: viewModel.audioLevel)
-                .frame(height: 110)
+                .frame(height: Self.rowHeight)
 
             Text(formatRemaining(remaining))
                 .font(.system(.body, design: .monospaced))
                 .foregroundStyle(isWarning ? Color(hex: 0xD94040) : Color(hex: 0x9A9A9A))
-
+                .fixedSize()
         }
     }
 
@@ -96,83 +100,78 @@ struct RecordingView: View {
     }
 
     private var startingView: some View {
-        HStack(spacing: 8) {
-            ProgressView()
-                .controlSize(.small)
-            Text(startingCaption)
-                .font(.headline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(height: 110)
+        progressRow(startingCaption)
     }
 
     private var transcribingView: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .controlSize(.large)
-
-            Text(l10n.string("recording.transcribing"))
-                .font(.headline)
-                .foregroundStyle(.secondary)
-        }
+        progressRow(l10n.string("recording.transcribing"))
     }
 
     private var formattingView: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .controlSize(.large)
+        progressRow(l10n.string("recording.formatting"))
+    }
 
-            Text(l10n.string("recording.formatting"))
+    private func progressRow(_ caption: String) -> some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            Text(caption)
                 .font(.headline)
                 .foregroundStyle(.secondary)
         }
+        .frame(height: Self.rowHeight)
     }
 
     private func errorView(error: RecordingError) -> some View {
-        VStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 36))
-                .foregroundStyle(.red)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.red)
 
-            Text(error.errorDescription ?? l10n.string("error.unknown"))
-                .font(.body)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.primary)
-
-            if error == .apiKeyNotConfigured || error.isModelUnavailable {
-                Button(l10n.string("recording.error.openSettings")) {
-                    viewModel.openSettings()
-                }
-                .buttonStyle(.borderedProminent)
+                Text(error.errorDescription ?? l10n.string("error.unknown"))
+                    .font(.body)
+                    .multilineTextAlignment(.leading)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            if case .microphonePermissionDenied = error {
-                Button(l10n.string("recording.error.openSystemSettings")) {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
-                        NSWorkspace.shared.open(url)
+            HStack(spacing: 8) {
+                if error == .apiKeyNotConfigured || error.isModelUnavailable {
+                    Button(l10n.string("recording.error.openSettings")) {
+                        viewModel.openSettings()
                     }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
-            }
 
-            if case .accessibilityNotGranted = error {
-                Button(l10n.string("recording.error.openSystemSettings")) {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                        NSWorkspace.shared.open(url)
+                if case .microphonePermissionDenied = error {
+                    Button(l10n.string("recording.error.openSystemSettings")) {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+                            NSWorkspace.shared.open(url)
+                        }
                     }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
-            }
 
-            if isRetryableError(error) {
-                Button {
-                    viewModel.retryFromError()
-                } label: {
-                    Label(l10n.string("recording.error.retry"), systemImage: "arrow.clockwise.circle.fill")
+                if case .accessibilityNotGranted = error {
+                    Button(l10n.string("recording.error.openSystemSettings")) {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
-            }
 
+                if isRetryableError(error) {
+                    Button {
+                        viewModel.retryFromError()
+                    } label: {
+                        Label(l10n.string("recording.error.retry"), systemImage: "arrow.clockwise.circle.fill")
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+            .controlSize(.small)
         }
     }
 
