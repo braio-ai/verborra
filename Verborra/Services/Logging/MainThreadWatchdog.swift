@@ -74,7 +74,7 @@ final class MainThreadWatchdog: @unchecked Sendable {
         }
     }
 
-    private let queue = DispatchQueue(label: "dev.apeek.verborra.watchdog", qos: .utility)
+    private let queue = DispatchQueue(label: "ai.braio.verborra.watchdog", qos: .utility)
     private let interval: TimeInterval
     private var timer: DispatchSourceTimer?
     private var detector: StallDetector

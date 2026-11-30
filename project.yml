@@ -1,6 +1,6 @@
 name: Verborra
 options:
-  bundleIdPrefix: com.apeek
+  bundleIdPrefix: ai.braio
   deploymentTarget:
     macOS: "26.0"
   xcodeVersion: "26.3"
@@ -34,7 +34,7 @@ targets:
       - path: Verborra
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.apeek.Verborra
+        PRODUCT_BUNDLE_IDENTIFIER: ai.braio.verborra
         MARKETING_VERSION: "2.0.0"
         CURRENT_PROJECT_VERSION: "2"
         INFOPLIST_FILE: Verborra/Info.plist
@@ -75,6 +75,7 @@ targets:
           - ViewModels/DictationFlowTests.swift
     settings:
       base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.braio.verborra.tests
         SWIFT_VERSION: "5.9"
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_STYLE: Manual

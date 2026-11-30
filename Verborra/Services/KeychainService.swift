@@ -15,7 +15,7 @@ final class KeychainService: KeychainServiceProtocol {
     private let service: String
     private let log = DiagnosticLogger.logger(for: .system)
 
-    init(service: String = Bundle.main.bundleIdentifier ?? "com.apeek.Verborra") {
+    init(service: String = Bundle.main.bundleIdentifier ?? "ai.braio.verborra") {
         self.service = service
     }
 

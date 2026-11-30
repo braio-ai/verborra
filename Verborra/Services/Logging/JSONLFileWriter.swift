@@ -6,7 +6,7 @@ import Foundation
 final class JSONLFileWriter: @unchecked Sendable {
     static let shared = JSONLFileWriter()
 
-    private let queue = DispatchQueue(label: "dev.apeek.verborra.jsonl-writer", qos: .utility)
+    private let queue = DispatchQueue(label: "ai.braio.verborra.jsonl-writer", qos: .utility)
     private var fileHandle: FileHandle?
     private var currentFileURL: URL?
     private var flushTimer: DispatchSourceTimer?

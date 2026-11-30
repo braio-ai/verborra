@@ -97,7 +97,7 @@ final class FnEventTap: @unchecked Sendable {
             started.signal()
             CFRunLoopRun()
         }
-        thread.name = "dev.apeek.verborra.fn-tap"
+        thread.name = "ai.braio.verborra.fn-tap"
         thread.qualityOfService = .userInteractive
         self.thread = thread
         thread.start()

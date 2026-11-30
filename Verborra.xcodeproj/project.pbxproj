@@ -883,7 +883,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.apeek.VerborraTests;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra.tests;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.9;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Verborra.app/Contents/MacOS/Verborra";
@@ -1036,7 +1036,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 2.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.apeek.Verborra;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra;
 				SDKROOT = macosx;
 				SWIFT_OBJC_BRIDGING_HEADER = "Verborra/Verborra-Bridging-Header.h";
 				SWIFT_VERSION = 5.9;
@@ -1057,7 +1057,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.apeek.VerborraTests;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra.tests;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.9;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Verborra.app/Contents/MacOS/Verborra";
@@ -1083,7 +1083,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 2.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.apeek.Verborra;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra;
 				SDKROOT = macosx;
 				SWIFT_OBJC_BRIDGING_HEADER = "Verborra/Verborra-Bridging-Header.h";
 				SWIFT_VERSION = 5.9;

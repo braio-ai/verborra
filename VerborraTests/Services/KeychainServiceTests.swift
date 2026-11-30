@@ -70,7 +70,7 @@ final class KeychainServiceTests: XCTestCase {
 
 final class RealKeychainServiceTests: XCTestCase {
     var keychainService: KeychainService!
-    let testService = "com.apeek.Verborra.tests"
+    let testService = "ai.braio.verborra.tests"
     let testKeyPrefix = "test-keychain-\(UUID().uuidString)"
 
     override func setUp() {
