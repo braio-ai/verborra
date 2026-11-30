@@ -1,0 +1,58 @@
+name: Feature
+description: "A new capability or a change in behavior for users."
+type: Feature
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What the user cannot do today, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Each line with the test or manual check that proves it.
+      value: |
+        - [ ] <criterion> → `<test or check>`
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0 — drop everything
+        - P1 — this cycle
+        - P2 — next cycle
+        - P3 — someday
+      default: 2
+    validations:
+      required: true
+  - type: dropdown
+    id: areas
+    attributes:
+      label: Area(s)
+      description: The areas are listed in .github/labels.
+      multiple: true
+      options:
+        - "audio"
+        - "transcription"
+        - "formatting"
+        - "ui"
+        - "settings"
+        - "hotkeys"
+        - "permissions"
+        - "logging"
+        - "release"
+    validations:
+      required: true

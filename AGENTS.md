@@ -11,6 +11,8 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 - `xcodegen generate` after editing `project.yml`; never edit `Verborra.xcodeproj` by hand.
 - Build and test: `xcodebuild test -project Verborra.xcodeproj -scheme Verborra -destination platform=macOS`.
 - Lint: `swiftlint lint Verborra VerborraTests` (development only, `brew install swiftlint`).
+- Rules index: `scripts/knowledge-index` after adding or changing a rule file or an ADR; never edit an `INDEX.md` by hand.
+- File an issue: `gh issue create --type <Bug|Feature|Task> --label "P2,area:<area>"`; priorities and areas are in `.github/labels`.
 
 ## Project
 

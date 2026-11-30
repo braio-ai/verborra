@@ -1,0 +1,51 @@
+name: Task
+description: "Internal work: refactor, chore, docs, tests, build."
+type: Task
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Each line with the test or manual check that proves it.
+      value: |
+        - [ ] <criterion> → `<test or check>`
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0 — drop everything
+        - P1 — this cycle
+        - P2 — next cycle
+        - P3 — someday
+      default: 2
+    validations:
+      required: true
+  - type: dropdown
+    id: areas
+    attributes:
+      label: Area(s)
+      description: The areas are listed in .github/labels.
+      multiple: true
+      options:
+        - "audio"
+        - "transcription"
+        - "formatting"
+        - "ui"
+        - "settings"
+        - "hotkeys"
+        - "permissions"
+        - "logging"
+        - "release"
+    validations:
+      required: true

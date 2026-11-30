@@ -41,6 +41,15 @@ The full test suite must be green before opening a PR.
 
 ---
 
+## Issues
+
+Open an issue with one of the forms: **Bug**, **Feature** or **Task**. Each form asks for a
+priority (`P0`–`P3`, default `P2`) and one or more areas; the `issue-labels` workflow turns
+the answers into labels (`P2`, `area:audio`, …). The kind of issue is its GitHub issue type,
+not a label. The labels are listed in `.github/labels`; a maintainer creates them with
+`scripts/github-labels --apply`. To add an area, add it to `.github/labels` and to the
+"Area(s)" list of every form.
+
 ## PR workflow
 
 1. **Discuss first for non-trivial changes** — open an issue describing the

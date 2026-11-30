@@ -1,0 +1,52 @@
+name: Bug
+description: "Something does not work as expected."
+type: Bug
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Steps to reproduce, macOS version, app version.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0 — drop everything
+        - P1 — this cycle
+        - P2 — next cycle
+        - P3 — someday
+      default: 2
+    validations:
+      required: true
+  - type: dropdown
+    id: areas
+    attributes:
+      label: Area(s)
+      description: The areas are listed in .github/labels.
+      multiple: true
+      options:
+        - "audio"
+        - "transcription"
+        - "formatting"
+        - "ui"
+        - "settings"
+        - "hotkeys"
+        - "permissions"
+        - "logging"
+        - "release"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence / logs
+      description: Logs from ~/Library/Application Support/Verborra/Logs/. Remove API keys and private text.

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Prints the labels for an issue body written by a form of .github/ISSUE_TEMPLATE/: the P0-P3 of
+# "### Priority" and area:<name> for each answer of "### Area(s)". Only labels of .github/labels come out.
+# Usage: BODY="<issue body>" scripts/issue-labels
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+known() { grep -v '^#' .github/labels | cut -d'|' -f1 | grep -qxF -- "$1"; }
+# The first non-empty line after a "### <heading>" line.
+answer() { tr -d '\r' <<<"${BODY:-}" | awk -v h="### $1" '$0 == h { f = 1; next } /^### / { f = 0 } f && NF { print; exit }'; }
+prio=$(answer Priority | awk '{ print $1 }')
+if [ -n "$prio" ] && known "$prio"; then echo "$prio"; fi
+IFS=',' read -ra parts <<<"$(answer 'Area(s)')"
+for p in ${parts[@]+"${parts[@]}"}; do
+  p=$(sed 's/^[[:space:]]*//; s/[[:space:]]*$//' <<<"$p")
+  if [ -n "$p" ] && known "area:$p"; then echo "area:$p"; else echo "issue-labels: skipped area '$p'" >&2; fi
+done
