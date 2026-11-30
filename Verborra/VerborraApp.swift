@@ -36,7 +36,11 @@ struct VerborraApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     // Must stay the first property: the prompts store reads promptsDataVersion at init (#16).
     private let legacyDefaultsMigration = LegacyBundleIDMigrator.migrateDefaults()
-    let appSettings = AppSettings()
+    let appSettings = AppSettings(legacyAPIKeyMigration: {
+        LegacyBundleIDMigrator.migrateAPIKey(
+            from: KeychainService(service: LegacyBundleIDMigrator.legacyBundleID), to: $0
+        )
+    })
     let promptsStore = PromptsStore()
     let vocabularyStore = VocabularyStore()
     private(set) var appController: AppController?

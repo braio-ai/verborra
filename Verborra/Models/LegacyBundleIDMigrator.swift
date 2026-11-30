@@ -39,4 +39,46 @@ enum LegacyBundleIDMigrator {
         }
         return .copied(count)
     }
+
+    /// Moves the API key from the legacy Keychain service on the first key read (R2).
+    /// Returns the legacy key, or nil when there is none or it cannot be read.
+    /// The old item is deleted only after the save under the new service succeeded.
+    static func migrateAPIKey(
+        from legacy: KeychainServiceProtocol,
+        to current: KeychainServiceProtocol,
+        key: String = AppSettings.apiKeyKeychainKey,
+        defaults: UserDefaults = .standard,
+        log: DiagnosticLogger? = DiagnosticLogger.logger(for: .lifecycle)
+    ) -> String? {
+        guard !defaults.bool(forKey: apiKeyFlagKey) else { return nil }
+
+        let value: String?
+        do {
+            value = try legacy.retrieve(forKey: key)
+        } catch {
+            // Flag stays unset: the next launch tries again (the user may have denied the prompt).
+            log?.error("Legacy API key read failed", errorCode: error.localizedDescription)
+            return nil
+        }
+        guard let value, !value.isEmpty else {
+            defaults.set(true, forKey: apiKeyFlagKey)
+            log?.info("Legacy API key migration", metadata: ["outcome": "noLegacyKey"])
+            return nil
+        }
+        do {
+            try current.save(value, forKey: key)
+        } catch {
+            // Keep the old item and the flag unset; the key still works for this session.
+            log?.error("Legacy API key save failed", errorCode: error.localizedDescription)
+            return value
+        }
+        do {
+            try legacy.delete(forKey: key)
+        } catch {
+            log?.error("Legacy API key delete failed", errorCode: error.localizedDescription)
+        }
+        defaults.set(true, forKey: apiKeyFlagKey)
+        log?.info("Legacy API key migration", metadata: ["outcome": "moved"])
+        return value
+    }
 }

@@ -1,3 +1,4 @@
+import Security
 import XCTest
 @testable import Verborra
 
@@ -109,4 +110,90 @@ final class LegacyBundleIDMigratorTests: XCTestCase {
         XCTAssertEqual(defaults.object(forKey: LegacyBundleIDMigrator.defaultsFlagKey) as? Bool, true)
         XCTAssertEqual(migrate(), .alreadyMigrated)
     }
+
+    // MARK: - API key
+
+    private let apiKey = AppSettings.apiKeyKeychainKey
+
+    private func migrateKey(from old: KeychainServiceProtocol, to new: KeychainServiceProtocol) -> String? {
+        LegacyBundleIDMigrator.migrateAPIKey(from: old, to: new, defaults: defaults, log: nil)
+    }
+
+    private var apiKeyFlag: Bool { defaults.bool(forKey: LegacyBundleIDMigrator.apiKeyFlagKey) }
+
+    func testMovesKeyToNewServiceAndDeletesOld() {
+        let old = MockKeychainService()
+        let new = MockKeychainService()
+        old.storage[apiKey] = "sk-legacy"
+
+        XCTAssertEqual(migrateKey(from: old, to: new), "sk-legacy")
+
+        XCTAssertEqual(new.storage[apiKey], "sk-legacy")
+        XCTAssertNil(old.storage[apiKey])
+        XCTAssertTrue(apiKeyFlag)
+    }
+
+    func testFlagSetSkipsLegacyKeychain() {
+        let old = MockKeychainService()
+        old.storage[apiKey] = "sk-legacy"
+        defaults.set(true, forKey: LegacyBundleIDMigrator.apiKeyFlagKey)
+
+        XCTAssertNil(migrateKey(from: old, to: MockKeychainService()))
+        XCTAssertEqual(old.retrieveCallCount, 0)
+    }
+
+    func testNoLegacyKeySetsFlag() {
+        let new = MockKeychainService()
+
+        XCTAssertNil(migrateKey(from: MockKeychainService(), to: new))
+        XCTAssertTrue(apiKeyFlag)
+        XCTAssertEqual(new.saveCallCount, 0)
+    }
+
+    func testSaveFailureKeepsOldItem() {
+        let old = MockKeychainService()
+        let new = MockKeychainService()
+        old.storage[apiKey] = "sk-legacy"
+        new.shouldThrowOnSave = true
+
+        XCTAssertEqual(migrateKey(from: old, to: new), "sk-legacy")
+
+        XCTAssertEqual(old.storage[apiKey], "sk-legacy")
+        XCTAssertEqual(old.deleteCallCount, 0)
+        XCTAssertFalse(apiKeyFlag)
+    }
+
+    func testLegacyReadFailureLeavesFlagUnset() {
+        let new = MockKeychainService()
+
+        XCTAssertNil(migrateKey(from: FailingLegacyKeychain(), to: new))
+        XCTAssertFalse(apiKeyFlag)
+        XCTAssertEqual(new.saveCallCount, 0)
+    }
+
+    func testAppSettingsUsesLegacyKeyOnlyWhenNewServiceIsEmpty() {
+        var calls = 0
+        let migration: (KeychainServiceProtocol) -> String? = { _ in
+            calls += 1
+            return "sk-legacy"
+        }
+
+        let empty = AppSettings(keychainService: MockKeychainService(), legacyAPIKeyMigration: migration)
+        XCTAssertEqual(empty.apiKey, "sk-legacy")
+        XCTAssertEqual(empty.apiKey, "sk-legacy")
+        XCTAssertEqual(calls, 1)
+
+        let withKey = MockKeychainService()
+        withKey.storage[apiKey] = "sk-current"
+        let settings = AppSettings(keychainService: withKey, legacyAPIKeyMigration: migration)
+        XCTAssertEqual(settings.apiKey, "sk-current")
+        XCTAssertEqual(calls, 1)
+    }
+}
+
+/// A legacy Keychain whose read fails, as when the user denies the system prompt.
+private struct FailingLegacyKeychain: KeychainServiceProtocol {
+    func save(_ value: String, forKey key: String) throws { XCTFail("legacy Keychain must not be written") }
+    func retrieve(forKey key: String) throws -> String? { throw KeychainError.retrieveFailed(errSecAuthFailed) }
+    func delete(forKey key: String) throws { XCTFail("legacy Keychain must not be deleted after a failed read") }
 }
