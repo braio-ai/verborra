@@ -1,10 +1,10 @@
 ---
-status: proposed            # proposed | accepted | rejected | deprecated | superseded
+status: superseded          # proposed | accepted | rejected | deprecated | superseded
 date: 2026-11-28
 decision-makers: [project owner]
 areas: [security/app-hardening, platform/login-item]
 supersedes:
-superseded-by:
+superseded-by: ADR-0004
 ---
 
 # ADR-0002: Ad-hoc signing by default

@@ -6,5 +6,5 @@ Accepted and proposed ADRs. An accepted ADR is binding; a proposed one is not de
 | ADR | Title | Status | Areas |
 |---|---|---|---|
 | [ADR-0001](0001-no-app-sandbox.md) | No App Sandbox; compensating controls take its place | proposed | security/app-hardening, security/input-observers |
-| [ADR-0002](0002-ad-hoc-signing.md) | Ad-hoc signing by default | proposed | security/app-hardening, platform/login-item |
 | [ADR-0003](0003-minimum-macos-26.md) | Minimum macOS 26 | accepted | platform/stack |
+| [ADR-0004](0004-team-signing.md) | Team signing with Apple Development and the bundle ID ai.braio.verborra | accepted | security/app-hardening, platform/login-item, platform/storage |

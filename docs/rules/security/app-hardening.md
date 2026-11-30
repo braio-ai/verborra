@@ -26,18 +26,14 @@ Why: docs/speckit_archive/constitution.md:118-119, docs/speckit_archive/specs/00
 Release builds MUST be built with Hardened Runtime enabled.
 Why: docs/speckit_archive/constitution.md:120
 
-### Rule: ad-hoc signing by default
-The default signing is ad-hoc ("Sign to Run Locally"), because the project has no paid Apple Developer team. Spec 015 adds: the build settings are `CODE_SIGN_IDENTITY = "-"`, `Manual`, no team.
-Why: ADR-0002, docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:49
+### Rule: team signing
+Both targets MUST sign with `CODE_SIGN_STYLE = Manual`, `CODE_SIGN_IDENTITY = "Apple Development"` and `DEVELOPMENT_TEAM = G292C8CN3X`, so the designated requirement has no `cdhash` and permissions survive updates. A Release build MUST NOT carry `get-task-allow` (`CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO` for Release). A contributor without the certificate builds ad-hoc with `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` on the command line.
+Why: ADR-0004
 
 ### Rule: detect re-ask of Accessibility and login item re-approval
-Ad-hoc identity changes with every build, so after an update macOS may ask again for Accessibility and the login item may need re-approval; the app MUST detect and show both states. Spec 015 adds: both are surfaced in Settings.
+After a bundle ID change or an ad-hoc contributor build the code identity changes, so macOS may ask again for Accessibility and the login item may need re-approval; the app MUST detect and show both states. Spec 015 adds: both are surfaced in Settings.
 Why: docs/speckit_archive/constitution.md:125, docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:49
 Enforced: VerborraTests/Services/LoginItemServiceTests.swift
-
-### Rule: stable team identity recommended
-Signing with a stable team identity is RECOMMENDED when one is available.
-Why: docs/speckit_archive/constitution.md:126-127
 
 ### Rule: no permission requests at startup
 The app MUST NOT request Keychain, Accessibility or Microphone permissions immediately at startup; all permission requests happen only on explicit user action, when buttons in onboarding are pressed.

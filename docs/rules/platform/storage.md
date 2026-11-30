@@ -23,7 +23,7 @@ Store app data that is not a simple setting (such as named prompts, which hold l
 Why: docs/speckit_archive/specs/001-voice-input/research.md:253-259, docs/speckit_archive/specs/012-vocabularies/research.md:11-14
 
 ### Rule: Keychain item attributes
-Store the API key as a Keychain item with `kSecClass` = `kSecClassGenericPassword`, `kSecAttrService` = the bundle ID, `kSecAttrAccount` = `"openai-api-key"`, and `kSecAttrAccessibleAfterFirstUnlock`, so there is no password prompt on every access.
+Store the API key as a Keychain item with `kSecClass` = `kSecClassGenericPassword`, `kSecAttrService` = the bundle ID (`ai.braio.verborra`), `kSecAttrAccount` = `"openai-api-key"`, and `kSecAttrAccessibleAfterFirstUnlock`, so there is no password prompt on every access.
 Why: docs/speckit_archive/specs/001-voice-input/research.md:213, docs/speckit_archive/specs/001-voice-input/spec.md:20
 Enforced: VerborraTests/Services/KeychainServiceTests.swift
 
@@ -35,6 +35,11 @@ Why: docs/speckit_archive/specs/001-voice-input/spec.md:20
 Version data migrations with the `UserDefaults` key `promptsDataVersion` and run them in `PromptsStore.init()`: perform a migration only if the stored data version is below its target version, and skip it otherwise.
 Why: docs/speckit_archive/specs/003-multilanguage-support/research.md:71-77
 Enforced: VerborraTests/Services/PromptsStoreTests.swift
+
+### Rule: legacy bundle ID migration
+Settings are copied once from the legacy defaults domain `com.apeek.Verborra` before anything reads settings (`LegacyBundleIDMigrator.migrateDefaults` is the first stored property of `AppDelegate`); keys the new domain already has are kept, the legacy domain is never written, and the flag is `migratedFromLegacyBundleID`. `hasPromptedAccessibility` is not copied. The API key moves from Keychain service `com.apeek.Verborra` on the first key read, never at launch; the old item is deleted only after the save under the new service succeeded, and the flag is `migratedLegacyAPIKey`. No value is logged.
+Why: ADR-0004
+Enforced: VerborraTests/Models/LegacyBundleIDMigratorTests.swift
 
 ### Rule: versioned forward-only prompt data migrations
 Prompt data migrations (`PromptsStore.currentDataVersion`, stored in `UserDefaults` as `promptsDataVersion`) are strictly forward-only, so the schema can change without data loss and rolling back to the previous build is safe.

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Verborra now requires macOS 26 (Tahoe) or newer; Macs on macOS 15–25 stay on Verborra 1.4.x.
+- The bundle ID is now `ai.braio.verborra`, and builds are signed with a stable team identity. Your settings and API key carry over on the first launch. macOS asks for Microphone and Accessibility once more, and may ask once for your login password to read the old Keychain item (choose **Always Allow**). Later updates keep the permissions and launch at login.
 
 ## [1.4.1] - 2026-10-15
 
