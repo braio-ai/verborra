@@ -67,6 +67,7 @@
 		73ED100E5BCE954706730D2E /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90218EA4CD0EB7DCE9B13CEC /* AppSettings.swift */; };
 		75B754BB26971694DB709B78 /* AudioDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74AF2C1BF99B23EC103DE692 /* AudioDevice.swift */; };
 		7633D927B2787E1E2BF397D9 /* FnTrackingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D751C0F74891EC8ED67220FC /* FnTrackingTests.swift */; };
+		77F6285069CF2DA2C25F15C9 /* LegacyBundleIDMigrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D241A7F650196A2FFB05740F /* LegacyBundleIDMigrator.swift */; };
 		781653EBA2E64F750EC1879E /* ProcessingRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE500D54C8D3D85B39C8178 /* ProcessingRouterTests.swift */; };
 		78B3AA49C7527681C665F5A9 /* MainThreadWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3883E7ECB0867C7DC632D248 /* MainThreadWatchdog.swift */; };
 		791C5883EF0090F07C47663F /* PromptsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C1A031484B6B7E1D92AE09 /* PromptsStoreTests.swift */; };
@@ -105,6 +106,7 @@
 		AE03C707A71C4CEC382AB919 /* LogFileManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF14CB94657841161F5A65F /* LogFileManagerTests.swift */; };
 		AE3646ED24593E77B82C01E3 /* LLMModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1613CECC0D0C2CAA9431A062 /* LLMModelTests.swift */; };
 		B5027B4EF01610C70FA7270B /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 328BFA5769C3371DEC593BAE /* OnboardingViewModel.swift */; };
+		B76F7A2D98E7E3BB8ED29042 /* LegacyBundleIDMigratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 337A15731CA75E1A40C8D302 /* LegacyBundleIDMigratorTests.swift */; };
 		B88D638360280F035294B4D5 /* LogEntryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437410D6DBA560A3AF2922DE /* LogEntryTests.swift */; };
 		BEF6AC694BCA69D9C259EB24 /* ShortcutRecorderField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24002D5BE395729AD08E8BD7 /* ShortcutRecorderField.swift */; };
 		C0CD2688AEE9C5AD52256594 /* PermissionChecking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2232C3DCF0B32A5640131D14 /* PermissionChecking.swift */; };
@@ -198,6 +200,7 @@
 		2EE500D54C8D3D85B39C8178 /* ProcessingRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingRouterTests.swift; sourceTree = "<group>"; };
 		328BFA5769C3371DEC593BAE /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 		33288377C2EF099C4C5C946C /* LogFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFileManager.swift; sourceTree = "<group>"; };
+		337A15731CA75E1A40C8D302 /* LegacyBundleIDMigratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyBundleIDMigratorTests.swift; sourceTree = "<group>"; };
 		34396F4C95EEB1E2A4495C72 /* RecordingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingState.swift; sourceTree = "<group>"; };
 		3450DD304E358D27659545E2 /* SensitiveMasker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveMasker.swift; sourceTree = "<group>"; };
 		3660E7CC86C7B569FF7EA7E2 /* FlowTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTrackerTests.swift; sourceTree = "<group>"; };
@@ -286,6 +289,7 @@
 		CA6C67B7941F340C533AD2ED /* PromptEnhancer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptEnhancer.swift; sourceTree = "<group>"; };
 		CB7454C565ADD0D57224520B /* BluetoothProfileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothProfileManager.swift; sourceTree = "<group>"; };
 		CC1C453C09EFB56DCD82F31D /* DiagnosticLoggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticLoggerTests.swift; sourceTree = "<group>"; };
+		D241A7F650196A2FFB05740F /* LegacyBundleIDMigrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyBundleIDMigrator.swift; sourceTree = "<group>"; };
 		D5941AF9AD1084AB84A15F27 /* Verborra-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Verborra-Bridging-Header.h"; sourceTree = "<group>"; };
 		D751C0F74891EC8ED67220FC /* FnTrackingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FnTrackingTests.swift; sourceTree = "<group>"; };
 		D797A9BE4EB5E5C74071A701 /* Verborra.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Verborra.entitlements; sourceTree = "<group>"; };
@@ -503,6 +507,7 @@
 				C9DC5545C5BD1ABB25B0DE38 /* ChatSession.swift */,
 				3A82D76DF05091C0D172695F /* GlobalShortcut.swift */,
 				4546B89F096999F0839C2A29 /* InputRecordingState.swift */,
+				D241A7F650196A2FFB05740F /* LegacyBundleIDMigrator.swift */,
 				18965C4412FBD11C14293458 /* LLMModel.swift */,
 				810F43EF48B3F75AFE5812BA /* LogCategory.swift */,
 				E58F046E842E8CF115663922 /* LogEntry.swift */,
@@ -541,6 +546,7 @@
 			children = (
 				C20D19F5DD279A12A1B29DF1 /* ChatSessionTests.swift */,
 				7A5B0094C843BD7E3437A66C /* GlobalShortcutTests.swift */,
+				337A15731CA75E1A40C8D302 /* LegacyBundleIDMigratorTests.swift */,
 				3BC89522D8FCAED5190AF112 /* ModelSelectionMigratorTests.swift */,
 				71FF2BECBE5C981D7E2A9C7D /* PromptNameRuleTests.swift */,
 				A2566B3BC9F0798EB3BD8FCC /* ShortcutValidatorTests.swift */,
@@ -739,6 +745,7 @@
 				FC2D0E76EE5C6B623218DA40 /* KeychainService.swift in Sources */,
 				2CBAC0FDA364B0BE813AE5FC /* LLMModel.swift in Sources */,
 				64FCBDD565EFF31B26FA0A57 /* LLMSettingsTab.swift in Sources */,
+				77F6285069CF2DA2C25F15C9 /* LegacyBundleIDMigrator.swift in Sources */,
 				984864F6E14BE65371A7CA96 /* LocalizationManager.swift in Sources */,
 				A1934ABFE1EBEF8985589E3F /* LogCategory.swift in Sources */,
 				85B52F088B46E908231674C3 /* LogEntry.swift in Sources */,
@@ -816,6 +823,7 @@
 				55728D6D006598AC980EA834 /* GlobalShortcutTests.swift in Sources */,
 				9834718DBBD2B4479DF58805 /* KeychainServiceTests.swift in Sources */,
 				AE3646ED24593E77B82C01E3 /* LLMModelTests.swift in Sources */,
+				B76F7A2D98E7E3BB8ED29042 /* LegacyBundleIDMigratorTests.swift in Sources */,
 				17B83502392E815B44141B3D /* LocalizationManagerTests.swift in Sources */,
 				B88D638360280F035294B4D5 /* LogEntryTests.swift in Sources */,
 				AE03C707A71C4CEC382AB919 /* LogFileManagerTests.swift in Sources */,
