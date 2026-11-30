@@ -141,7 +141,7 @@ Agents and people follow the same rules: start with [AGENTS.md](AGENTS.md). How 
 
 Issues and pull requests are welcome. Please:
 
-- Follow the apeek-kit workflow above — start from a spec, not from code.
+- Read [AGENTS.md](AGENTS.md) and the rules in [docs/rules/](docs/rules/INDEX.md) first.
 - Run `xcodebuild test -project Verborra.xcodeproj -scheme Verborra` before opening a PR.
 - Keep changes focused — one feature or fix per PR.
 - For larger changes, open an issue first to discuss approach.
