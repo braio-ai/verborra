@@ -80,6 +80,11 @@ enum WhatsNewPolicy {
         bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
+    /// The GitHub release page of the version, with its `-suffix`.
+    static func releaseURL(version: String) -> URL {
+        URL(string: "https://github.com/dbknv/verborra/releases/tag/v\(version)")!
+    }
+
     // MARK: Private
 
     /// `## [1.2.3] - date` gives `1.2.3`; any other heading gives nil.

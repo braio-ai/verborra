@@ -140,4 +140,34 @@ final class WhatsNewPolicyTests: XCTestCase {
         XCTAssertTrue(paragraph.runs.compactMap(\.inlinePresentationIntent).contains(.emphasized))
         XCTAssertTrue(paragraph.runs.contains { $0.link == URL(string: "https://example.com") })
     }
+
+    // MARK: Window and menu (A7, A8)
+
+    func testWhatsNewStrings_existInEnglishAndRussian() throws {
+        let keys = ["menu.whatsNew", "whatsNew.title", "whatsNew.continue", "whatsNew.releaseLink"]
+        for language in [SupportedLanguage.en, .ru] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language.rawValue, ofType: "lproj"))
+            let manager = LocalizationManager(language: language, bundle: try XCTUnwrap(Bundle(path: path)))
+            for key in keys {
+                XCTAssertNotEqual(manager.string(key), key, "\(key) is missing in \(language.rawValue)")
+            }
+        }
+    }
+
+    func testWindow_isNormalTitledWindow() {
+        let window: NSWindow = WhatsNewWindow(version: "9.9.9", sections: [ChangelogSection(version: "9.9.9", body: "- One")])
+        XCTAssertFalse(window is NSPanel)
+        XCTAssertEqual(window.level, .normal)
+        XCTAssertTrue(window.styleMask.contains(.titled))
+        XCTAssertTrue(window.styleMask.contains(.closable))
+        XCTAssertTrue(window.title.contains("9.9.9"))
+        XCTAssertFalse(window.isReleasedWhenClosed)
+    }
+
+    func testReleaseURL() {
+        XCTAssertEqual(
+            WhatsNewPolicy.releaseURL(version: "2.1.0-test1"),
+            URL(string: "https://github.com/dbknv/verborra/releases/tag/v2.1.0-test1")
+        )
+    }
 }

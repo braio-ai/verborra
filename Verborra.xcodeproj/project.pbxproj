@@ -16,6 +16,7 @@
 		13D795390672052C2C074B3E /* OnboardingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020B42447C1244C979DB2C61 /* OnboardingState.swift */; };
 		1703BA9CC969ECCAB05419AE /* VocabularyEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A20655BCE99451AD0FACE6 /* VocabularyEntry.swift */; };
 		17B83502392E815B44141B3D /* LocalizationManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185D520E411571A61B04C135 /* LocalizationManagerTests.swift */; };
+		1B02CEAB5037832F56D17ADF /* WhatsNewWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B24EC71FE9C8DE75B0D02D5 /* WhatsNewWindow.swift */; };
 		1C3BD9869E8DB0D15A270881 /* PermissionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0C49E10401DE1BE736AA97 /* PermissionManagerTests.swift */; };
 		1FDB20A870F5E5CCAE55472F /* VocabularyEditorDrawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F894515F1979FAFD8C4FA1 /* VocabularyEditorDrawer.swift */; };
 		1FE79D5D83AADF97A3EE8CE4 /* GlobalHotkeyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2FC029C22A3A15742B7649 /* GlobalHotkeyService.swift */; };
@@ -276,6 +277,7 @@
 		96D27EA323CB67F66C684CFE /* STTModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = STTModel.swift; sourceTree = "<group>"; };
 		987103D2BBA43A0B4EBF9883 /* UpdateServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateServiceTests.swift; sourceTree = "<group>"; };
 		997D4D034B29E3CFF71EFAD8 /* AudioDeviceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDeviceManager.swift; sourceTree = "<group>"; };
+		9B24EC71FE9C8DE75B0D02D5 /* WhatsNewWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewWindow.swift; sourceTree = "<group>"; };
 		9DF192A7036444B7450A5FCE /* PromptsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptsStore.swift; sourceTree = "<group>"; };
 		9F4828F5670FE3DF7907DC62 /* AudioFileWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioFileWriter.swift; sourceTree = "<group>"; };
 		A06C44D47EAF890E86846FCC /* TargetAppTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetAppTracker.swift; sourceTree = "<group>"; };
@@ -435,6 +437,7 @@
 				FFBDAAA4711355672719081F /* SettingsView.swift */,
 				C76CA472C0B300E22FEB7693 /* VocabulariesSettingsTab.swift */,
 				80F894515F1979FAFD8C4FA1 /* VocabularyEditorDrawer.swift */,
+				9B24EC71FE9C8DE75B0D02D5 /* WhatsNewWindow.swift */,
 				E075B0A9575A94AC1E6754C1 /* Components */,
 				4DB29E91A4753192BF68A68F /* Onboarding */,
 			);
@@ -834,6 +837,7 @@
 				D060B358C581D34398974ED9 /* VocabularyStore.swift in Sources */,
 				E197DA8B88912C7C617DDFC5 /* WelcomeStep.swift in Sources */,
 				EDD8FE27F33F6BAFEC5B0E14 /* WhatsNewPolicy.swift in Sources */,
+				1B02CEAB5037832F56D17ADF /* WhatsNewWindow.swift in Sources */,
 				42D6042BC885F136379CDF5D /* WindowPhase.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

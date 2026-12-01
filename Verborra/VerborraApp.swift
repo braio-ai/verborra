@@ -8,7 +8,7 @@ struct VerborraApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuBarView()
+            MenuBarView(onWhatsNew: { [appDelegate] in appDelegate.showCurrentWhatsNew() })
                 .environment(appDelegate.appSettings)
                 .environment(LocalizationManager.shared)
                 .environment(appDelegate.updateService)
@@ -59,6 +59,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let mainThreadWatchdog = MainThreadWatchdog()
     private var onboardingWindow: OnboardingWindow?
     private let lifecycleLog = DiagnosticLogger.logger(for: .lifecycle)
+    /// Issue #19: the release notes decided at launch, shown once onboarding is out of the way.
+    private var launchWhatsNew: [ChangelogSection] = []
+    private var whatsNewWindow: WhatsNewWindow?
 
     /// Stored OpenSettingsAction captured from SwiftUI environment
     static var openSettingsAction: (() -> Void)?
@@ -119,7 +122,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             vocabularyStore: vocabularyStore,
             hotkeyService: hotkeyService
         )
+        // Issue #19: decided before onboarding can change isOnboardingCompleted
+        launchWhatsNew = WhatsNewPolicy.sectionsForLaunch(
+            changelog: WhatsNewPolicy.bundledChangelog(),
+            currentVersion: WhatsNewPolicy.currentVersion(),
+            onboardingCompleted: appSettings.isOnboardingCompleted,
+            defaults: .standard
+        )
         showOnboardingIfNeeded()
+        if onboardingWindow == nil {
+            showLaunchWhatsNewIfPending()
+        }
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(handleOpenSettings),
@@ -188,11 +201,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let window = OnboardingWindow(viewModel: onboardingViewModel) { [weak self] in
             self?.onboardingWindow = nil
             NSApp.setActivationPolicy(.accessory)
+            self?.showLaunchWhatsNewIfPending()
         }
         onboardingWindow = window
         NSApp.setActivationPolicy(.regular)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    // MARK: - What's New (issue #19)
+
+    /// Launch path only: the version counts as seen once the window is open.
+    private func showLaunchWhatsNewIfPending() {
+        guard !launchWhatsNew.isEmpty else { return }
+        showWhatsNew(launchWhatsNew, source: "launch")
+        WhatsNewPolicy.markSeen(WhatsNewPolicy.currentVersion(), defaults: .standard)
+        launchWhatsNew = []
+    }
+
+    /// Menu path: the newest section not newer than the running version; stores nothing.
+    func showCurrentWhatsNew() {
+        let sections = WhatsNewPolicy.sections(
+            in: WhatsNewPolicy.bundledChangelog(), newerThan: "0", upTo: WhatsNewPolicy.currentVersion()
+        )
+        guard let newest = sections.first else {
+            DiagnosticLogger.logger(for: .userAction).warn("What's New: no changelog section to show")
+            return
+        }
+        showWhatsNew([newest], source: "menu")
+    }
+
+    func showWhatsNew(_ sections: [ChangelogSection], source: String) {
+        whatsNewWindow?.close()
+        let window = WhatsNewWindow(version: WhatsNewPolicy.currentVersion(), sections: sections)
+        whatsNewWindow = window
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        DiagnosticLogger.logger(for: .userAction).info("What's New shown", metadata: [
+            "source": source,
+            "versions": sections.map(\.version).joined(separator: ",")
+        ])
     }
 }
 
@@ -255,6 +303,7 @@ final class AppController {
 // MARK: - MenuBarView
 
 struct MenuBarView: View {
+    let onWhatsNew: () -> Void
     @Environment(\.openSettings) private var openSettings
     @Environment(AppSettings.self) private var appSettings
     @Environment(LocalizationManager.self) private var l10n
@@ -284,6 +333,8 @@ struct MenuBarView: View {
             updateService.checkForUpdates()
         }
         .disabled(!updateService.canCheckForUpdates)
+
+        Button(l10n.string("menu.whatsNew"), action: onWhatsNew)
 
         Divider()
 
