@@ -104,12 +104,12 @@ struct ControlBarView: View {
                         ProgressView().controlSize(.mini)
                     } else {
                         Image(systemName: microphoneSymbol)
-                            .font(.system(size: 14))
+                            .font(.system(size: 11.5))
                             .id(microphoneSymbol)
                             .transition(BlurSwapTransition.value(motion))
                     }
                 }
-                .frame(width: 16, height: 16)
+                .frame(width: 14, height: 14)
                 chevron
             }
             .padding(.horizontal, 8)
@@ -243,10 +243,12 @@ struct ControlBarView: View {
                         // Speech To Text gets a plain icon; every other prompt rewrites, shown by violet sparkles.
                         if prompt.isReadOnly {
                             Image(systemName: "text.alignleft")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.system(size: 9.5, weight: .semibold))
+                                .frame(width: 13, height: 13)
                         } else {
                             Image(systemName: "sparkles")
-                                .font(.system(size: 13))
+                                .font(.system(size: 10))
+                                .frame(width: 13, height: 13)
                                 .foregroundStyle(palette.aiTint)
                         }
                         Text(PromptNameRule.display(prompt.name))
@@ -278,7 +280,8 @@ struct ControlBarView: View {
 
     private var chevron: some View {
         Image(systemName: "chevron.down")
-            .font(.system(size: 8, weight: .heavy))
+            .font(.system(size: 6, weight: .heavy))
+            .frame(width: 8, height: 8)
             .opacity(0.55)
     }
 
@@ -290,7 +293,7 @@ struct ControlBarView: View {
         Button {
             viewModel.copyMarkdown()
         } label: {
-            textPillLabel(symbol: "doc.on.doc", title: l10n.string("overlay.control.copy"))
+            textPillLabel(symbol: "square.on.square", title: l10n.string("overlay.control.copy"))
         }
         .buttonStyle(OverlayPillButtonStyle(kind: .neutral))
         .disabled(isInputRecording)
@@ -302,7 +305,7 @@ struct ControlBarView: View {
         Button {
             viewModel.pasteMarkdown()
         } label: {
-            textPillLabel(symbol: "doc.on.clipboard", title: l10n.string("overlay.control.paste"))
+            textPillLabel(symbol: "clipboard", title: l10n.string("overlay.control.paste"))
         }
         .buttonStyle(OverlayPillButtonStyle(kind: .neutral))
         .disabled(isInputRecording || !hasAccessibility)
@@ -315,7 +318,7 @@ struct ControlBarView: View {
 
     private func textPillLabel(symbol: String, title: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 13))
+            Image(systemName: symbol).font(.system(size: 10.5)).frame(width: 13, height: 13)
             Text(title).font(.system(size: 12, weight: .medium))
         }
         .lineLimit(1)
@@ -419,7 +422,7 @@ struct ControlBarView: View {
                 HStack(spacing: 6) {
                     switch look.icon {
                     case .play:
-                        Image(systemName: "play.fill").font(.system(size: 11))
+                        Image(systemName: "play.fill").font(.system(size: 8.5)).frame(width: 11, height: 11)
                     case .stop:
                         RoundedRectangle(cornerRadius: 2).frame(width: 8, height: 8)
                     case .dot:
@@ -458,7 +461,7 @@ struct ControlBarView: View {
             viewModel.dismissOverlay()
         } label: {
             Image(systemName: "xmark")
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: 8, weight: .bold))
                 .foregroundStyle(palette.secondaryText)
                 .frame(width: 28, height: 28)
         }

@@ -171,7 +171,7 @@ struct OverlayNoticeRow: View {
         let palette = OverlayPalette(colorScheme)
         HStack(spacing: 12) {
             Image(systemName: notice.symbol)
-                .font(.system(size: notice.symbol == "exclamationmark.circle" ? 14 : 16, weight: .semibold))
+                .font(.system(size: Self.glyphSize(notice.symbol), weight: .semibold))
                 .foregroundStyle(palette.warning)
                 .frame(width: 32, height: 32)
                 .background(palette.warningFill, in: Circle())
@@ -215,5 +215,14 @@ struct OverlayNoticeRow: View {
         }
         .padding(.leading, 16)
         .padding(.trailing, 14)
+    }
+
+    /// Optical sizes against the board's 16 pt icon box.
+    private static func glyphSize(_ symbol: String) -> CGFloat {
+        switch symbol {
+        case "mic.slash": return 13
+        case "exclamationmark.circle": return 14
+        default: return 16
+        }
     }
 }

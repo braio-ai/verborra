@@ -51,13 +51,14 @@ struct ChatBubbleView: View {
             Button(action: onToggleCollapse) {
                 HStack(spacing: 8) {
                     Image(systemName: isSystem ? "sun.max" : "waveform")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 11.5, weight: .semibold))
                         .frame(width: 14)
                     Text(title)
                         .font(.system(size: 12.5, weight: .semibold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 9, weight: .heavy))
+                        .font(.system(size: 7, weight: .heavy))
+                        .frame(width: 10, height: 10)
                         .rotationEffect(.degrees(message.isCollapsed ? 0 : 180))
                         .animation(.easeInOut(duration: 0.2), value: message.isCollapsed)
                 }
@@ -133,7 +134,8 @@ struct ChatBubbleView: View {
     private var header: some View {
         HStack(spacing: 6) {
             Image(systemName: isAI ? "sparkles" : "person.fill")
-                .font(.system(size: 12))
+                .font(.system(size: 10))
+                .frame(width: 13, height: 13)
             Text(l10n.string(isAI ? "overlay.chat.ai" : "overlay.chat.you"))
                 .font(.system(size: 11.5, weight: .semibold))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,7 +148,7 @@ struct ChatBubbleView: View {
             }
             if !message.content.isEmpty && !message.isStreaming && !message.isEditing {
                 iconButton(
-                    showsCopied ? "checkmark" : "doc.on.doc",
+                    showsCopied ? "checkmark" : "square.on.square",
                     label: l10n.string(showsCopied ? "overlay.chat.copied" : "overlay.chat.copyMessage"),
                     tint: showsCopied ? palette.success : nil,
                     action: copy
@@ -176,7 +178,7 @@ struct ChatBubbleView: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 9.5, weight: .semibold))
                 .foregroundStyle(tint ?? palette.secondaryText)
                 .frame(width: 24, height: 24)
                 .contentShape(Circle())
@@ -191,7 +193,8 @@ struct ChatBubbleView: View {
     private var writingBubble: some View {
         HStack(spacing: 8) {
             Image(systemName: "sparkles")
-                .font(.system(size: 12))
+                .font(.system(size: 10))
+                .frame(width: 13, height: 13)
             ThinkingDots()
         }
         .foregroundStyle(palette.aiTint)
