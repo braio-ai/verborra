@@ -15,6 +15,193 @@
         }
       }
     },
+    "overlay.a11y.value" : {
+      "comment" : "Accessibility label: control name and its current value, e.g. Language: English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "overlay.a11y.withShortcut" : {
+      "comment" : "Accessibility label: control name, then its shortcut in words, e.g. Start (Option Space).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "overlay.control.close" : {
+      "comment" : "Floating window button that closes the window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        }
+      }
+    },
+    "overlay.control.continue" : {
+      "comment" : "Floating window chat button: record more by voice into the message field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить"
+          }
+        }
+      }
+    },
+    "overlay.control.copy" : {
+      "comment" : "Floating window chat button: copy the last reply and close.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копировать"
+          }
+        }
+      }
+    },
+    "overlay.control.done" : {
+      "comment" : "Floating window primary button: finish the recording.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        }
+      }
+    },
+    "overlay.control.language" : {
+      "comment" : "Floating window: output-language pill name in its tooltip and accessibility label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык"
+          }
+        }
+      }
+    },
+    "overlay.control.microphone" : {
+      "comment" : "Floating window: microphone pill name in its tooltip and accessibility label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон"
+          }
+        }
+      }
+    },
+    "overlay.control.paste" : {
+      "comment" : "Floating window chat button: paste the last reply into the app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставить"
+          }
+        }
+      }
+    },
+    "overlay.control.prompt" : {
+      "comment" : "Floating window: prompt pill name in its tooltip and accessibility label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prompt"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Промпт"
+          }
+        }
+      }
+    },
+    "overlay.key.escape" : {
+      "comment" : "Spoken name of the Esc key in accessibility labels.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape"
+          }
+        }
+      }
+    },
     "overlay.notice.copied.hint" : {
       "comment" : "Floating window notice hint: paste failed, the text is on the clipboard.",
       "localizations" : {
@@ -317,6 +504,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Идёт запись"
+          }
+        }
+      }
+    },
+    "overlay.tip.cancelProcessing" : {
+      "comment" : "Tooltip of Cancel while the recording is processed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel processing"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить обработку"
+          }
+        }
+      }
+    },
+    "overlay.tip.cancelStart" : {
+      "comment" : "Tooltip of Cancel while the microphone starts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel start"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить запуск"
+          }
+        }
+      }
+    },
+    "overlay.tip.continue" : {
+      "comment" : "Tooltip of the Continue button in the chat.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue recording"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить запись"
+          }
+        }
+      }
+    },
+    "overlay.tip.copy" : {
+      "comment" : "Tooltip and accessibility name of Copy in the chat.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy last reply"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копировать последний ответ"
+          }
+        }
+      }
+    },
+    "overlay.tip.done" : {
+      "comment" : "Tooltip of the Done button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish recording"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить запись"
+          }
+        }
+      }
+    },
+    "overlay.tip.paste" : {
+      "comment" : "Tooltip and accessibility name of Paste in the chat.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste into app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставить в приложение"
+          }
+        }
+      }
+    },
+    "overlay.tip.pasteNoAccess" : {
+      "comment" : "Tooltip of the disabled Paste button: the app has no Accessibility access.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs Accessibility access"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен доступ Accessibility"
+          }
+        }
+      }
+    },
+    "overlay.tip.start" : {
+      "comment" : "Tooltip of the Start button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start recording"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать запись"
           }
         }
       }

@@ -2,96 +2,106 @@ import SwiftUI
 
 // MARK: - RecordingView
 
+/// The compact window's 64 pt top row (board 2.2), driven by `OverlayStatus`: Ready, Starting, Recording,
+/// Processing or a notice. The row swaps with the status motion and VoiceOver hears each status once.
 struct RecordingView: View {
     @Bindable var viewModel: RecordingViewModel
     private let l10n = LocalizationManager.shared
     private let permissionManager = PermissionManager.shared
 
+    @Environment(\.overlayMotion) private var motion
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var status: OverlayStatus {
+        OverlayStatus.resolve(
+            state: viewModel.state,
+            microphoneGranted: permissionManager.microphoneStatus == .granted,
+            phase: viewModel.windowPhase
+        )
+    }
+
     var body: some View {
-        VStack(spacing: 16) {
-            if permissionManager.microphoneStatus != .granted {
-                noMicrophoneAccessView
-            } else {
-                switch viewModel.state {
-                case .idle:
-                    idleView
-                case .starting:
-                    startingView
-                case .recording(let duration, let remaining):
-                    recordingView(duration: duration, remaining: remaining)
-                case .transcribing:
-                    transcribingView
-                case .formatting:
-                    formattingView
-                case .error(let error):
-                    errorView(error: error)
+        let status = status
+        ZStack {
+            row(for: status)
+                .id(Self.key(for: status))
+                .transition(BlurSwapTransition.status(motion))
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 64)
+        .clipped()
+        .onChange(of: status) { _, newStatus in
+            if let text = newStatus.announcement {
+                AccessibilityNotification.Announcement(text).post()
+            }
+        }
+    }
+
+    /// One identity per layout and caption, so a swap plays on a real change but never on a timer tick.
+    private static func key(for status: OverlayStatus) -> String {
+        switch status {
+        case .ready: return "ready"
+        case .starting: return "starting"
+        case .recording: return "recording"
+        case .transcribing: return "transcribing"
+        case .formatting: return "formatting"
+        case .notice(let notice): return "notice." + notice.title + (notice.hint ?? "")
+        }
+    }
+
+    @ViewBuilder
+    private func row(for status: OverlayStatus) -> some View {
+        switch status {
+        case .ready:
+            levelRow(isRecording: false)
+        case .recording:
+            levelRow(isRecording: true)
+        case .starting:
+            progressRow(startingCaption)
+        case .transcribing:
+            progressRow(l10n.string("recording.transcribing"))
+        case .formatting:
+            progressRow(l10n.string("recording.formatting"))
+        case .notice(let notice):
+            OverlayNoticeRow(notice: notice) { perform($0) }
+        }
+    }
+
+    // MARK: - Rows
+
+    private func levelRow(isRecording: Bool) -> some View {
+        let palette = OverlayPalette(colorScheme)
+        return HStack(spacing: 12) {
+            ZStack {
+                Circle().fill(isRecording ? palette.recordRed.opacity(0.16) : palette.pill)
+                if isRecording {
+                    RecordDot(color: palette.recordRed)
+                } else {
+                    Circle().fill(palette.secondaryText).frame(width: 9, height: 9)
                 }
             }
+            .frame(width: 32, height: 32)
+
+            AudioWaveformView(audioLevel: viewModel.audioLevel, barCount: 40, isIdle: !isRecording)
+                .frame(height: 32)
+                .frame(maxWidth: .infinity)
+
+            timer(isRecording: isRecording, palette: palette)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 4)
-    }
-
-    // MARK: - States
-
-    /// One row height for idle, starting, recording, transcribing and formatting, so the content does not jump.
-    private static let rowHeight: CGFloat = 40
-    /// The most the fixed 120 pt window leaves for content: the error and no-microphone rows never grow past it.
-    private static let contentHeight: CGFloat = 56
-
-    private var noMicrophoneAccessView: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "mic.slash.fill")
-                .font(.system(size: 16))
-                .foregroundStyle(.red)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(l10n.string("recording.noMicAccess.title"))
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-
-                Text(l10n.string("recording.noMicAccess.description"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Button(l10n.string("recording.noMicAccess.openSettings")) {
-                viewModel.openSettings()
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
-        }
-        .frame(height: Self.contentHeight)
-    }
-
-    private var idleView: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "mic.fill")
-                .font(.system(size: 16))
-                .foregroundStyle(.secondary)
-
-            Text(l10n.string("recording.idle.hint"))
-                .font(.headline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(height: Self.rowHeight)
+        .padding(.horizontal, 16)
         .help(l10n.string("recording.idle.maxDuration", args: viewModel.settings.maxRecordingDuration.displayName))
     }
 
-    private func recordingView(duration: TimeInterval, remaining: TimeInterval) -> some View {
-        let isWarning = remaining <= 30 && remaining > 0
-
-        return HStack(spacing: 8) {
-            AudioWaveformView(audioLevel: viewModel.audioLevel)
-                .frame(height: Self.rowHeight)
-
-            Text(formatRemaining(remaining))
-                .font(.system(.body, design: .monospaced))
-                .foregroundStyle(isWarning ? Color(hex: 0xD94040) : Color(hex: 0x9A9A9A))
-                .fixedSize()
-        }
+    /// The app counts down: Ready shows the full time in grey; the last 30 s are in the warning colour.
+    private func timer(isRecording: Bool, palette: OverlayPalette) -> some View {
+        var remaining = viewModel.settings.maxRecordingDuration.timeInterval
+        if case .recording(_, let left) = viewModel.state { remaining = left }
+        let isWarning = isRecording && remaining <= 30 && remaining > 0
+        let color = !isRecording ? palette.secondaryText : isWarning ? palette.warning : palette.text
+        return Text(Self.format(remaining))
+            .font(.system(size: 14, weight: .semibold).monospacedDigit())
+            .foregroundStyle(color)
+            .fixedSize()
     }
 
     /// "Starting microphone…", or "Switching to <name>…" during a microphone switch (spec 015, US9).
@@ -102,104 +112,105 @@ struct RecordingView: View {
         return l10n.string("recording.starting")
     }
 
-    private var startingView: some View {
-        progressRow(startingCaption)
-    }
-
-    private var transcribingView: some View {
-        progressRow(l10n.string("recording.transcribing"))
-    }
-
-    private var formattingView: some View {
-        progressRow(l10n.string("recording.formatting"))
-    }
-
     private func progressRow(_ caption: String) -> some View {
-        HStack(spacing: 8) {
-            ProgressView()
-                .controlSize(.small)
-            Text(caption)
-                .font(.headline)
-                .foregroundStyle(.secondary)
+        let palette = OverlayPalette(colorScheme)
+        return HStack(spacing: 12) {
+            OverlaySpinner()
+                .frame(width: 32, height: 32)
+                .background(palette.pill, in: Circle())
+
+            VStack(alignment: .leading, spacing: 7) {
+                Text(caption)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(palette.text)
+                    .lineLimit(1)
+                IndeterminateBar()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(height: Self.rowHeight)
+        .padding(.horizontal, 16)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(caption)
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
-    /// One row inside the fixed window: the message takes up to three lines, the full text is in the tooltip,
-    /// and the actions are icon buttons whose names are in the tooltip and the accessibility label.
-    private func errorView(error: RecordingError) -> some View {
-        let message = error.errorDescription ?? l10n.string("error.unknown")
+    // MARK: - Actions
 
-        return HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 12))
-                .foregroundStyle(.red)
-
-            Text(message)
-                .font(.callout)
-                .foregroundStyle(.primary)
-                .lineLimit(3)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .help(message)
-
-            if error == .apiKeyNotConfigured || error.isModelUnavailable {
-                iconButton("gearshape.fill", title: l10n.string("recording.error.openSettings")) {
-                    viewModel.openSettings()
-                }
-            }
-
-            if case .microphonePermissionDenied = error {
-                iconButton("gearshape.fill", title: l10n.string("recording.error.openSystemSettings")) {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }
-            }
-
-            if case .accessibilityNotGranted = error {
-                iconButton("gearshape.fill", title: l10n.string("recording.error.openSystemSettings")) {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }
-            }
-
-            if isRetryableError(error) {
-                iconButton("arrow.clockwise", title: l10n.string("recording.error.retry")) {
-                    viewModel.retryFromError()
-                }
-            }
-        }
-        .frame(height: Self.contentHeight)
-    }
-
-    private func iconButton(_ symbol: String, title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-        }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.small)
-        .help(title)
-        .accessibilityLabel(title)
-    }
-
-    // MARK: - Helpers
-
-    private func isRetryableError(_ error: RecordingError) -> Bool {
-        switch error {
-        case .transcriptionFailed, .formattingFailed, .networkUnavailable, .silenceDetected, .emptyTranscription,
-             .recordingStartFailed:
-            return true
-        default:
-            return false
+    private func perform(_ action: OverlayNotice.Action) {
+        switch action {
+        case .openSettings: viewModel.openSettings()
+        case .openMicrophonePrivacy: Self.openPrivacyPane("Privacy_Microphone")
+        case .openAccessibilityPrivacy: Self.openPrivacyPane("Privacy_Accessibility")
+        case .retry: viewModel.retryFromError()
+        case .dismiss: viewModel.clearError()
         }
     }
 
-    private func formatRemaining(_ remaining: TimeInterval) -> String {
+    static func openPrivacyPane(_ anchor: String) {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    private static func format(_ remaining: TimeInterval) -> String {
         let total = max(0, Int(remaining))
-        let minutes = total / 60
-        let seconds = total % 60
-        return String(format: "%02d:%02d", minutes, seconds)
+        return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+}
+
+// MARK: - OverlayNoticeRow (issue #5)
+
+/// An error in the window: orange slot, title, hint and at most one action; the full message is in the
+/// tooltip and the accessibility label. Used in the compact top row and above the chat input.
+struct OverlayNoticeRow: View {
+    let notice: OverlayNotice
+    let onAction: (OverlayNotice.Action) -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let palette = OverlayPalette(colorScheme)
+        HStack(spacing: 12) {
+            Image(systemName: notice.symbol)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(palette.warning)
+                .frame(width: 32, height: 32)
+                .background(palette.warningFill, in: Circle())
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(notice.title)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(palette.text)
+                    .lineLimit(1)
+                if let hint = notice.hint {
+                    Text(hint)
+                        .font(.system(size: 12))
+                        .lineSpacing(1)
+                        .foregroundStyle(palette.secondaryText)
+                        .lineLimit(2)
+                        .truncationMode(.tail)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .help(notice.fullMessage)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(notice.title)
+            .accessibilityValue(notice.fullMessage)
+
+            if let action = notice.action, let title = notice.actionTitle {
+                Button {
+                    onAction(action)
+                } label: {
+                    Text(title)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 12)
+                        .frame(height: 28)
+                }
+                .buttonStyle(OverlayPillButtonStyle(kind: .notice))
+            }
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 14)
     }
 }

@@ -220,3 +220,52 @@ struct ThinkingDots: View {
         return (1 - cos(.pi * rise)) / 2
     }
 }
+
+// MARK: - Appear and hide of the bottom-row controls (issue #5)
+
+extension EnvironmentValues {
+    /// False from the start of the hide; `OverlayContentView` flips it after the first frame so the appear plays.
+    @Entry var overlayShown: Bool = true
+}
+
+/// Board 2.3: the controls fly out from the centre, inner ones first, and go back on hide, outer ones first.
+/// `index`: 0 microphone (or Copy), 1 language (or Paste), 2 prompt, 3 primary, 4 close.
+private struct OverlayEntrance: ViewModifier {
+    let index: Int
+    @Environment(\.overlayShown) private var isShown
+    @Environment(\.overlayMotion) private var motion
+
+    func body(content: Content) -> some View {
+        let appear = motion.appear
+        let hide = motion.hide
+        let slot = min(max(index, 0), appear.controlDelays.count - 1)
+        let delay = appear.controlDelays[slot]
+        let hideDelay = hide.controlDelays[slot]
+        content
+            .blur(radius: isShown ? 0 : appear.controlBlur)
+            .animation(
+                isShown ? motion.easeOut(appear.controlBlurDuration, delay: delay)
+                    : motion.easeIn(hide.controlOpacityDuration, delay: hideDelay),
+                value: isShown
+            )
+            .opacity(isShown ? 1 : 0)
+            .animation(
+                isShown ? motion.easeOut(appear.controlOpacityDuration, delay: delay)
+                    : motion.easeIn(hide.controlOpacityDuration, delay: hideDelay),
+                value: isShown
+            )
+            .scaleEffect(isShown ? 1 : appear.controlStartScale)
+            .offset(x: isShown ? 0 : appear.controlOffsetsX[slot], y: isShown ? 0 : appear.controlOffsetY)
+            .animation(
+                isShown ? motion.animation(appear.controlSpring, delay: delay)
+                    : motion.easeIn(hide.controlTransformDuration, delay: hideDelay),
+                value: isShown
+            )
+    }
+}
+
+extension View {
+    func overlayEntrance(_ index: Int) -> some View {
+        modifier(OverlayEntrance(index: index))
+    }
+}

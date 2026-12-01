@@ -1,57 +1,114 @@
 import SwiftUI
 
-// MARK: - AudioWaveformView (014)
+// MARK: - AudioWaveformView (014, issue #5)
 //
-// Container-relative voice level indicator. The component reads its container's
-// vertical budget via GeometryReader and scales bar heights as a fraction of
-// that height (90% slack at the top so saturated bursts do not visually clip).
-// Amplitude is shaped by a square-root curve (`pow(level, 0.5)`) applied at the
-// view layer so conversational input visibly fills the available space without
-// touching the underlying audio pipeline. The 0.1 s easeOut animation is
-// preserved — it provides interpolation between consecutive ~20 Hz publish
-// frames without introducing perceptible lag.
+// Voice level indicator: round-capped bars 3 pt wide with a 2.5 pt gap, in the label colour, taller bars
+// darker (opacity 22–60 %), faded at both edges. Bar heights follow the audio level through the square-root
+// curve `mapAmplitude` (014) inside a range that scales with the container: 6–30 pt in the 32 pt row of the
+// floating window. In Ready (`isIdle`) the bars ripple slowly left to right (handoff §7.4).
 
 struct AudioWaveformView: View {
     let audioLevel: Float
-    private let barCount = 30
-    /// Vertical headroom factor inside the container. Bars never exceed this
-    /// fraction of the available height, keeping a small visual slack at the
-    /// top so loud bursts saturate without clipping the container edge.
-    private static let containerFillFactor: CGFloat = 0.9
-    /// Intrinsic fallback height used when the parent does not assign one
-    /// (geometry returns 0). Keeps the component renderable in degenerate
-    /// layouts and matches the indicator's previous default footprint.
-    private static let intrinsicFallbackHeight: CGFloat = 24
+    var barCount = 30
+    var isIdle = false
+
+    @Environment(\.overlayMotion) private var motion
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// The design's row: bars 6–30 pt in a 32 pt container.
+    private static let designHeight: CGFloat = 32
+    private static let designRange: ClosedRange<CGFloat> = 6...30
+    private static let idleHeight: CGFloat = 4
+    private static let barWidth: CGFloat = 3
+    private static let barGap: CGFloat = 2.5
 
     var body: some View {
-        GeometryReader { geometry in
-            let resolvedHeight = max(geometry.size.height, Self.intrinsicFallbackHeight)
-            let maxBarHeight = resolvedHeight * Self.containerFillFactor
-            HStack(spacing: 2) {
-                ForEach(0..<barCount, id: \.self) { index in
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(hex: 0x9A9A9A))
-                        .frame(height: barHeight(for: index, maxBarHeight: maxBarHeight))
-                        .animation(.easeOut(duration: 0.1), value: audioLevel)
+        GeometryReader { proxy in
+            let scale = max(proxy.size.height, Self.designHeight) / Self.designHeight
+            let range = (Self.designRange.lowerBound * scale)...(Self.designRange.upperBound * scale)
+            Group {
+                if isIdle {
+                    idleBars
+                } else {
+                    levelBars(range: range)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
-        .frame(minHeight: Self.intrinsicFallbackHeight)
+        .frame(minHeight: Self.designHeight)
+        .mask {
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: .black, location: 0.18),
+                    .init(color: .black, location: 0.82),
+                    .init(color: .clear, location: 1)
+                ],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        }
+        .accessibilityHidden(true)
     }
 
-    private func barHeight(for index: Int, maxBarHeight: CGFloat) -> CGFloat {
-        let center = Double(barCount) / 2.0
-        let distance = abs(Double(index) - center) / center
-        // Square-root curve expands low-end amplitudes so conversational
-        // speech reaches ≥50% of available height while preserving silence
-        // (level == 0 → display == 0) and saturation (level == 1 → display == 1).
-        let displayLevel = Self.mapAmplitude(audioLevel)
-        let variation = sin(Double(index) * 0.8 + displayLevel * 10) * 0.3 + 0.7
-        // Baseline keeps a small minimum so the indicator has visible identity
-        // even at zero input — bounded at 10% of `maxBarHeight` per contract.
-        let baseline = maxBarHeight * 0.1
-        return baseline + (maxBarHeight - baseline) * displayLevel * (1.0 - distance * 0.5) * variation
+    private var barColor: Color { OverlayPalette(colorScheme).text }
+
+    private func levelBars(range: ClosedRange<CGFloat>) -> some View {
+        let level = Float(Double(audioLevel) * motion.waveformAmplitude)
+        let heights = Self.barHeights(level: level, count: barCount, range: range)
+        return HStack(spacing: Self.barGap) {
+            ForEach(heights.indices, id: \.self) { index in
+                Capsule()
+                    .fill(barColor.opacity(Self.barOpacity(height: heights[index], range: range)))
+                    .frame(width: Self.barWidth, height: heights[index])
+            }
+        }
+        .animation(.easeOut(duration: 0.1), value: audioLevel)
+    }
+
+    private var idleBars: some View {
+        TimelineView(.animation) { context in
+            let time = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: Self.barGap) {
+                ForEach(0..<barCount, id: \.self) { index in
+                    let bar = Self.idleBar(time: time, index: index)
+                    Capsule()
+                        .fill(barColor.opacity(bar.opacity))
+                        .frame(width: Self.barWidth, height: Self.idleHeight)
+                        .scaleEffect(x: 1, y: motion.isReduced ? 1 : bar.scale)
+                }
+            }
+        }
+    }
+
+    /// Bar heights for `level`: a centre-weighted envelope with a per-bar variation; all at the minimum in silence.
+    static func barHeights(level: Float, count: Int, range: ClosedRange<CGFloat> = 6...30) -> [CGFloat] {
+        let display = mapAmplitude(level)
+        let span = range.upperBound - range.lowerBound
+        return (0..<count).map { index in
+            let position = count > 1 ? Double(index) / Double(count - 1) : 0.5
+            let envelope = 0.35 + 0.65 * sin(.pi * position)
+            let variation = 0.55 + 0.45 * abs(sin(Double(index) * 1.7 + display * 6))
+            return range.lowerBound + span * CGFloat(display * envelope * variation)
+        }
+    }
+
+    /// Taller bars are darker: 22 % at the minimum height, 60 % at the maximum.
+    static func barOpacity(height: CGFloat, range: ClosedRange<CGFloat>) -> Double {
+        let span = range.upperBound - range.lowerBound
+        guard span > 0 else { return 0.22 }
+        let share = min(max((height - range.lowerBound) / span, 0), 1)
+        return 0.22 + 0.38 * Double(share)
+    }
+
+    /// The idle ripple: each bar breathes over 2.2 s (opacity 0.22 ↔ 0.55, height × 1 ↔ 1.9), 0.06 s after its
+    /// left neighbour.
+    static func idleBar(time: TimeInterval, index: Int) -> (scale: CGFloat, opacity: Double) {
+        let loops = OverlayMotion.standard.loops
+        var phase = ((time - Double(index) * loops.idleStagger) / loops.idlePeriod).truncatingRemainder(dividingBy: 1)
+        if phase < 0 { phase += 1 }
+        let value = (1 - cos(2 * .pi * phase)) / 2
+        return (1 + CGFloat(loops.idleMaxScale - 1) * CGFloat(value), 0.22 + 0.33 * value)
     }
 
     /// Pure amplitude-mapping curve. Exposed as `static` so it can be unit
