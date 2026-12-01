@@ -313,6 +313,27 @@ final class AppSettings {
         }
     }
 
+    // MARK: - Recording window (issue #5)
+
+    static let defaultOverlayGlassOpacity = 0.4
+
+    @ObservationIgnored
+    @AppStorage("overlayGlassOpacity")
+    private var _overlayGlassOpacity: Double = AppSettings.defaultOverlayGlassOpacity
+
+    /// Tint opacity over the floating window's glass: 0 most transparent, 1 most opaque.
+    var overlayGlassOpacity: Double {
+        get {
+            access(keyPath: \.overlayGlassOpacity)
+            return _overlayGlassOpacity
+        }
+        set {
+            withMutation(keyPath: \.overlayGlassOpacity) {
+                _overlayGlassOpacity = max(0, min(1, newValue))
+            }
+        }
+    }
+
     @ObservationIgnored
     @AppStorage("onboardingCompleted")
     private var _isOnboardingCompleted: Bool = false

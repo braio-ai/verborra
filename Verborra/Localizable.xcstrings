@@ -321,6 +321,91 @@
         }
       }
     },
+    "settings.general.glassTransparency" : {
+      "comment" : "Settings › General slider label: how transparent the floating window's glass is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass transparency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прозрачность стекла"
+          }
+        }
+      }
+    },
+    "settings.general.glassTransparency.clear" : {
+      "comment" : "Left end of the Glass transparency slider.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More transparent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прозрачнее"
+          }
+        }
+      }
+    },
+    "settings.general.glassTransparency.opaque" : {
+      "comment" : "Right end of the Glass transparency slider.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More opaque"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плотнее"
+          }
+        }
+      }
+    },
+    "settings.general.glassTransparency.reset" : {
+      "comment" : "Button that returns Glass transparency to its default.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить"
+          }
+        }
+      }
+    },
+    "settings.general.recordingWindow" : {
+      "comment" : "Settings › General section title for the floating recording window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording window"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно записи"
+          }
+        }
+      }
+    },
     "shortcut.spoken.command" : {
       "comment" : "Spoken name of the Command key in accessibility labels.",
       "localizations" : {

@@ -108,6 +108,9 @@ struct GeneralSettingsTab: View {
     @Environment(LocalizationManager.self) private var l10n
 
     private let permissionManager = PermissionManager.shared
+    private let log = DiagnosticLogger.logger(for: .settings)
+    /// The value when the slider drag began, for the one "old → new" log line on release.
+    @State private var glassOpacityAtDragStart: Double?
 
     var body: some View {
         Form {
@@ -140,6 +143,8 @@ struct GeneralSettingsTab: View {
 
                 Toggle(l10n.string("settings.general.autoRecord"), isOn: $viewModel.settings.autoRecord)
             }
+
+            recordingWindowSection
 
             // T013 [US2] + T023 [US3]: Permission status via PermissionStatusView
             Section(l10n.string("settings.general.permissions")) {
@@ -199,6 +204,54 @@ struct GeneralSettingsTab: View {
             NSApp.activate(ignoringOtherApps: true)
         }
     }
+    /// Issue #5: the floating window's glass tint; the open window follows it at once.
+    private var recordingWindowSection: some View {
+        Section(l10n.string("settings.general.recordingWindow")) {
+            LabeledContent(l10n.string("settings.general.glassTransparency")) {
+                HStack(spacing: 8) {
+                    Slider(
+                        value: $viewModel.settings.overlayGlassOpacity,
+                        in: 0...1
+                    ) {
+                        Text(l10n.string("settings.general.glassTransparency"))
+                    } minimumValueLabel: {
+                        Text(l10n.string("settings.general.glassTransparency.clear"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } maximumValueLabel: {
+                        Text(l10n.string("settings.general.glassTransparency.opaque"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } onEditingChanged: { editing in
+                        if editing {
+                            glassOpacityAtDragStart = viewModel.settings.overlayGlassOpacity
+                        } else if let old = glassOpacityAtDragStart {
+                            glassOpacityAtDragStart = nil
+                            logGlassOpacityChange(from: old)
+                        }
+                    }
+                    .labelsHidden()
+
+                    Button(l10n.string("settings.general.glassTransparency.reset")) {
+                        let old = viewModel.settings.overlayGlassOpacity
+                        viewModel.settings.overlayGlassOpacity = AppSettings.defaultOverlayGlassOpacity
+                        logGlassOpacityChange(from: old)
+                    }
+                    .disabled(viewModel.settings.overlayGlassOpacity == AppSettings.defaultOverlayGlassOpacity)
+                }
+            }
+        }
+    }
+
+    private func logGlassOpacityChange(from old: Double) {
+        let new = viewModel.settings.overlayGlassOpacity
+        guard old != new else { return }
+        log.info("Glass transparency changed", metadata: [
+            "old": String(format: "%.2f", old),
+            "new": String(format: "%.2f", new)
+        ])
+    }
+
     /// Caption plus "Open Login Items" for states the user has to fix in System Settings.
     private func loginItemHint(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
