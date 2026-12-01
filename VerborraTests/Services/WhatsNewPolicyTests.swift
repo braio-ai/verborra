@@ -1,0 +1,107 @@
+import XCTest
+@testable import Verborra
+
+// MARK: - WhatsNewPolicyTests (issue #19)
+
+@MainActor
+final class WhatsNewPolicyTests: XCTestCase {
+    private var suiteNames: [String] = []
+
+    override func tearDown() {
+        for name in suiteNames {
+            UserDefaults().removePersistentDomain(forName: name)
+        }
+        suiteNames = []
+        super.tearDown()
+    }
+
+    private func makeDefaults() -> UserDefaults {
+        let name = "WhatsNewPolicyTests.\(UUID().uuidString)"
+        suiteNames.append(name)
+        return UserDefaults(suiteName: name)!
+    }
+
+    private let sample = """
+    # Changelog
+
+    ## [Unreleased]
+
+    - Next
+
+    ## [2.10.0] - 2027-03-01
+
+    ### Added
+
+    - Ten
+
+    ## [2.9.0] - 2027-02-01
+
+    - Nine
+
+    ## [2.2.0] - 2027-01-02
+
+    - Two two
+
+    ## [2.1.0] - 2027-01-01
+
+    - Two one
+
+    ## [2.0.0] - 2026-12-01
+
+    - Two
+
+    [Unreleased]: https://example.com
+    """
+
+    private func versions(_ sections: [ChangelogSection]) -> [String] {
+        sections.map(\.version)
+    }
+
+    // MARK: Sections (A1)
+
+    func testSections_skipUnreleasedAndKeepFileOrder() {
+        let sections = WhatsNewPolicy.sections(in: sample)
+        XCTAssertEqual(versions(sections), ["2.10.0", "2.9.0", "2.2.0", "2.1.0", "2.0.0"])
+        XCTAssertEqual(sections.first?.body, "### Added\n\n- Ten")
+    }
+
+    func testSections_betweenVersions() {
+        XCTAssertEqual(versions(WhatsNewPolicy.sections(in: sample, newerThan: "2.0.0", upTo: "2.2.0")), ["2.2.0", "2.1.0"])
+        XCTAssertEqual(versions(WhatsNewPolicy.sections(in: sample, newerThan: "2.9.0", upTo: "2.10.0")), ["2.10.0"])
+        XCTAssertEqual(versions(WhatsNewPolicy.sections(in: sample, newerThan: "2.1.0", upTo: "2.2.0-test1")), ["2.2.0"])
+        XCTAssertEqual(WhatsNewPolicy.sections(in: sample, newerThan: "2.2.0", upTo: "2.2.0"), [])
+        XCTAssertEqual(WhatsNewPolicy.sections(in: sample, newerThan: "2.2.0", upTo: "2.1.0"), [])
+    }
+
+    // MARK: Launch decision (A2, A3, A4)
+
+    func testLaunch_freshInstall_storesVersionAndShowsNothing() {
+        let defaults = makeDefaults()
+        XCTAssertEqual(WhatsNewPolicy.sectionsForLaunch(
+            changelog: sample, currentVersion: "2.2.0", onboardingCompleted: false, defaults: defaults
+        ), [])
+        XCTAssertEqual(defaults.string(forKey: WhatsNewPolicy.lastSeenVersionKey), "2.2.0")
+        XCTAssertEqual(WhatsNewPolicy.sectionsForLaunch(
+            changelog: sample, currentVersion: "2.2.0", onboardingCompleted: true, defaults: defaults
+        ), [])
+    }
+
+    func testLaunch_withoutLastSeen_repeatsUntilMarkedSeen() {
+        let defaults = makeDefaults()
+        let changelog = "## [1.5.0] - 2026-12-01\n\n- Five\n\n## [1.4.1] - 2026-10-15\n\n- Four one\n\n## [1.4.0]\n\n- Four"
+        func launch() -> [String] {
+            versions(WhatsNewPolicy.sectionsForLaunch(
+                changelog: changelog, currentVersion: "1.5.0", onboardingCompleted: true, defaults: defaults
+            ))
+        }
+        XCTAssertEqual(launch(), ["1.5.0"])
+        XCTAssertNil(defaults.string(forKey: WhatsNewPolicy.lastSeenVersionKey))
+        XCTAssertEqual(launch(), ["1.5.0"], "a launch that ended before the window opened shows the notes again")
+
+        WhatsNewPolicy.markSeen("1.5.0", defaults: defaults)
+        XCTAssertEqual(launch(), [])
+
+        defaults.set("1.5.0-test1", forKey: WhatsNewPolicy.lastSeenVersionKey)
+        XCTAssertEqual(launch(), [])
+    }
+}
