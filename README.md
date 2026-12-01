@@ -49,7 +49,7 @@ You are billed by OpenAI directly per request. Typical cost with the default mod
 
 ### From a release
 
-Download the latest `Verborra.app.zip` from the [Releases](https://github.com/dbknv/verborra/releases) page, unzip, and move `Verborra.app` to `/Applications`. On first launch, right-click → Open (Gatekeeper).
+Download the latest `Verborra.app.zip` from the [Releases](https://github.com/dbknv/verborra/releases) page, unzip, and move `Verborra.app` to `/Applications`. On first launch, right-click → Open (Gatekeeper). After that, Verborra updates itself: it checks GitHub Releases once a day with [Sparkle](https://sparkle-project.org) (turn this off in Settings › General).
 
 ### From source
 
@@ -106,7 +106,7 @@ The recording limit is configurable (1 / 5 / 10 / 20 minutes; capped at 25 MB pe
 - Audio leaves your machine only to be sent to OpenAI's API for transcription and formatting.
 - Recordings are **not stored** — once the overlay closes, the audio is gone.
 - The API key sits in the system Keychain.
-- No telemetry, no analytics, no third-party servers other than OpenAI.
+- No telemetry, no analytics. Besides OpenAI, the app contacts only github.com: the update check sends one HTTPS request a day for the release feed, with no system profile. Turn it off in Settings › General.
 
 ## Tech stack
 
@@ -123,6 +123,7 @@ The recording limit is configurable (1 / 5 / 10 / 20 minutes; capped at 25 MB pe
 - [swift-markdown](https://github.com/swiftlang/swift-markdown) — Markdown parsing for the WYSIWYG editor
 - [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts) — global hotkey registration
 - [swift-atomics](https://github.com/apple/swift-atomics) — lock-free SPSC ring buffer for audio
+- [Sparkle](https://github.com/sparkle-project/Sparkle) — auto-update from GitHub Releases
 
 ## Project layout
 

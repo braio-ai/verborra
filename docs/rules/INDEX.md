@@ -17,8 +17,9 @@ Open each file marked `always`, each whose paths match your files, each whose de
 | [platform/login-item](platform/login-item.md) | paths: Verborra/** | Launch at login - SMAppService status, stored intent, reconcile at launch, LoginItemService |
 | [platform/stack](platform/stack.md) | always | Technology stack of Verborra - native macOS, Swift, minimum OS, allowed languages and dependencies |
 | [platform/storage](platform/storage.md) | always | Where Verborra stores settings, secrets and app data, Keychain attributes, and how stored data is migrated |
+| [platform/updates](platform/updates.md) | paths: Verborra/**, scripts/release | Auto-update with Sparkle 2 - UpdateService, when the updater runs, no password prompts, reminders |
 | [process/governance](process/governance.md) | always | How the rules are followed and changed; these rules come from the project constitution, and "the owner" means the project owner |
-| [process/releases](process/releases.md) | always | Release gates - verify every selectable OpenAI model before shipping |
+| [process/releases](process/releases.md) | always | Release gates - verify every selectable OpenAI model before shipping; build releases with scripts/release |
 | [product/principles](product/principles.md) | always | Product principles: native macOS feel, minimalism, menu bar app, latency, progress, memory, icons |
 | [prompts/prompt-names](prompts/prompt-names.md) | paths: Verborra/** | Length limit, clamping and display truncation of prompt names |
 | [prompts/system-prompts](prompts/system-prompts.md) | paths: Verborra/** | Built-in system prompts, their storage and translations, and how the LLM system prompt is assembled |

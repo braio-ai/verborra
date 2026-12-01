@@ -18,7 +18,7 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 
 - Speech recognition: OpenAI Audio Transcriptions API; text post-processing: OpenAI Chat Completions API.
 - Frameworks: SwiftUI, AppKit (NSPanel, NSWindow, NSAlert), AVFoundation, CoreAudio, Security, ServiceManagement, Observation, os.Logger.
-- Packages (SPM): swift-markdown 0.4.0+, KeyboardShortcuts 2.0.0+, swift-atomics 1.2.0+ (project.yml pins from 1.3.0).
+- Packages (SPM): swift-markdown 0.4.0+, KeyboardShortcuts 2.0.0+, swift-atomics 1.2.0+ (project.yml pins from 1.3.0), Sparkle exactly 2.10.1 (auto-update, ADR-0005).
 - The old CLAUDE.md said swift-markdown 4.0+ for 013/014 (a typo: there is no 4.x); project.yml has 0.4.0+.
 - Toolchain: Swift 5.9+, Xcode 26+ (macOS 26 SDK); project.yml sets xcodeVersion 26.3 and deployment target macOS 26.0.
 - Hotkeys: Carbon RegisterEventHotKey; CGEventTap for Fn on a background thread; one Objective-C NSException shim.

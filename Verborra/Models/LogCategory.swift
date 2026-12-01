@@ -19,4 +19,5 @@ enum LogCategory: String, Codable, CaseIterable, Sendable {
     case hotkey       // GlobalHotkeyService, FnEventTap, ShortcutRecorderField
     case loginItem    // LoginItemService
     case watchdog     // MainThreadWatchdog
+    case update       // UpdateService (Sparkle)
 }

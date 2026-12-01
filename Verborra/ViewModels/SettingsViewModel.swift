@@ -46,6 +46,8 @@ final class SettingsViewModel {
     let audioCaptureService: AudioCaptureServiceProtocol
     let audioDeviceManager: AudioDeviceManager
     let loginItemService: LoginItemServiceProtocol
+    /// Issue #3: nil when Sparkle is not available (previews, tests).
+    private let updateService: UpdateServiceProtocol?
     private let log = DiagnosticLogger.logger(for: .settings)
 
     /// Non-System-Default devices for the settings picker.
@@ -65,7 +67,8 @@ final class SettingsViewModel {
         audioDeviceManager: AudioDeviceManager,
         apiKeyValidationService: APIKeyValidationServiceProtocol = APIKeyValidationService(),
         audioCaptureService: AudioCaptureServiceProtocol? = nil,
-        loginItemService: LoginItemServiceProtocol? = nil
+        loginItemService: LoginItemServiceProtocol? = nil,
+        updateService: UpdateServiceProtocol? = nil
     ) {
         self.settings = settings
         self.promptsStore = promptsStore
@@ -74,6 +77,7 @@ final class SettingsViewModel {
         self.apiKeyValidationService = apiKeyValidationService
         self.audioCaptureService = audioCaptureService ?? AudioCaptureService()
         self.loginItemService = loginItemService ?? LoginItemService(intentStore: settings)
+        self.updateService = updateService
         self.apiKeyInput = settings.apiKey
 
         if let first = promptsStore.prompts.first {
@@ -228,5 +232,16 @@ final class SettingsViewModel {
 
     func refreshLoginItemStatus() {
         loginItemService.refresh()
+    }
+
+    // MARK: - Updates (issue #3)
+
+    var automaticUpdateChecks: Bool { updateService?.automaticallyChecksForUpdates ?? false }
+
+    func setAutomaticUpdateChecks(_ enabled: Bool) {
+        guard let updateService else { return }
+        let old = updateService.automaticallyChecksForUpdates
+        updateService.automaticallyChecksForUpdates = enabled
+        log.info("Automatic update checks changed", metadata: ["old": String(old), "new": String(enabled)])
     }
 }
