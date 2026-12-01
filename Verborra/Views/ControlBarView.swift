@@ -13,6 +13,8 @@ struct ControlBarView: View {
     @Environment(\.colorScheme) private var colorScheme
     private let l10n = LocalizationManager.shared
     private let permissionManager = PermissionManager.shared
+    /// Each menu pill's frame in the window, where its menu opens.
+    @State private var pillFrames: [OverlayMenuKind: CGRect] = [:]
 
     private var windowPhase: WindowPhase { viewModel.windowPhase }
     private var recordingState: RecordingState { viewModel.state }
@@ -48,6 +50,16 @@ struct ControlBarView: View {
         }
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A menu closes when its pill is blocked, and the microphone menu on hot-plug (FR-010).
+        .onChange(of: isProcessing || isStarting) { _, blocked in
+            if blocked { menus.close() }
+        }
+        .onChange(of: viewModel.audioDeviceManager.isBluetoothSwitching) { _, switching in
+            if switching, menus.openKind == .microphone { menus.close() }
+        }
+        .onChange(of: viewModel.audioDeviceManager.deviceListVersion) {
+            if menus.openKind == .microphone { menus.close() }
+        }
     }
 
     // MARK: - Shortcut text
@@ -95,9 +107,7 @@ struct ControlBarView: View {
         let manager = viewModel.audioDeviceManager
         let isSwitching = manager.isBluetoothSwitching
         let name = isSwitching ? l10n.string("controlbar.switching") : microphoneTitle
-        return Menu {
-            microphoneMenu
-        } label: {
+        return menuPill(.microphone, warns: microphoneWarns, disabled: isProcessing || isStarting || isSwitching) {
             HStack(spacing: 4) {
                 ZStack {
                     if isSwitching {
@@ -115,56 +125,63 @@ struct ControlBarView: View {
             .padding(.horizontal, 8)
             .frame(height: 28)
         }
-        .menuStyle(.button)
-        .buttonStyle(OverlayMenuPillStyle())
-        .menuIndicator(.hidden)
         .fixedSize()
-        .overlayPill(warns: microphoneWarns, dimsWhenDisabled: false)
-        .disabled(isProcessing || isStarting || isSwitching)
         .overlayJelly(trigger: manager.selectedDevice?.uid, motion: motion)
         .overlayTooltip(isSwitching ? name : l10n.string("overlay.control.microphone"), keycaps: ["1"], alignment: .leading)
         .accessibilityLabel(labelWithShortcut(
             l10n.string("overlay.a11y.value", args: l10n.string("overlay.control.microphone"), name), "1"
         ))
-        .id(manager.deviceListVersion) // FR-010: close on hot-plug
     }
 
-    @ViewBuilder
-    private var microphoneMenu: some View {
-        let manager = viewModel.audioDeviceManager
-        let realDevices = manager.devices.filter { !$0.isSystemDefaultEntry }
-        Section(l10n.string("controlbar.menu.inputDevice")) {
-            // System Default first
-            if let systemDefault = manager.devices.first(where: { $0.isSystemDefaultEntry }) {
-                Button {
-                    viewModel.switchAudioDevice(to: systemDefault.uid)
-                } label: {
-                    HStack {
-                        Text(systemDefault.name)
-                        if manager.selectedDevice?.isSystemDefaultEntry == true {
-                            Image(systemName: "checkmark")
-                        }
-                    }
-                }
+    // MARK: - Menus (R19)
 
-                // No trailing separator when System Default is the only entry
-                if !realDevices.isEmpty {
-                    Divider()
-                }
-            }
+    private var menus: OverlayMenuController { viewModel.overlayManager.menus }
 
-            // Real devices (alphabetical)
-            ForEach(realDevices) { device in
-                Button {
-                    viewModel.switchAudioDevice(to: device.uid)
-                } label: {
-                    HStack {
-                        Text(device.name)
-                        if device.uid == manager.selectedDevice?.uid {
-                            Image(systemName: "checkmark")
-                        }
-                    }
-                }
+    /// A pill that opens its menu 8 pt above itself; a disabled pill keeps full opacity (board 2.2).
+    private func menuPill(
+        _ kind: OverlayMenuKind, warns: Bool = false, disabled: Bool, @ViewBuilder label: () -> some View
+    ) -> some View {
+        Button(action: { toggleMenu(kind) }, label: label)
+            .buttonStyle(OverlayPillButtonStyle(
+                kind: .neutral, warns: warns, dimsWhenDisabled: false, isOpen: menus.openKind == kind
+            ))
+            .disabled(disabled)
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: { pillFrames[kind] = $0 })
+    }
+
+    private func toggleMenu(_ kind: OverlayMenuKind) {
+        guard let anchor = pillFrames[kind] else { return }
+        let model: OverlayMenuModel
+        switch kind {
+        case .microphone:
+            let manager = viewModel.audioDeviceManager
+            model = .microphone(
+                title: l10n.string("controlbar.menu.inputDevice"), devices: manager.devices,
+                selectedUID: manager.selectedDevice?.uid
+            )
+        case .language:
+            model = .language(
+                title: l10n.string("controlbar.menu.outputLanguage"), selected: viewModel.selectedTextLanguage
+            ) { $0.localizedDisplayName(for: l10n.currentLanguage) }
+        case .prompt:
+            model = .prompt(
+                title: l10n.string("controlbar.menu.prompt"), prompts: viewModel.promptsStore.prompts,
+                selectedID: viewModel.selectedPrompt.id
+            )
+        }
+        menus.toggle(model, anchor: anchor) { id in select(id, in: kind) }
+    }
+
+    /// The same view-model calls the native menus made; each logs the change with source `menu`.
+    private func select(_ id: String, in kind: OverlayMenuKind) {
+        switch kind {
+        case .microphone:
+            viewModel.switchAudioDevice(to: id)
+        case .language:
+            if let language = SupportedLanguage(rawValue: id) { viewModel.changeTextLanguage(language) }
+        case .prompt:
+            if let prompt = viewModel.promptsStore.prompts.first(where: { $0.id.uuidString == id }) {
+                viewModel.changePrompt(prompt, source: .menu)
             }
         }
     }
@@ -175,22 +192,7 @@ struct ControlBarView: View {
 
     private var languagePill: some View {
         let code = viewModel.selectedTextLanguage.apiCode.uppercased()
-        return Menu {
-            Section(l10n.string("controlbar.menu.outputLanguage")) {
-                ForEach(SupportedLanguage.allCases, id: \.self) { language in
-                    Button {
-                        viewModel.changeTextLanguage(language)
-                    } label: {
-                        HStack {
-                            Text(language.localizedDisplayName(for: l10n.currentLanguage))
-                            if language == viewModel.selectedTextLanguage {
-                                Image(systemName: "checkmark")
-                            }
-                        }
-                    }
-                }
-            }
-        } label: {
+        return menuPill(.language, disabled: isProcessing || isStarting) {
             HStack(spacing: 4) {
                 ZStack {
                     Text(code)
@@ -205,12 +207,7 @@ struct ControlBarView: View {
             .padding(.trailing, 8)
             .frame(height: 28)
         }
-        .menuStyle(.button)
-        .buttonStyle(OverlayMenuPillStyle())
-        .menuIndicator(.hidden)
         .fixedSize()
-        .overlayPill(dimsWhenDisabled: false)
-        .disabled(isProcessing || isStarting)
         .overlayJelly(trigger: code, motion: motion)
         .overlayTooltip(l10n.string("overlay.control.language"), keycaps: ["2"])
         .accessibilityLabel(labelWithShortcut(
@@ -221,22 +218,7 @@ struct ControlBarView: View {
     private var promptPill: some View {
         let prompt = viewModel.selectedPrompt
         let palette = OverlayPalette(colorScheme)
-        return Menu {
-            Section(l10n.string("controlbar.menu.prompt")) {
-                ForEach(viewModel.promptsStore.prompts) { item in
-                    Button {
-                        viewModel.changePrompt(item, source: .menu)
-                    } label: {
-                        HStack {
-                            Text(item.name)
-                            if item.id == prompt.id {
-                                Image(systemName: "checkmark")
-                            }
-                        }
-                    }
-                }
-            }
-        } label: {
+        return menuPill(.prompt, disabled: isProcessing || isStarting) {
             HStack(spacing: 5) {
                 ZStack(alignment: .leading) {
                     HStack(spacing: 5) {
@@ -265,11 +247,6 @@ struct ControlBarView: View {
             .padding(.trailing, 8)
             .frame(height: 28)
         }
-        .menuStyle(.button)
-        .buttonStyle(OverlayMenuPillStyle())
-        .menuIndicator(.hidden)
-        .overlayPill(dimsWhenDisabled: false)
-        .disabled(isProcessing || isStarting)
         .overlayJelly(trigger: prompt.id, motion: motion)
         .overlayTooltip(l10n.string("overlay.control.prompt"), keycaps: ["3"])
         .accessibilityLabel(labelWithShortcut(

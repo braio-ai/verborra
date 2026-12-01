@@ -49,7 +49,7 @@ struct OverlayContentView: View {
                         )
                 }
         }
-        .overlayTooltipLayer()
+        .overlayTooltipLayer(hidden: viewModel.overlayManager.menus.openKind != nil)
         .padding(OverlayLayout.canvasMargin)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .environment(\.overlayMotion, motion)

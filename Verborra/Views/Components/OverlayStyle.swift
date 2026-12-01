@@ -60,6 +60,15 @@ struct OverlayPalette {
     let shellBase: Color
     let shellShadow: Color
     let shellShadowNear: Color
+    /// The overlay menus (board 1.2, R19): plate, 0.5 pt edge, shadow (y 14, blur 36) and divider.
+    let menuBase: Color
+    let menuEdge: Color
+    let menuShadow: Color
+    let menuDivider: Color
+    /// The icon circle on the right of a menu row: neutral edge, and the prompts' violet glyph and fill.
+    let menuIconEdge: Color
+    let menuPrompt: Color
+    let menuPromptFill: Color
 
     init(_ scheme: ColorScheme) {
         let red = Color(hex: 0xE5362C)
@@ -101,6 +110,13 @@ struct OverlayPalette {
             shellBase = Color(hex: 0x242428)
             shellShadow = .black.opacity(0.5)
             shellShadowNear = .black.opacity(0.3)
+            menuBase = Color(hex: 0x28282C).opacity(0.88)
+            menuEdge = .white.opacity(0.14)
+            menuShadow = .black.opacity(0.5)
+            menuDivider = .white.opacity(0.16)
+            menuIconEdge = .white.opacity(0.10)
+            menuPrompt = Color(hex: 0xBF9BFF)
+            menuPromptFill = Color(hex: 0xBF9BFF).opacity(0.16)
         } else {
             text = Color(hex: 0x1D1D1F)
             secondaryText = Color(hex: 0x5F5F66)
@@ -139,6 +155,13 @@ struct OverlayPalette {
             shellBase = Color(hex: 0xFCFCFE)
             shellShadow = Color(red: 30 / 255, green: 40 / 255, blue: 80 / 255).opacity(0.18)
             shellShadowNear = .black.opacity(0.08)
+            menuBase = Color(hex: 0xF8F8FA).opacity(0.90)
+            menuEdge = .black.opacity(0.12)
+            menuShadow = .black.opacity(0.18)
+            menuDivider = .black.opacity(0.14)
+            menuIconEdge = .black.opacity(0.08)
+            menuPrompt = Color(hex: 0x6E3FD8)
+            menuPromptFill = Color(hex: 0x6E3FD8).opacity(0.10)
         }
     }
 }
@@ -186,8 +209,8 @@ private struct ShellShadow: View {
 }
 
 /// The canvas margin around the shell minus the shell itself, built from the rect it is drawn in, so it follows
-/// the shell while it grows and shrinks.
-private struct ShadowRing: Shape {
+/// the shell while it grows and shrinks. The overlay menus use it with the same margin.
+struct ShadowRing: Shape {
     var cornerRadius: CGFloat
 
     var animatableData: CGFloat {
@@ -222,8 +245,7 @@ enum OverlayPillKind {
     case notice
 }
 
-/// The capsule fill of a bottom-row control with its hover tint (handoff §6.5). Used on buttons through
-/// `OverlayPillButtonStyle` and directly on the native menus.
+/// The capsule fill of a bottom-row control with its hover tint (handoff §6.5), through `OverlayPillButtonStyle`.
 struct OverlayPillBackground: ViewModifier {
     let kind: OverlayPillKind
     var isPressed = false
@@ -231,7 +253,7 @@ struct OverlayPillBackground: ViewModifier {
     var warns = false
     /// The 0.5 pt ring of a soft pill; only the chat's bottom bar has it (board 3.2).
     var ringed = false
-    /// False keeps a disabled pill at full opacity: the native menus while a recording starts or is processed.
+    /// False keeps a disabled pill at full opacity: the menu pills while a recording starts or is processed.
     var dimsWhenDisabled = true
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isEnabled) private var isEnabled
@@ -287,40 +309,29 @@ struct OverlayPillBackground: ViewModifier {
 struct OverlayPillButtonStyle: ButtonStyle {
     let kind: OverlayPillKind
     var ringed = false
+    var warns = false
+    var dimsWhenDisabled = true
+    /// A menu pill keeps the pressed fill while its menu is open (board 1.2).
+    var isOpen = false
 
     func makeBody(configuration: Configuration) -> some View {
-        PressedPill(configuration: configuration, kind: kind, ringed: ringed)
+        PressedPill(configuration: configuration, style: self)
     }
 
     private struct PressedPill: View {
         let configuration: Configuration
-        let kind: OverlayPillKind
-        let ringed: Bool
+        let style: OverlayPillButtonStyle
         @Environment(\.overlayMotion) private var motion
 
         var body: some View {
             configuration.label
-                .modifier(OverlayPillBackground(kind: kind, isPressed: configuration.isPressed, ringed: ringed))
+                .modifier(OverlayPillBackground(
+                    kind: style.kind, isPressed: configuration.isPressed || style.isOpen, warns: style.warns,
+                    ringed: style.ringed, dimsWhenDisabled: style.dimsWhenDisabled
+                ))
                 .scaleEffect(configuration.isPressed ? motion.press.scale : 1)
                 .animation(.easeOut(duration: motion.press.duration), value: configuration.isPressed)
         }
-    }
-}
-
-/// The native menu pills: like the plain style, but a disabled menu keeps its label at full opacity (board 2.2).
-/// The menu itself stays disabled: it does not open and VoiceOver reports it as dimmed.
-struct OverlayMenuPillStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        // The plain style's press: the label at 0.75.
-        configuration.label.opacity(configuration.isPressed ? 0.75 : 1)
-    }
-}
-
-extension View {
-    func overlayPill(
-        _ kind: OverlayPillKind = .neutral, warns: Bool = false, dimsWhenDisabled: Bool = true
-    ) -> some View {
-        modifier(OverlayPillBackground(kind: kind, warns: warns, dimsWhenDisabled: dimsWhenDisabled))
     }
 }
 
@@ -365,10 +376,12 @@ struct OverlayTooltip: ViewModifier {
 
 /// Draws the requested tooltip 8 pt above its control, on top of everything and free to leave the shell.
 private struct OverlayTooltipLayer: ViewModifier {
+    let hidden: Bool
     @Environment(\.overlayMotion) private var motion
 
     func body(content: Content) -> some View {
-        content.overlayPreferenceValue(OverlayTooltipKey.self) { requests in
+        content.overlayPreferenceValue(OverlayTooltipKey.self) { all in
+            let requests = hidden ? [] : all
             GeometryReader { proxy in
                 ZStack(alignment: .topLeading) {
                     // Spans the layer so the alignment guides below measure from its top-left corner; without it
@@ -437,8 +450,9 @@ extension View {
         modifier(OverlayTooltip(title: title, keycaps: keycaps, alignment: alignment))
     }
 
-    /// Mount once above the glass shell: it draws the tooltips the controls below it request.
-    func overlayTooltipLayer() -> some View {
-        modifier(OverlayTooltipLayer())
+    /// Mount once above the glass shell: it draws the tooltips the controls below it request; none while `hidden`
+    /// (a menu is open, board 1.2).
+    func overlayTooltipLayer(hidden: Bool = false) -> some View {
+        modifier(OverlayTooltipLayer(hidden: hidden))
     }
 }

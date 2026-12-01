@@ -117,6 +117,8 @@ final class OverlayManager {
     private(set) var isShown = false
     /// The screen the window was shown on, for `OverlayLayout.shellSize`.
     private(set) var visibleFrame: CGRect = .zero
+    /// The bottom-row menus, in child panels of this window (R19).
+    let menus = OverlayMenuController()
 
     /// False while hiding: the shortcut then reopens the window.
     var isVisible: Bool { presence.phase == .shown }
@@ -126,6 +128,7 @@ final class OverlayManager {
             panel = OverlayPanel()
         }
         guard let panel else { return }
+        menus.parent = panel
         if presence.show() || !panel.hasContent {
             panel.setContent(view)
         }
@@ -143,6 +146,7 @@ final class OverlayManager {
             return
         }
         removeKeyMonitor()
+        menus.close()
         panel.dropsMouseEvents = true
         isShown = false
 
@@ -158,6 +162,7 @@ final class OverlayManager {
     /// Compact → chat: the canvas grows once, keeping its bottom edge and centre; the shell animates inside.
     func setPhase(_ phase: WindowPhase) {
         guard let panel else { return }
+        menus.close()
         panel.setFrame(OverlayLayout.panelFrame(for: phase, from: panel.frame, visibleFrame: visibleFrame), display: true)
     }
 
