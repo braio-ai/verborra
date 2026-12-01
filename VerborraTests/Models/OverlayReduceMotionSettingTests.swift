@@ -3,7 +3,7 @@ import XCTest
 
 // MARK: - OverlayReduceMotionSettingTests (issue #5)
 
-/// Settings › General › Reduce motion: on by default, stored in UserDefaults.
+/// Settings › General › Reduce motion: off by default, stored in UserDefaults.
 final class OverlayReduceMotionSettingTests: XCTestCase {
     private let key = "overlayReduceMotion"
     private var original: Any?
@@ -23,14 +23,14 @@ final class OverlayReduceMotionSettingTests: XCTestCase {
         super.tearDown()
     }
 
-    func testOnByDefault() {
-        XCTAssertTrue(AppSettings(keychainService: MockKeychainService()).overlayReduceMotion)
+    func testOffByDefault() {
+        XCTAssertFalse(AppSettings(keychainService: MockKeychainService()).overlayReduceMotion)
     }
 
     func testValueIsStored() {
         let settings = AppSettings(keychainService: MockKeychainService())
-        settings.overlayReduceMotion = false
-        XCTAssertEqual(UserDefaults.standard.object(forKey: key) as? Bool, false)
-        XCTAssertFalse(AppSettings(keychainService: MockKeychainService()).overlayReduceMotion)
+        settings.overlayReduceMotion = true
+        XCTAssertEqual(UserDefaults.standard.object(forKey: key) as? Bool, true)
+        XCTAssertTrue(AppSettings(keychainService: MockKeychainService()).overlayReduceMotion)
     }
 }

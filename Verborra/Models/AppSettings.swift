@@ -337,9 +337,9 @@ final class AppSettings {
 
     @ObservationIgnored
     @AppStorage("overlayReduceMotion")
-    private var _overlayReduceMotion: Bool = true
+    private var _overlayReduceMotion: Bool = false
 
-    /// On by default: the floating window shows and hides with a short fade, without the pop, jelly and flying
+    /// Off by default. When on, the floating window shows and hides with a short fade, without the pop, jelly and flying
     /// buttons; the waveform and the progress loops keep moving. The system's Reduce Motion goes further.
     var overlayReduceMotion: Bool {
         get {
