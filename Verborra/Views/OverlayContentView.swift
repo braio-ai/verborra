@@ -2,9 +2,8 @@ import SwiftUI
 
 // MARK: - OverlayContentView
 
-/// Composes the floating window: one Liquid Glass shell at the bottom of the transparent panel canvas
-/// (issue #5). The shell pops out of a small seed on show and shrinks back on hide (board 2.3), and grows
-/// upward from a fixed bottom edge into the chat (board 2.4). The panel frame itself never animates.
+/// Composes the floating window: one Liquid Glass shell (`OverlayShellContainer`) at the bottom of the
+/// transparent panel canvas (issue #5). The panel frame itself never animates.
 struct OverlayContentView: View {
     @Bindable var viewModel: RecordingViewModel
 
@@ -15,7 +14,6 @@ struct OverlayContentView: View {
     @Environment(\.colorScheme) private var colorScheme
     /// Follows `OverlayManager.isShown` one frame late, so the appear motion plays from the seed.
     @State private var presented = false
-    @State private var morphCount = 0
 
     private var motion: OverlayMotion { .resolve(reduceMotion: reduceMotion) }
     private var phase: WindowPhase { viewModel.windowPhase }
@@ -31,85 +29,38 @@ struct OverlayContentView: View {
     var body: some View {
         let motion = motion
         let size = shellSize
-        let grown = presented || motion.isReduced
-        let width = grown ? size.width : OverlayLayout.seedSize.width
-        let height = grown ? size.height : OverlayLayout.seedSize.height
-        let corner = grown ? OverlayLayout.cornerRadius : OverlayLayout.seedCornerRadius
         let appear = motion.appear
         let hide = motion.hide
-        let morph = motion.morph
 
-        surfaces(motion: motion)
-            .frame(width: size.width, height: size.height, alignment: .bottom)
-            .mask {
-                // Content opens from the centre in an ellipse (board 2.3).
-                Ellipse()
-                    .scaleEffect(x: presented ? 1.5 : 0.001, y: presented ? 2.8 : 0.001)
-                    .animation(
-                        presented ? motion.animation(appear.reveal, delay: appear.revealDelay)
-                            : motion.easeIn(hide.revealDuration),
-                        value: presented
-                    )
-            }
-            // Width and height run on different springs: that is the jelly.
-            .frame(width: width)
-            .animation(motion.animation(morph.width), value: phase)
-            .animation(
-                presented ? motion.animation(appear.width) : motion.shrink(hide.widthDuration), value: presented
-            )
-            .frame(height: height)
-            .animation(motion.animation(morph.height), value: phase)
-            .animation(
-                presented ? motion.animation(appear.height) : motion.shrink(hide.heightDuration), value: presented
-            )
-            .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
-            .overlayShell(fill, cornerRadius: corner)
-            .animation(
-                presented ? motion.animation(appear.height) : motion.easeIn(hide.cornerDuration), value: presented
-            )
-            .overlayJelly(
-                trigger: morphCount, keyframes: morph.jelly, duration: morph.jellyDuration,
-                delay: morph.jellyDelay, anchor: .bottom
-            )
-            .scaleEffect(presented ? 1 : appear.seedStartScale)
-            .animation(
-                presented ? motion.animation(appear.seedScale) : motion.shrink(hide.widthDuration), value: presented
-            )
-            .blur(radius: presented ? 0 : appear.seedBlur)
-            .animation(
-                presented ? motion.easeOut(appear.shellBlurDuration)
-                    : motion.easeIn(hide.blurDuration, delay: hide.blurDelay),
-                value: presented
-            )
-            .opacity(presented ? 1 : 0)
-            .animation(
-                presented ? motion.easeOut(appear.shellOpacityDuration)
-                    : motion.easeIn(hide.opacityDuration, delay: hide.opacityDelay),
-                value: presented
-            )
-            // The compact seed sits at the centre of the compact frame; the chat shrinks toward its bottom edge.
-            .offset(y: grown || phase == .postProcessing ? 0 : -(size.height - height) / 2)
-            .animation(
-                presented ? motion.animation(appear.height) : motion.shrink(hide.heightDuration), value: presented
-            )
-            .padding(OverlayLayout.canvasMargin)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .environment(\.overlayMotion, motion)
-            .environment(\.overlayShown, presented)
-            .onAppear {
-                permissionManager.startMonitoring()
-                presented = viewModel.overlayManager.isShown
-            }
-            .onChange(of: viewModel.overlayManager.isShown) { _, isShown in
-                presented = isShown
-            }
-            .onChange(of: phase) { _, newPhase in
-                if newPhase == .postProcessing { morphCount += 1 }
-            }
-            .onDisappear {
-                viewModel.cleanup()  // T025: FR-020 — stop timers and recording
-                permissionManager.stopMonitoring()
-            }
+        OverlayShellContainer(size: size, presented: presented, phase: phase, motion: motion, fill: fill) {
+            surfaces(motion: motion)
+                .frame(width: size.width, height: size.height, alignment: .bottom)
+                .mask {
+                    // Content opens from the centre in an ellipse (board 2.3).
+                    Ellipse()
+                        .scaleEffect(x: presented ? 1.5 : 0.001, y: presented ? 2.8 : 0.001)
+                        .animation(
+                            presented ? motion.animation(appear.reveal, delay: appear.revealDelay)
+                                : motion.easeIn(hide.revealDuration),
+                            value: presented
+                        )
+                }
+        }
+        .padding(OverlayLayout.canvasMargin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .environment(\.overlayMotion, motion)
+        .environment(\.overlayShown, presented)
+        .onAppear {
+            permissionManager.startMonitoring()
+            presented = viewModel.overlayManager.isShown
+        }
+        .onChange(of: viewModel.overlayManager.isShown) { _, isShown in
+            presented = isShown
+        }
+        .onDisappear {
+            viewModel.cleanup()  // T025: FR-020 — stop timers and recording
+            permissionManager.stopMonitoring()
+        }
     }
 
     // MARK: - Surfaces

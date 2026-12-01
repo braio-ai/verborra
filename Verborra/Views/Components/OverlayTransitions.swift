@@ -31,6 +31,97 @@ extension OverlayMotion {
     }
 }
 
+// MARK: - Shell (issue #5)
+
+/// The glass shell with its size, clip, shadow and motion: it pops out of a small seed on show and shrinks back
+/// on hide (board 2.3) and grows upward from a fixed bottom edge into the chat (board 2.4). `size` is the shell
+/// size of `phase`; `content` fills the shell.
+struct OverlayShellContainer<Content: View>: View {
+    let size: CGSize
+    let presented: Bool
+    let phase: WindowPhase
+    let motion: OverlayMotion
+    let fill: OverlayShellFill
+    @ViewBuilder let content: () -> Content
+    @State private var morphCount = 0
+
+    var body: some View {
+        let grown = presented || motion.isReduced
+        let width = grown ? size.width : OverlayLayout.seedSize.width
+        let height = grown ? size.height : OverlayLayout.seedSize.height
+        let corner = grown ? OverlayLayout.cornerRadius : OverlayLayout.seedCornerRadius
+        let appear = motion.appear
+        let hide = motion.hide
+        let morph = motion.morph
+
+        content()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+            .overlayShell(fill, cornerRadius: corner)
+            .animation(
+                presented ? motion.animation(appear.height) : motion.easeIn(hide.cornerDuration), value: presented
+            )
+            // Width and height run on different springs: that is the jelly. SwiftUI animates a view's geometry with
+            // one animation, so each axis is its own animatable length.
+            .modifier(ShellAxisFrame(length: width, axis: .horizontal))
+            .animation(motion.animation(morph.width), value: phase)
+            .animation(
+                presented ? motion.animation(appear.width) : motion.shrink(hide.widthDuration), value: presented
+            )
+            .modifier(ShellAxisFrame(length: height, axis: .vertical))
+            .animation(motion.animation(morph.height), value: phase)
+            .animation(
+                presented ? motion.animation(appear.height) : motion.shrink(hide.heightDuration), value: presented
+            )
+            .overlayJelly(
+                trigger: morphCount, keyframes: morph.jelly, duration: morph.jellyDuration,
+                delay: morph.jellyDelay, anchor: .bottom
+            )
+            .scaleEffect(presented ? 1 : appear.seedStartScale)
+            .animation(
+                presented ? motion.animation(appear.seedScale) : motion.shrink(hide.widthDuration), value: presented
+            )
+            .blur(radius: presented ? 0 : appear.seedBlur)
+            .animation(
+                presented ? motion.easeOut(appear.shellBlurDuration)
+                    : motion.easeIn(hide.blurDuration, delay: hide.blurDelay),
+                value: presented
+            )
+            .opacity(presented ? 1 : 0)
+            .animation(
+                presented ? motion.easeOut(appear.shellOpacityDuration)
+                    : motion.easeIn(hide.opacityDuration, delay: hide.opacityDelay),
+                value: presented
+            )
+            // The compact seed sits at the centre of the compact frame; the chat shrinks toward its bottom edge.
+            .offset(y: grown || phase == .postProcessing ? 0 : -(size.height - height) / 2)
+            .animation(
+                presented ? motion.animation(appear.height) : motion.shrink(hide.heightDuration), value: presented
+            )
+            .onChange(of: phase) { _, newPhase in
+                if newPhase == .postProcessing { morphCount += 1 }
+            }
+    }
+}
+
+/// One axis of the shell size; SwiftUI interpolates `length` itself, so the content, clip, glass and shadow are
+/// laid out at every in-between size, bottom-aligned.
+private struct ShellAxisFrame: ViewModifier, Animatable {
+    var length: CGFloat
+    let axis: Axis
+
+    var animatableData: CGFloat {
+        get { length }
+        set { length = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.frame(
+            width: axis == .horizontal ? length : nil, height: axis == .vertical ? length : nil, alignment: .bottom
+        )
+    }
+}
+
 // MARK: - Value change (issue #5)
 
 /// The old value goes up and out, the new one comes in from below; both blur and scale (board 1.4).

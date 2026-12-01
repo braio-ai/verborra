@@ -175,24 +175,33 @@ private struct ShellShadow: View {
     let palette: OverlayPalette
 
     var body: some View {
-        GeometryReader { proxy in
-            let rect = CGRect(origin: .zero, size: proxy.size)
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(.black)
-                // Design: y 18, blur 44; kept inside the 48 pt canvas margin.
-                .shadow(color: palette.shellShadow, radius: 16, y: 12)
-                .shadow(color: palette.shellShadowNear, radius: 3, y: 2)
-                .mask {
-                    Path { path in
-                        path.addRect(rect.insetBy(dx: -OverlayLayout.canvasMargin, dy: -OverlayLayout.canvasMargin))
-                        path.addRoundedRect(
-                            in: rect, cornerSize: CGSize(width: cornerRadius, height: cornerRadius), style: .continuous
-                        )
-                    }
-                    .fill(style: FillStyle(eoFill: true))
-                }
-        }
-        .allowsHitTesting(false)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(.black)
+            // Design: y 18, blur 44; kept inside the 48 pt canvas margin.
+            .shadow(color: palette.shellShadow, radius: 16, y: 12)
+            .shadow(color: palette.shellShadowNear, radius: 3, y: 2)
+            .mask { ShadowRing(cornerRadius: cornerRadius).fill(style: FillStyle(eoFill: true)) }
+            .allowsHitTesting(false)
+    }
+}
+
+/// The canvas margin around the shell minus the shell itself, built from the rect it is drawn in, so it follows
+/// the shell while it grows and shrinks.
+private struct ShadowRing: Shape {
+    var cornerRadius: CGFloat
+
+    var animatableData: CGFloat {
+        get { cornerRadius }
+        set { cornerRadius = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addRect(rect.insetBy(dx: -OverlayLayout.canvasMargin, dy: -OverlayLayout.canvasMargin))
+        path.addRoundedRect(
+            in: rect, cornerSize: CGSize(width: cornerRadius, height: cornerRadius), style: .continuous
+        )
+        return path
     }
 }
 
