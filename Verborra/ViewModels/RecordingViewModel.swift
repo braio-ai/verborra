@@ -68,6 +68,8 @@ final class RecordingViewModel {
 
     // spec 015 (US2): start orchestration
     private var startTask: Task<Void, Never>?
+    /// Transcription and formatting of `stopRecording()` or `retryFromError()`; cancelled by Cancel and on close.
+    private var pipelineTask: Task<Void, Never>?
     private var startBeganAt: ContinuousClock.Instant?
     /// spec 015 (US9): what the current or last `.starting` is for (research R31).
     private(set) var startKind: StartKind = .initial
@@ -796,9 +798,10 @@ final class RecordingViewModel {
 
         state = .transcribing
 
-        Task { @MainActor in
+        pipelineTask = Task { @MainActor in
             do {
                 let audioData = try await audioCaptureService.stopRecording()
+                guard !Task.isCancelled else { return }
                 savedAudioData = audioData
                 chatSession?.audioData = audioData
 
@@ -812,6 +815,7 @@ final class RecordingViewModel {
                         model: settings.selectedSTTModel
                     )
                 }
+                guard !Task.isCancelled else { return }
 
                 guard !rawText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     state = .error(.emptyTranscription)
@@ -896,6 +900,8 @@ final class RecordingViewModel {
                         // Same model would be rejected again — show the error (FR-040)
                         throw error
                     } catch {
+                        // A cancelled request is not an SSE error: no fallback request.
+                        try Task.checkCancellation()
                         // Fallback to non-streaming on SSE error. The service
                         // accepts the already-assembled prompt as-is.
                         let formattedText = try await formattingService.format(
@@ -923,6 +929,7 @@ final class RecordingViewModel {
                     }
                     chatSession?.updateLastAssistantContent(formattedText)
                 }
+                guard !Task.isCancelled else { return }
 
                 assistantMessage.isStreaming = false
                 windowPhase = .postProcessing
@@ -930,6 +937,7 @@ final class RecordingViewModel {
                 state = .idle
 
             } catch {
+                guard !Task.isCancelled else { return }
                 state = .error(mapError(error))
             }
         }
@@ -1036,6 +1044,8 @@ final class RecordingViewModel {
         }
 
         cancelStart(trigger: "esc")
+        pipelineTask?.cancel()
+        pipelineTask = nil
         stopTimers()
         audioCaptureService.resetRecording()
         streamingService?.cancelStream()
@@ -1048,6 +1058,41 @@ final class RecordingViewModel {
         inputText = ""
         copyConfirmation = false
         savedAudioData = nil
+    }
+
+    /// Cancel while transcribing or formatting (issue #5): stops the request, drops the recording and returns to
+    /// Ready with a fresh session, so the next dictation is again a first voice turn (FR-013).
+    func cancelProcessing() {
+        switch state {
+        case .transcribing, .formatting: break
+        default: return
+        }
+        let stage = Self.watchdogStage(for: state)
+        pipelineTask?.cancel()
+        pipelineTask = nil
+        streamingService?.cancelStream()
+        savedAudioData = nil
+        chatSession = ChatSession(
+            systemPrompt: selectedPrompt,
+            voiceLanguage: selectedVoiceLanguage,
+            textLanguage: selectedTextLanguage,
+            audioDevice: selectedAudioDeviceID
+        )
+        didConsumeFirstVoiceTurn = false
+        state = .idle
+        logUserAction.info("Processing cancelled", metadata: ["stage": stage])
+    }
+
+    /// The notice's OK (issue #5). In the chat it also frees voice input left at `.recording` by a device error:
+    /// `onDeviceError` stops the input timers but does not reset the state.
+    func clearError() {
+        guard case .error = state else { return }
+        if windowPhase == .postProcessing, case .recording = inputRecordingState {
+            stopInputTimers()
+            audioCaptureService.resetRecording()
+            inputRecordingState = .idle
+        }
+        state = .idle
     }
 
     func openSettings() {
@@ -1130,7 +1175,7 @@ final class RecordingViewModel {
     func retryFromError() {
         if let audioData = savedAudioData {
             state = .transcribing
-            Task { @MainActor in
+            pipelineTask = Task { @MainActor in
                 do {
                     let rawText: String
                     if let router = processingRouter {
@@ -1142,6 +1187,7 @@ final class RecordingViewModel {
                             model: settings.selectedSTTModel
                         )
                     }
+                    guard !Task.isCancelled else { return }
 
                     guard !rawText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                         state = .error(.emptyTranscription)
@@ -1182,6 +1228,7 @@ final class RecordingViewModel {
                             // Same model would be rejected again — show the error (FR-040)
                             throw error
                         } catch {
+                            try Task.checkCancellation()
                             // Fallback to non-streaming on SSE error.
                             let formattedText = try await formattingService.format(
                                 text: rawText,
@@ -1200,12 +1247,14 @@ final class RecordingViewModel {
                         )
                         chatSession?.updateLastAssistantContent(formattedText)
                     }
+                    guard !Task.isCancelled else { return }
 
                     assistantMessage.isStreaming = false
                     windowPhase = .postProcessing
                     expandToPostProcessingHeight()
                     state = .idle
                 } catch {
+                    guard !Task.isCancelled else { return }
                     state = .error(mapError(error))
                 }
             }
