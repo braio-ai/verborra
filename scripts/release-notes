@@ -1,0 +1,13 @@
+#!/bin/bash
+# Prints the release notes of a version: the body of "## [<version without -suffix>]" in CHANGELOG.md (issue #19).
+# Usage: scripts/release-notes <version>   scripts/release embeds the text in the appcast for the Sparkle alert;
+# the What's New window cuts the same text in the app (WhatsNewPolicy).
+set -euo pipefail
+
+[ $# -eq 1 ] || { echo "usage: scripts/release-notes <version>" >&2; exit 2; }
+VERSION=${1%%-*}
+CHANGELOG="$(cd "$(dirname "$0")/.." && pwd)/CHANGELOG.md"
+
+NOTES=$(awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 { on = 1; next } /^## / { on = 0 } on' "$CHANGELOG")
+[ -n "${NOTES//[[:space:]]/}" ] || { echo "release-notes: CHANGELOG.md has no section [$VERSION]" >&2; exit 1; }
+printf '%s\n' "$NOTES"

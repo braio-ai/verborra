@@ -170,4 +170,32 @@ final class WhatsNewPolicyTests: XCTestCase {
             URL(string: "https://github.com/dbknv/verborra/releases/tag/v2.1.0-test1")
         )
     }
+
+    // MARK: Sparkle appcast notes (A9)
+
+    private func runReleaseNotes(_ version: String, in root: URL) throws -> (status: Int32, output: String) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = [root.appendingPathComponent("scripts/release-notes").path, version]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return (process.terminationStatus, String(decoding: data, as: UTF8.self))
+    }
+
+    func testReleaseNotesScript_matchesAppSection() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let changelog = try String(contentsOf: root.appendingPathComponent("CHANGELOG.md"), encoding: .utf8)
+        let expected = try XCTUnwrap(WhatsNewPolicy.sections(in: changelog).first { $0.version == "1.4.1" })
+
+        let found = try runReleaseNotes("1.4.1-test1", in: root)
+        XCTAssertEqual(found.status, 0)
+        XCTAssertEqual(found.output.trimmingCharacters(in: .whitespacesAndNewlines), expected.body)
+
+        XCTAssertEqual(try runReleaseNotes("9.9.9", in: root).status, 1)
+    }
 }
