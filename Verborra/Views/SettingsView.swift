@@ -46,6 +46,7 @@ struct SettingsView: View {
     @Environment(VocabularyStore.self) private var vocabularyStore
     @Environment(AudioDeviceManager.self) private var audioDeviceManager: AudioDeviceManager?
     @Environment(LoginItemService.self) private var loginItemService: LoginItemService?
+    @Environment(UpdateService.self) private var updateService: UpdateService?
     @State private var viewModel: SettingsViewModel?
     @State private var selectedTab: SettingsTab = .general
 
@@ -93,7 +94,8 @@ struct SettingsView: View {
                 promptsStore: promptsStore,
                 vocabularyStore: vocabularyStore,
                 audioDeviceManager: deviceManager,
-                loginItemService: loginItemService
+                loginItemService: loginItemService,
+                updateService: updateService
             )
         }
     }
@@ -172,6 +174,12 @@ struct GeneralSettingsTab: View {
                         .font(.caption)
                         .foregroundStyle(.red)
                 }
+
+                // Issue #3: Sparkle's daily check (ADR-0005).
+                Toggle(l10n.string("settings.general.automaticUpdates"), isOn: Binding(
+                    get: { viewModel.automaticUpdateChecks },
+                    set: { viewModel.setAutomaticUpdateChecks($0) }
+                ))
             }
         }
         .formStyle(.grouped)

@@ -155,4 +155,63 @@ final class UpdateServiceTests: XCTestCase {
         XCTAssertTrue(service.standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: true))
         XCTAssertFalse(service.standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: false))
     }
+
+    // MARK: Menu bar and Settings (A5, A6)
+
+    func testUpdateStrings_existInEnglishAndRussian() throws {
+        let keys = [
+            "menu.checkForUpdates", "menu.updateAvailable", "settings.general.automaticUpdates",
+            "update.reminder.title", "update.reminder.message", "update.reminder.showInFinder",
+            "update.reminder.later"
+        ]
+        for language in [SupportedLanguage.en, .ru] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language.rawValue, ofType: "lproj"))
+            let manager = LocalizationManager(language: language, bundle: try XCTUnwrap(Bundle(path: path)))
+            for key in keys {
+                XCTAssertNotEqual(manager.string(key), key, "\(key) is missing in \(language.rawValue)")
+            }
+        }
+    }
+
+    func testMenuBarSymbols_exist() {
+        XCTAssertNotNil(NSImage(systemSymbolName: "mic.fill", accessibilityDescription: nil))
+        XCTAssertNotNil(NSImage(systemSymbolName: "mic.badge.plus", accessibilityDescription: nil))
+    }
+
+    private final class FakeUpdateService: UpdateServiceProtocol {
+        var canCheckForUpdates = true
+        var automaticallyChecksForUpdates = true
+        var pendingUpdateVersion: String?
+        func start() {}
+        func checkForUpdates() {}
+    }
+
+    private func makeSettingsViewModel(updateService: UpdateServiceProtocol?) -> SettingsViewModel {
+        let settings = AppSettings(keychainService: MockKeychainService())
+        let folder = FileManager.default.temporaryDirectory
+        return SettingsViewModel(
+            settings: settings,
+            promptsStore: PromptsStore(fileURL: folder.appendingPathComponent("test-prompts-\(UUID().uuidString).json")),
+            vocabularyStore: VocabularyStore(
+                fileURL: folder.appendingPathComponent("test-vocabularies-\(UUID().uuidString).json")
+            ),
+            audioDeviceManager: AudioDeviceManager(provider: MockAudioDeviceProvider(), settings: settings),
+            updateService: updateService
+        )
+    }
+
+    func testSettingsViewModel_automaticUpdateChecks() {
+        let service = FakeUpdateService()
+        let viewModel = makeSettingsViewModel(updateService: service)
+        XCTAssertTrue(viewModel.automaticUpdateChecks)
+
+        viewModel.setAutomaticUpdateChecks(false)
+        XCTAssertFalse(service.automaticallyChecksForUpdates)
+        XCTAssertFalse(viewModel.automaticUpdateChecks)
+
+        let withoutService = makeSettingsViewModel(updateService: nil)
+        XCTAssertFalse(withoutService.automaticUpdateChecks)
+        withoutService.setAutomaticUpdateChecks(true)
+        XCTAssertFalse(withoutService.automaticUpdateChecks)
+    }
 }

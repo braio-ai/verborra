@@ -7,10 +7,13 @@ struct VerborraApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Verborra", systemImage: "mic.fill") {
+        MenuBarExtra {
             MenuBarView()
                 .environment(appDelegate.appSettings)
                 .environment(LocalizationManager.shared)
+                .environment(appDelegate.updateService)
+        } label: {
+            MenuBarLabel(updateService: appDelegate.updateService)
         }
         .menuBarExtraStyle(.menu)
 
@@ -23,6 +26,7 @@ struct VerborraApp: App {
                 .environment(appDelegate.appController?.audioDeviceManager)
                 .environment(appDelegate.loginItemService)
                 .environment(appDelegate.hotkeyService)
+                .environment(appDelegate.updateService)
                 .onDisappear {
                     NSApp.setActivationPolicy(.accessory)
                 }
@@ -49,6 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// spec 015 (US3): created here, not in AppController, so the Settings scene (built before
     /// `applicationDidFinishLaunching`) gets a non-nil service for the shortcut recorder.
     let hotkeyService = GlobalHotkeyService()
+    /// Issue #3: the only owner of Sparkle; started after logging starts.
+    let updateService = UpdateService()
     private var onboardingViewModel: OnboardingViewModel?
     private let mainThreadWatchdog = MainThreadWatchdog()
     private var onboardingWindow: OnboardingWindow?
@@ -90,6 +96,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             "logLevel": appSettings.logLevel.displayName
         ])
         logLegacyDefaultsMigration()
+
+        // Issue #3: Sparkle checks GitHub Releases daily (stays stopped in DEBUG or without a public key)
+        updateService.start()
 
         // spec 015 (US2, FR-011): report main-thread stalls longer than 2 s
         mainThreadWatchdog.start()
@@ -249,6 +258,7 @@ struct MenuBarView: View {
     @Environment(\.openSettings) private var openSettings
     @Environment(AppSettings.self) private var appSettings
     @Environment(LocalizationManager.self) private var l10n
+    @Environment(UpdateService.self) private var updateService
 
     var body: some View {
         // Capture openSettings for programmatic use from outside SwiftUI
@@ -268,12 +278,31 @@ struct MenuBarView: View {
         .keyboardShortcut(",", modifiers: .command)
         .disabled(!appSettings.isOnboardingCompleted)
 
+        // Issue #3: names the version while a scheduled check found one the user has not seen.
+        Button(updateService.pendingUpdateVersion.map { l10n.string("menu.updateAvailable", args: $0) }
+               ?? l10n.string("menu.checkForUpdates")) {
+            updateService.checkForUpdates()
+        }
+        .disabled(!updateService.canCheckForUpdates)
+
         Divider()
 
         Button(l10n.string("menu.quit")) {
             NSApplication.shared.terminate(nil)
         }
         .keyboardShortcut("q", modifiers: .command)
+    }
+}
+
+// MARK: - MenuBarLabel
+
+/// A View, not the scene body, so Observation redraws the symbol when `pendingUpdateVersion` changes (issue #3).
+struct MenuBarLabel: View {
+    let updateService: UpdateService
+
+    var body: some View {
+        Image(systemName: updateService.pendingUpdateVersion == nil ? "mic.fill" : "mic.badge.plus")
+            .accessibilityLabel("Verborra")
     }
 }
 
