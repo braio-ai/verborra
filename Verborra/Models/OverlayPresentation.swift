@@ -73,55 +73,66 @@ struct OverlayNotice: Equatable {
         )
     }
 
-    // swiftlint:disable:next cyclomatic_complexity - one case per RecordingError, the plan's error map
-    private static func spec(
-        for error: RecordingError,
-        l10n: LocalizationManagerProtocol
-    ) -> (symbol: String, title: String, hint: String?, action: Action?) {
+    private struct Spec {
+        let symbol: String
+        let title: String
+        let hint: String?
+        let action: Action?
+
+        init(_ symbol: String, _ title: String, _ hint: String?, _ action: Action?) {
+            self.symbol = symbol
+            self.title = title
+            self.hint = hint
+            self.action = action
+        }
+    }
+
+    /// One row of the plan's error map per `RecordingError`.
+    private static func spec(for error: RecordingError, l10n: LocalizationManagerProtocol) -> Spec {
         func text(_ key: String) -> String { l10n.string(key) }
         switch error {
         case .microphonePermissionDenied:
-            return ("mic.slash", text("recording.noMicAccess.title"), text("error.micPermissionDenied"),
+            return Spec("mic.slash", text("recording.noMicAccess.title"), text("error.micPermissionDenied"),
                     .openMicrophonePrivacy)
         case .networkUnavailable:
-            return ("exclamationmark", text("overlay.notice.noConnection.title"),
+            return Spec("exclamationmark", text("overlay.notice.noConnection.title"),
                     text("overlay.notice.noConnection.hint"), .retry)
         case .apiKeyNotConfigured:
-            return ("key.slash", text("overlay.notice.noApiKey.title"), text("error.apiKeyNotConfigured"), .openSettings)
+            return Spec("key.slash", text("overlay.notice.noApiKey.title"), text("error.apiKeyNotConfigured"), .openSettings)
         case .modelUnavailable:
-            return ("exclamationmark", text("overlay.notice.modelUnavailable.title"), error.errorDescription,
+            return Spec("exclamationmark", text("overlay.notice.modelUnavailable.title"), error.errorDescription,
                     .openSettings)
         case .transcriptionFailed(let message):
-            return ("exclamationmark", text("overlay.notice.transcriptionFailed.title"), message, .retry)
+            return Spec("exclamationmark", text("overlay.notice.transcriptionFailed.title"), message, .retry)
         case .formattingFailed(let message):
-            return ("exclamationmark", text("overlay.notice.formattingFailed.title"), message, .retry)
+            return Spec("exclamationmark", text("overlay.notice.formattingFailed.title"), message, .retry)
         case .silenceDetected, .emptyTranscription:
-            return ("waveform.slash", text("overlay.notice.noSpeech.title"), nil, .retry)
+            return Spec("waveform.slash", text("overlay.notice.noSpeech.title"), nil, .retry)
         case .recordingStartFailed(let reason, let deviceName):
-            return ("mic.badge.xmark", text("overlay.notice.micDidNotStart.title"),
+            return Spec("mic.badge.xmark", text("overlay.notice.micDidNotStart.title"),
                     "\(deviceName) (\(reason.shortDescription))", .retry)
         case .microphoneNotAvailable:
-            return ("mic.slash", text("error.micNotAvailable"), nil, .retry)
+            return Spec("mic.slash", text("error.micNotAvailable"), nil, .retry)
         case .deviceDisconnected(let name):
-            return ("cable.connector.slash", text("overlay.notice.micDisconnected.title"), name, .retry)
+            return Spec("cable.connector.slash", text("overlay.notice.micDisconnected.title"), name, .retry)
         case .deviceFormatChanged(let name):
-            return ("mic.badge.xmark", text("overlay.notice.micFormatChanged.title"), name, .retry)
+            return Spec("mic.badge.xmark", text("overlay.notice.micFormatChanged.title"), name, .retry)
         case .deviceUnavailable:
-            return ("mic.slash", text("overlay.notice.micUnavailable.title"), nil, .retry)
+            return Spec("mic.slash", text("overlay.notice.micUnavailable.title"), nil, .retry)
         case .deviceNotResponding:
-            return ("mic.slash", text("error.deviceNotResponding"), nil, .retry)
+            return Spec("mic.slash", text("error.deviceNotResponding"), nil, .retry)
         case .fileSizeLimitReached:
             // No retry: it would send the same file; Start below begins a new recording.
-            return ("exclamationmark", text("overlay.notice.tooLarge.title"), text("overlay.notice.tooLarge.hint"), nil)
+            return Spec("exclamationmark", text("overlay.notice.tooLarge.title"), text("overlay.notice.tooLarge.hint"), nil)
         case .recordingTooLong:
-            return ("exclamationmark", text("error.recordingTooLong"), nil, nil)
+            return Spec("exclamationmark", text("error.recordingTooLong"), nil, nil)
         case .notRecording:
-            return ("exclamationmark", text("error.notRecording"), nil, .retry)
+            return Spec("exclamationmark", text("error.notRecording"), nil, .retry)
         case .accessibilityNotGranted:
-            return ("accessibility", text("overlay.notice.noAccessibility.title"), text("overlay.notice.copied.hint"),
+            return Spec("accessibility", text("overlay.notice.noAccessibility.title"), text("overlay.notice.copied.hint"),
                     .openAccessibilityPrivacy)
         case .pasteTargetUnavailable:
-            return ("exclamationmark", text("overlay.notice.targetUnavailable.title"),
+            return Spec("exclamationmark", text("overlay.notice.targetUnavailable.title"),
                     text("overlay.notice.copied.hint"), .dismiss)
         }
     }
@@ -183,6 +194,7 @@ enum OverlayPrimaryAction: Equatable {
     /// Chat: voice input is being transcribed.
     case busy
 
+    // swiftlint:disable:next function_parameter_count - one input per fact the button depends on
     static func resolve(
         phase: WindowPhase,
         state: RecordingState,

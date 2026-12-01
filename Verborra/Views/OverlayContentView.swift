@@ -243,6 +243,11 @@ struct OverlayContentView: View {
             )
             .frame(height: OverlayLayout.compactSize.height - 64.5)
         }
+        .onChange(of: chatStatus) { _, status in
+            if case .notice = status, let text = status.announcement {
+                AccessibilityNotification.Announcement(text).post()
+            }
+        }
     }
 }
 

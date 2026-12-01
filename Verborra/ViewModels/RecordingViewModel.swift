@@ -1170,6 +1170,7 @@ final class RecordingViewModel {
         return true
     }
 
+    // swiftlint:disable:next cyclomatic_complexity - dictation pipeline, pre-existing; issue #5 adds only cancellation checks
     func retryFromError() {
         if let audioData = savedAudioData {
             state = .transcribing

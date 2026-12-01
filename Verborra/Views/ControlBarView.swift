@@ -338,11 +338,12 @@ struct ControlBarView: View {
         )
     }
 
+    private enum PrimaryIcon { case play, stop, spinner, none }
+
     private struct PrimaryLook {
-        enum Icon { case play, stop, spinner, none }
         let key: String
         let kind: OverlayPillKind
-        let icon: Icon
+        let icon: PrimaryIcon
         let title: String
         let tooltip: String
         let keycaps: [String]
