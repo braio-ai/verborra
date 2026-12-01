@@ -22,9 +22,10 @@ struct JellyKeyframe: Equatable {
         let isHold: Bool
     }
 
-    /// The delay, each keyframe and the return to scale 1 as timed steps. Steps without a duration are left out:
+    /// The delay, each keyframe and the return to scale 1 as timed steps; none without keyframes. Steps without a duration are left out:
     /// a zero-length keyframe makes SwiftUI's timeline return NaN, and a NaN scale crashes AppKit-backed views.
     static func steps(_ keyframes: [JellyKeyframe], duration: Double, delay: Double) -> [Step] {
+        guard !keyframes.isEmpty else { return [] }
         var steps = [Step(x: 1, y: 1, duration: delay, isHold: true)]
         var last = 0.0
         for frame in keyframes {
@@ -44,8 +45,9 @@ struct JellyKeyframe: Equatable {
 struct OverlayMotion: Equatable {
     struct Appear: Equatable {
         var width = SpringSpec(response: 0.52, damping: 0.42)
-        /// Height and corner radius.
         var height = SpringSpec(response: 0.37, damping: 0.36)
+        /// Corner radius 12 → 22: board 2.3 plays the height spring's 0.9 s curve in 0.45 s.
+        var corner = SpringSpec(response: 0.185, damping: 0.36)
         var seedScale = SpringSpec(response: 0.26, damping: 0.38)
         var seedStartScale = 0.5
         var seedBlur = 8.0

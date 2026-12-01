@@ -12,6 +12,7 @@ final class OverlayMotionTests: XCTestCase {
         let appear = motion.appear
         XCTAssertEqual(appear.width, SpringSpec(response: 0.52, damping: 0.42))
         XCTAssertEqual(appear.height, SpringSpec(response: 0.37, damping: 0.36))
+        XCTAssertEqual(appear.corner, SpringSpec(response: 0.185, damping: 0.36))
         XCTAssertEqual(appear.seedScale, SpringSpec(response: 0.26, damping: 0.38))
         XCTAssertEqual(appear.seedStartScale, 0.5)
         XCTAssertEqual(appear.seedBlur, 8)
@@ -182,6 +183,10 @@ final class OverlayMotionTests: XCTestCase {
             + JellyKeyframe.steps(reduced.morph.jelly, duration: reduced.morph.jellyDuration, delay: 0)
         XCTAssertTrue(all.allSatisfy { $0.duration > 0 && $0.x.isFinite && $0.y.isFinite })
         XCTAssertTrue(JellyKeyframe.steps([], duration: 0, delay: 0).isEmpty)
+        XCTAssertTrue(
+            JellyKeyframe.steps(reduced.morph.jelly, duration: reduced.morph.jellyDuration, delay: 0.05).isEmpty,
+            "no keyframes, no steps: Reduce Motion attaches no animator"
+        )
     }
 
     func testResolve() {

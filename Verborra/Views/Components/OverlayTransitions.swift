@@ -65,7 +65,7 @@ struct OverlayShellContainer<Content: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
             .overlayShell(fill, cornerRadius: corner)
             .animation(
-                presented ? motion.animation(appear.height) : motion.easeIn(hide.cornerDuration), value: presented
+                presented ? motion.animation(appear.corner) : motion.easeIn(hide.cornerDuration), value: presented
             )
             // Width and height run on different springs: that is the jelly. SwiftUI animates a view's geometry with
             // one animation, so each axis is its own animatable length.
@@ -169,7 +169,8 @@ private struct JellyScale: Equatable {
 }
 
 extension View {
-    /// Squash and stretch through `keyframes` when `trigger` changes; stays at scale 1 when the list is empty.
+    /// Squash and stretch through `keyframes` when `trigger` changes; with no keyframes (Reduce Motion) no animator
+    /// is attached and the view stays at scale 1.
     @ViewBuilder
     func overlayJelly<T: Equatable>(
         trigger: T,

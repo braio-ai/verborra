@@ -29,7 +29,6 @@ struct RecordingView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 64)
-        .clipped()
         .onChange(of: status) { _, newStatus in
             if let text = newStatus.announcement {
                 AccessibilityNotification.Announcement(text).post()
