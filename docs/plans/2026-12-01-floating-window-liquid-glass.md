@@ -190,6 +190,8 @@ The owner accepted every recommended answer below.
 - R14: The shell shadow uses radius 16, y 12 (the design's CSS blur 44, y 18 would reach about 62 pt below the shell) so it fits inside the 48 pt canvas margin — M1 checks it — tokens only.
 - R15: While voice input records in the chat, the field keeps a small soft-red stop button next to the bottom bar's **Done**, so the stop control stays where the waveform is — none.
 - R16: `OverlayNotice` carries the localization manager used for its action title (equality ignores it), so the tests check titles in English and Russian without touching the app's language — none.
+- R17: Two render tests live in `VerborraTests/Views/OverlayRenderTests.swift` — the shell springs and the bubble height are visible only when SwiftUI lays out and draws the views — the tests read drawn sizes over time in the test host, so they need a display; if they prove flaky, keep the layout test and check the shell springs by M2 and M3 only.
+- R18: The hide blocks clicks inside the panel (dropped mouse events), and `ignoresMouseEvents` is never assigned — AppKit stops passing clicks through a panel's transparent pixels once that property is assigned, to any value, so the whole canvas would take clicks; this keeps the 48 pt margin and the shadow of R1 — a click on the fading shell during the 0.38 s is swallowed, not passed to the app behind.
 
 ## Manual check
 Run the app from the branch; compare with boards 2.1, 2.3, 2.4, 3.1 and 1.4. This list goes into the PR description.
