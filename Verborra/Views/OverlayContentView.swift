@@ -14,6 +14,8 @@ struct OverlayContentView: View {
     @Environment(\.colorScheme) private var colorScheme
     /// Follows `OverlayManager.isShown` one frame late, so the appear motion plays from the seed.
     @State private var presented = false
+    /// False once the compact content has left for the chat (board 2.4).
+    @State private var compactMounted = true
 
     private var motion: OverlayMotion { .resolve(reduceMotion: reduceMotion) }
     private var phase: WindowPhase { viewModel.windowPhase }
@@ -70,19 +72,35 @@ struct OverlayContentView: View {
     @ViewBuilder
     private func surfaces(motion: OverlayMotion) -> some View {
         ZStack(alignment: .bottom) {
+            // The compact content stays mounted through its exit (board 2.4) and is removed once it is gone; a
+            // removal transition would lay it out in the chat-sized box and slide it to the centre.
+            if compactMounted {
+                compactSurface(motion: motion)
+                    .frame(width: OverlayLayout.compactSize.width, height: OverlayLayout.compactSize.height)
+                    .modifier(CompactLeave(motion: motion, out: phase == .postProcessing))
+                    .transition(.identity)
+            }
             if phase == .postProcessing {
                 chatSurface
                     .frame(width: OverlayLayout.chatSize.width, height: shellSize.height)
                     .transition(ChatRevealTransition(motion: motion).animation(.linear(duration: 0.8)))
-            } else {
-                compactSurface(motion: motion)
-                    .frame(width: OverlayLayout.compactSize.width, height: OverlayLayout.compactSize.height)
-                    .transition(AsymmetricTransition(
-                        insertion: .identity,
-                        removal: CompactLeaveTransition(motion: motion).animation(.linear(duration: 0.3))
-                    ))
             }
         }
+        .onChange(of: phase) { _, newPhase in
+            // Reopened during a hide: the compact content is back at once.
+            if newPhase == .preProcessing { setCompactMounted(true) }
+        }
+        .task(id: phase) {
+            guard phase == .postProcessing else { return }
+            try? await Task.sleep(for: .seconds(motion.morph.outTransformDuration))
+            if !Task.isCancelled { setCompactMounted(false) }
+        }
+    }
+
+    private func setCompactMounted(_ mounted: Bool) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { compactMounted = mounted }
     }
 
     private func compactSurface(motion: OverlayMotion) -> some View {
@@ -216,21 +234,23 @@ struct OverlayContentView: View {
 
 // MARK: - Morph transitions (board 2.4)
 
-/// The compact content leaves: fades, blurs, moves up 24 and shrinks to 0.96.
-private struct CompactLeaveTransition: Transition {
+/// The compact content leaves when `out`: fades, blurs, moves up 24 and shrinks to 0.96.
+private struct CompactLeave: ViewModifier {
     let motion: OverlayMotion
+    let out: Bool
 
-    func body(content: Content, phase: TransitionPhase) -> some View {
+    func body(content: Content) -> some View {
         let morph = motion.morph
-        let shown = phase.isIdentity
         content
-            .blur(radius: shown ? 0 : morph.outBlur)
-            .animation(motion.easeIn(morph.outBlurDuration), value: shown)
-            .opacity(shown ? 1 : 0)
-            .animation(motion.easeIn(morph.outOpacityDuration), value: shown)
-            .scaleEffect(shown ? 1 : morph.outScale, anchor: .bottom)
-            .offset(y: shown ? 0 : morph.outOffsetY)
-            .animation(motion.easeIn(morph.outTransformDuration), value: shown)
+            .blur(radius: out ? morph.outBlur : 0)
+            .animation(motion.easeIn(morph.outBlurDuration), value: out)
+            .opacity(out ? 0 : 1)
+            .animation(motion.easeIn(morph.outOpacityDuration), value: out)
+            .scaleEffect(out ? morph.outScale : 1, anchor: .bottom)
+            .offset(y: out ? morph.outOffsetY : 0)
+            .animation(motion.easeIn(morph.outTransformDuration), value: out)
+            .allowsHitTesting(!out)
+            .accessibilityHidden(out)
     }
 }
 
@@ -242,13 +262,11 @@ private struct ChatRevealTransition: Transition {
         let morph = motion.morph
         let shown = phase.isIdentity
         content
-            .mask(alignment: .bottom) {
-                GeometryReader { proxy in
-                    Rectangle()
-                        .frame(height: proxy.size.height * (shown ? 1 : 1 - morph.revealStartInset))
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                }
-                .animation(motion.animation(morph.inSpring, delay: morph.revealDelay), value: shown)
+            .mask {
+                // A scale, not a measured height: a GeometryReader here reads the full height from the first frame.
+                Rectangle()
+                    .scaleEffect(x: 1, y: shown ? 1 : 1 - morph.revealStartInset, anchor: .bottom)
+                    .animation(motion.animation(morph.inSpring, delay: morph.revealDelay), value: shown)
             }
             .blur(radius: shown ? 0 : morph.inBlur)
             .animation(motion.easeOut(morph.inBlurDuration, delay: morph.inDelay), value: shown)
