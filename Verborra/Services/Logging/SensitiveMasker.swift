@@ -23,7 +23,7 @@ enum SensitiveMasker {
         "[audio:\(sampleCount)samples,\(format)]"
     }
 
-    /// Masks request headers: removes Authorization values and Bearer tokens.
+    /// Masks request headers: removes the values of `Authorization` and `Bearer` credentials.
     static func maskHeaders(_ headers: [String: String]) -> [String: String] {
         var masked = headers
         for (key, value) in masked {
