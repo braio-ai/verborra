@@ -63,7 +63,7 @@ struct RecordingView: View {
         case .formatting:
             progressRow(l10n.string("recording.formatting"))
         case .notice(let notice):
-            OverlayNoticeRow(notice: notice) { perform($0) }
+            OverlayNoticeRow(notice: notice) { Self.perform($0, on: viewModel) }
         }
     }
 
@@ -136,7 +136,8 @@ struct RecordingView: View {
 
     // MARK: - Actions
 
-    private func perform(_ action: OverlayNotice.Action) {
+    /// A notice's action, in the compact top row and in the chat.
+    static func perform(_ action: OverlayNotice.Action, on viewModel: RecordingViewModel) {
         switch action {
         case .openSettings: viewModel.openSettings()
         case .openMicrophonePrivacy: Self.openPrivacyPane("Privacy_Microphone")

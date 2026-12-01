@@ -176,6 +176,14 @@ struct OverlayContentView: View {
             .padding(.horizontal, 12)
     }
 
+    private var chatStatus: OverlayStatus {
+        OverlayStatus.resolve(
+            state: viewModel.state,
+            microphoneGranted: permissionManager.microphoneStatus == .granted,
+            phase: .postProcessing
+        )
+    }
+
     private var chatSurface: some View {
         let session = viewModel.chatSession
         let messages = session?.messages ?? []
@@ -211,13 +219,19 @@ struct OverlayContentView: View {
             )
             .frame(maxHeight: .infinity)
 
+            // Errors raised in the chat (paste, voice input) are shown here; none is silent (E18–E20).
+            if case .notice(let notice) = chatStatus {
+                OverlayNoticeRow(notice: notice) { RecordingView.perform($0, on: viewModel) }
+                    .frame(height: 64)
+                    .transition(BlurSwapTransition.status(motion))
+            }
+
             InputFieldView(
                 text: $viewModel.inputText,
                 inputRecordingState: viewModel.inputRecordingState,
                 audioLevel: viewModel.audioLevel,
                 isEnabled: session?.lastAssistantMessage?.isStreaming != true,
                 onSend: { viewModel.sendMessage() },
-                onStartVoice: { viewModel.startInputRecording() },
                 onStopVoice: { viewModel.stopInputRecording() }
             )
 
