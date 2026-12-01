@@ -28,8 +28,8 @@ final class OverlayGlassSettingTests: XCTestCase {
     }
 
     func testDefault() {
-        XCTAssertEqual(AppSettings.defaultOverlayGlassOpacity, 0.4)
-        XCTAssertEqual(makeSettings().overlayGlassOpacity, 0.4)
+        XCTAssertEqual(AppSettings.defaultOverlayGlassOpacity, 0.08)
+        XCTAssertEqual(makeSettings().overlayGlassOpacity, 0.08)
     }
 
     func testValuesAreClampedAndStored() {

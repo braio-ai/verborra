@@ -21,9 +21,9 @@ Code map:
 ## Glass transparency
 
 **Settings › General › Recording window › Glass transparency** stores a tint opacity 0…1 over the system glass
-(`overlayGlassOpacity` in UserDefaults, default 0.4). With Reduce Transparency on, the shell is opaque whatever the
-slider says. The default 0.4 is the plan's starting value; the owner tunes it by eye in the manual check (M10) and,
-if it changes, updates `AppSettings.defaultOverlayGlassOpacity`, `OverlayGlassSettingTests` and this line.
+(`overlayGlassOpacity` in UserDefaults, default 0.08). With Reduce Transparency on, the shell is opaque whatever the
+slider says. The owner tuned the default by eye on the running app (M10): 0.08, down from the plan's starting
+value 0.4; `AppSettings.defaultOverlayGlassOpacity` and `OverlayGlassSettingTests` hold the same number.
 
 ## Design reading
 The designer's handoff (Markdown and HTML boards) was read in full for the compact, chat, morph and swap boards.
@@ -167,7 +167,7 @@ The owner accepted every recommended answer below.
 - Q8 Errors raised in the chat phase are invisible today (paste without Accessibility, paste target gone, voice input failing). Recommended: show them as the same notice row above the input field (E18–E20). This fixes an existing gap; say no to leave it for a separate issue.
 - Q9 Keys 1 / 2 / 3: keep cycling the value (today's behaviour and what the value-change motion shows) instead of opening the menus.
 - Q10 Esc during processing: keep "close the window".
-- Q11 Glass transparency: a slider in Settings › General under a new "Recording window" section, stored as a tint opacity 0…1, default 0.4, tuned by eye in the manual check; the final default is recorded in `docs/plans/`.
+- Q11 Glass transparency: a slider in Settings › General under a new "Recording window" section, stored as a tint opacity 0…1, default 0.08 (tuned by eye from the starting 0.4); the final default is recorded in `docs/plans/`.
 - Q12 Labels: "Done" replaces "Stop" and "Close" replaces "Exit" (the design's wording).
 - Q13 Issue #6: close it with this PR; move "the pill morphs into the full window" to #4.
 - Q14 Position: keep 2 % above the bottom of the visible frame (the handoff says 72 pt).
@@ -181,7 +181,7 @@ The owner accepted every recommended answer below.
 - R4: Cancel during processing is a real cancel to Ready — it is in the design's state flow and the prototype — costs one view-model method and a stored task; if unwanted, map the button to `dismissOverlay()` and drop task 5's first half (Q6).
 - R5: Chat-phase errors get a notice row — the owner requires that no error loses its message or action, and today these are raised and never drawn — small view work plus `clearError()`; if rejected, drop task 10.3 and E18–E20 stay invisible as today (Q8).
 - R6: The hide follows the HTML (everything starts at once, 0.38 s) and closing from the chat uses the same shrink on the chat shell, anchored at the bottom — the design has no hide for the chat and a collapse-then-hide would take about a second — a wrong feel is fixed by tokens only.
-- R7: The glass tint default is 0.4 and is tuned by eye in the manual check — the design's alphas describe a CSS imitation, not system glass — the final number goes into `docs/plans/` and the test.
+- R7: The glass tint default is 0.08, tuned by the owner on the running app from the starting 0.4 — the design's alphas describe a CSS imitation, not system glass — the final number goes into `docs/plans/` and the test.
 - R8: New pure types live in `Verborra/Models` and read `LocalizationManager` for titles, as `RecordingError.errorDescription` already does — keeps the notice map unit-testable — no new layering exception beyond the existing one.
 - R9: The view files keep their names and roles (`OverlayContentView` composes, `RecordingView` is the top row, `ControlBarView` the bottom row) — the rules name them, and the diff stays reviewable — none.
 - R11: Lint runs strict on the changed Swift files only — at the pinned commit `swiftlint lint --strict Verborra VerborraTests` already fails on files outside Scope (trailing commas, force casts, one complexity warning), and this issue does not touch them; `ChatBubbleView.swift` had three `multiple_closures_with_trailing_closure` warnings (lines 29, 137, 149) that its restyle removes — none; a whole-tree clean-up is a separate issue.

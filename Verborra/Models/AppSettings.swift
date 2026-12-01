@@ -315,7 +315,8 @@ final class AppSettings {
 
     // MARK: - Recording window (issue #5)
 
-    static let defaultOverlayGlassOpacity = 0.4
+    /// Tuned by eye on the running app (manual check M10).
+    static let defaultOverlayGlassOpacity = 0.08
 
     @ObservationIgnored
     @AppStorage("overlayGlassOpacity")
