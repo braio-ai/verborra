@@ -140,4 +140,28 @@ final class LocalizationManagerTests: XCTestCase {
         XCTAssertTrue(hasCyrillic(ruTable[key] ?? ""), "ru InfoPlist.strings needs a Russian \(key)")
         XCTAssertEqual(Set(enTable.keys), Set(ruTable.keys))
     }
+
+    private func assertFallsBackToEnglish(key: String, read: (AppSettings) -> SupportedLanguage,
+                                          file: StaticString = #filePath, line: UInt = #line) {
+        let defaults = UserDefaults.standard
+        let original = defaults.object(forKey: key)
+        defer {
+            if let original { defaults.set(original, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+
+        defaults.removeObject(forKey: key)
+        XCTAssertEqual(read(AppSettings()), .en, "nothing stored", file: file, line: line)
+        defaults.set("xx", forKey: key)
+        XCTAssertEqual(read(AppSettings()), .en, "invalid value stored", file: file, line: line)
+        defaults.set("ru", forKey: key)
+        XCTAssertEqual(read(AppSettings()), .ru, "stored choice", file: file, line: line)
+    }
+
+    func testGlobalTextLanguage_fallsBackToEnglish_keepsStoredValue() {
+        assertFallsBackToEnglish(key: "globalTextLanguage") { $0.globalTextLanguage }
+    }
+
+    func testGlobalVoiceLanguage_fallsBackToEnglish_keepsStoredValue() {
+        assertFallsBackToEnglish(key: "globalVoiceLanguage") { $0.globalVoiceLanguage }
+    }
 }

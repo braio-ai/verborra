@@ -204,9 +204,9 @@ final class AppSettings {
         get {
             access(keyPath: \.globalVoiceLanguage)
             if globalVoiceLanguageRawValue.isEmpty {
-                return .ru
+                return .en
             }
-            return SupportedLanguage(rawValue: globalVoiceLanguageRawValue) ?? .ru
+            return SupportedLanguage(rawValue: globalVoiceLanguageRawValue) ?? .en
         }
         set {
             withMutation(keyPath: \.globalVoiceLanguage) {
@@ -223,9 +223,9 @@ final class AppSettings {
         get {
             access(keyPath: \.globalTextLanguage)
             if globalTextLanguageRawValue.isEmpty {
-                return .ru
+                return .en
             }
-            return SupportedLanguage(rawValue: globalTextLanguageRawValue) ?? .ru
+            return SupportedLanguage(rawValue: globalTextLanguageRawValue) ?? .en
         }
         set {
             withMutation(keyPath: \.globalTextLanguage) {
