@@ -58,8 +58,10 @@ struct OverlayShellContainer<Content: View>: View {
         // bottom edge while the shell grows upward (board 2.4).
         let alignment: Alignment = phase == .postProcessing ? .bottom : .center
 
+        // minWidth and minHeight 0: without them the frame takes a fixed child's size and the clip and glass never
+        // go below the content (no seed on appear, no shrink on hide).
         content()
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: alignment)
             .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
             .overlayShell(fill, cornerRadius: corner)
             .animation(

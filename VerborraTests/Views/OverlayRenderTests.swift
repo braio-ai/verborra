@@ -139,6 +139,57 @@ final class OverlayShellRenderTests: XCTestCase {
         XCTAssertLessThanOrEqual(drift, 1, "the content's centre does not move")
     }
 
+    /// Fixed-size content (the real compact view is 440 x 114) must not hold the clip and the glass at its size:
+    /// the shell starts from the seed and shrinks well below the content on hide.
+    func testFixedContentIsClippedToTheShellSize() {
+        let model = ShellProbeModel(presented: false)
+        let host = NSHostingView(rootView: FixedContentProbe(model: model))
+        show(host, size: CGSize(width: 640, height: compact.height + 2 * OverlayLayout.canvasMargin))
+        pump(0.3)
+
+        model.presented = true
+        var appear: [CGFloat] = []
+        let start = CACurrentMediaTime()
+        while CACurrentMediaTime() - start < 0.15 {
+            pump(0.01)
+            appear.append(Self.inkWidth(host))
+        }
+        pump(1.5)
+        XCTAssertEqual(Self.inkWidth(host), compact.width, accuracy: 4, "at rest the shell shows the whole content")
+
+        model.presented = false
+        var hide: [CGFloat] = []
+        let hideStart = CACurrentMediaTime()
+        while CACurrentMediaTime() - hideStart < OverlayMotion.standard.hide.total {
+            pump(0.01)
+            hide.append(Self.inkWidth(host))
+        }
+
+        let firstDrawn = appear.filter { $0 > 0 }.min() ?? .infinity
+        XCTAssertLessThan(firstDrawn, 4 * OverlayLayout.seedSize.width, "the appear starts near the seed")
+        let smallest = hide.filter { $0 > 0 }.min() ?? .infinity
+        XCTAssertLessThan(smallest, 100, "the hide shrinks the shell below the content")
+    }
+
+    /// The width of the drawn content (pure blue) across the middle of the canvas, in points.
+    private static func inkWidth(_ view: NSView) -> CGFloat {
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds), let data = rep.bitmapData
+        else { return 0 }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        let scale = CGFloat(rep.pixelsWide) / view.bounds.width
+        var minX = Int.max
+        var maxX = Int.min
+        for row in rep.pixelsHigh / 2 - 2...rep.pixelsHigh / 2 + 2 {
+            for column in 0..<rep.pixelsWide {
+                let pixel = row * rep.bytesPerRow + column * rep.samplesPerPixel
+                guard Int(data[pixel + 2]) - Int(data[pixel]) > 60 else { continue }
+                minX = min(minX, column)
+                maxX = max(maxX, column)
+            }
+        }
+        return minX > maxX ? 0 : CGFloat(maxX - minX + 1) / scale
+    }
+
     private func host(_ model: ShellProbeModel) -> ShapeRecorder {
         let recorder = ShapeRecorder()
         show(ShellProbe(model: model, recorder: recorder))
@@ -146,11 +197,15 @@ final class OverlayShellRenderTests: XCTestCase {
     }
 
     private func show(_ view: some View) {
+        show(NSHostingView(rootView: view))
+    }
+
+    private func show(_ contentView: NSView, size: CGSize = CGSize(width: 800, height: 800)) {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 800, height: 800),
+            contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.borderless], backing: .buffered, defer: false
         )
-        window.contentView = NSHostingView(rootView: view)
+        window.contentView = contentView
         window.alphaValue = 0.02
         window.ignoresMouseEvents = true
         window.orderFrontRegardless()
@@ -202,6 +257,22 @@ private struct CompactContentProbe: View {
             Color.blue
                 .frame(width: size.width, height: size.height)
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY } action: { recorder.record($0) }
+        }
+        .padding(OverlayLayout.canvasMargin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+}
+
+/// The opaque shell around fixed 440 x 114 content, in a canvas just large enough for the shell.
+private struct FixedContentProbe: View {
+    let model: ShellProbeModel
+
+    var body: some View {
+        let size = OverlayLayout.compactSize
+        OverlayShellContainer(
+            size: size, presented: model.presented, phase: .preProcessing, motion: .standard, fill: .opaque
+        ) {
+            Color(.sRGB, red: 0, green: 0, blue: 1).frame(width: size.width, height: size.height)
         }
         .padding(OverlayLayout.canvasMargin)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
