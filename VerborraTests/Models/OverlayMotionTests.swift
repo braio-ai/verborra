@@ -93,6 +93,7 @@ final class OverlayMotionTests: XCTestCase {
             JellyKeyframe(at: 0.76, x: 1.04, y: 0.97)
         ])
         XCTAssertEqual(motion.press.hoverFade, 0.15)
+        XCTAssertEqual(motion.press.tooltipDelay, 0.6)
         XCTAssertEqual(motion.press.scale, 0.92)
         XCTAssertEqual(motion.press.duration, 0.10)
     }

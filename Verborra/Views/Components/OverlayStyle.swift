@@ -361,13 +361,24 @@ struct OverlayTooltip: ViewModifier {
     let keycaps: [String]
     let alignment: HorizontalAlignment
     @State private var isHovered = false
+    @State private var hoverShown = false
     @FocusState private var isFocused: Bool
+    @Environment(\.overlayMotion) private var motion
 
     func body(content: Content) -> some View {
-        let visible = isHovered || isFocused
+        // Hover shows the tooltip only after a pause, so passing over controls stays quiet; keyboard focus at once.
+        let visible = hoverShown || isFocused
         content
             .focused($isFocused)
             .onHover { isHovered = $0 }
+            .task(id: isHovered) {
+                guard isHovered else {
+                    hoverShown = false
+                    return
+                }
+                try? await Task.sleep(for: .seconds(motion.press.tooltipDelay))
+                if !Task.isCancelled { hoverShown = true }
+            }
             .anchorPreference(key: OverlayTooltipKey.self, value: .bounds) { anchor in
                 visible ? [OverlayTooltipRequest(title: title, keycaps: keycaps, alignment: alignment, anchor: anchor)] : []
             }

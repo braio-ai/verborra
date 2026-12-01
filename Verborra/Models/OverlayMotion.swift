@@ -134,6 +134,7 @@ struct OverlayMotion: Equatable {
 
     struct Press: Equatable {
         var hoverFade = 0.15
+        var tooltipDelay = 0.6
         var scale = 0.92
         var duration = 0.10
     }
