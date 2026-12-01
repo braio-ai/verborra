@@ -97,10 +97,14 @@ struct RecordingView: View {
         if case .recording(_, let left) = viewModel.state { remaining = left }
         let isWarning = isRecording && remaining <= 30 && remaining > 0
         let color = !isRecording ? palette.secondaryText : isWarning ? palette.warning : palette.text
-        return Text(Self.format(remaining))
+        let text = Self.format(remaining)
+        return Text(text)
             .font(.system(size: 14, weight: .semibold).monospacedDigit())
             .foregroundStyle(color)
             .fixedSize()
+            // Each changed digit rolls to the next value; keyed on the text, so the 10 Hz state ticks do not restart it.
+            .contentTransition(motion.isReduced ? .opacity : .numericText(countsDown: true))
+            .animation(.smooth(duration: 0.3), value: text)
     }
 
     /// "Starting microphone…", or "Switching to <name>…" during a microphone switch (spec 015, US9).

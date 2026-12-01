@@ -15,6 +15,7 @@ struct InputFieldView: View {
     let onStopVoice: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.overlayMotion) private var motion
     @FocusState private var isFocused: Bool
     private let l10n = LocalizationManager.shared
 
@@ -44,9 +45,12 @@ struct InputFieldView: View {
                         .frame(height: 24)
 
                     if case .recording(_, let remaining) = inputRecordingState {
-                        Text(formatRemaining(remaining))
+                        let text = formatRemaining(remaining)
+                        Text(text)
                             .font(.system(size: 12, weight: .semibold).monospacedDigit())
                             .foregroundStyle(palette.secondaryText)
+                            .contentTransition(motion.isReduced ? .opacity : .numericText(countsDown: true))
+                            .animation(.smooth(duration: 0.3), value: text)
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
