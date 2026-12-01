@@ -36,6 +36,9 @@ targets:
     platform: macOS
     sources:
       - path: Verborra
+      # Issue #19: the What's New window reads the release notes from the bundle.
+      - path: CHANGELOG.md
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.braio.verborra

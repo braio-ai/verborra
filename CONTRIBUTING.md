@@ -141,7 +141,8 @@ Releases are tagged `v<MAJOR>.<MINOR>.<PATCH>` per [SemVer](https://semver.org/)
 The owner publishes a release with `scripts/release <version>` on a Mac with the signing certificate and the
 Sparkle EdDSA key. It builds Release for Apple silicon, checks the signature, zips the app, writes the Sparkle
 `appcast.xml`, pushes the tag and publishes both files. A version with a `-suffix` (for example `2.1.0-test1`) is a
-prerelease that installed apps do not see. The one-time setup is in
+prerelease that installed apps do not see. Before `scripts/release`, move the `[Unreleased]` notes of
+`CHANGELOG.md` to a version section; a `-suffix` version uses the section of the version without it. The one-time setup is in
 [docs/plans/2026-12-01-auto-update-sparkle.md](docs/plans/2026-12-01-auto-update-sparkle.md).
 
 Breaking changes to user-visible behavior, configuration formats, or
