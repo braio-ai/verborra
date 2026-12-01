@@ -186,6 +186,34 @@ final class AudioCaptureStartTests: XCTestCase {
         XCTAssertEqual(host.prewarmDeviceIDs, [42, 43, 43, 43, 43])
     }
 
+    /// A switch or a restart on a new default input resets and starts again in one turn; the rebuild the reset
+    /// asks for must not put a build for the Settings microphone on the host queue in front of that start.
+    func testResetFollowedByAStartBuildsNothingBeforeIt() async throws {
+        let host = hosts[0]
+        service.prewarm(deviceID: "42")
+        await waitUntil { host.prewarmDeviceIDs.count == 1 }
+        try await service.startRecording(deviceID: "77", maxDuration: .default)
+
+        service.resetRecording()
+        try await service.startRecording(deviceID: "78", maxDuration: .default)
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(host.prewarmDeviceIDs, [42])
+
+        _ = try? await service.stopRecording()
+        await waitUntil { host.prewarmDeviceIDs.count == 2 }
+        XCTAssertEqual(host.prewarmDeviceIDs, [42, 42])
+    }
+
+    func testOpenedInputIsLoggedAtError() async throws {
+        hosts[0].configure { $0.prewarmOutcome = .openedInput }
+        service.prewarm(deviceID: nil)
+        await waitUntil { !errors("warmEngineOpenedInput").isEmpty }
+
+        XCTAssertEqual(errors("warmEngineOpenedInput").count, 1)
+        let entries = capture.entries("Warm engine").filter { $0.metadata?["outcome"] == "openedInput" }
+        XCTAssertEqual(entries.count, 1)
+    }
+
     func testWarmFailuresAreLoggedAtError() async throws {
         let host = hosts[0]
         host.configure { $0.prewarmOutcome = .failed("prepare: NSException: boom") }

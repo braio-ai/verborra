@@ -120,6 +120,8 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     private var warmDeviceID: String??
     /// Start calls still running; nothing is built ahead while one runs.
     private var startsInFlight = 0
+    /// A rebuild is waiting for its turn; further requests in the meantime join it.
+    private var rebuildPending = false
 
     // MARK: - Device format monitoring
 
@@ -638,18 +640,24 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
     /// Builds the next engine ahead on the host queue when idle: never while recording or while a start runs,
     /// and never without microphone access. The host decides whether to keep, skip or build.
+    /// The decision waits one main-actor turn, so a start requested in the same turn (a microphone switch, the
+    /// restart on a new default input) reaches the host queue first and no build sits in front of it.
     private func rebuildWarmEngine() {
-        guard let deviceID = warmDeviceID, startsInFlight == 0, !_isRecording.load(ordering: .acquiring) else { return }
-        guard microphoneStatus() == .granted else {
-            logWarm(.skipped(.noPermission))
-            return
-        }
-        replaceHostIfTimedOut()
-        let host = self.host
-        let audioDeviceID = deviceID.flatMap { AudioDeviceID($0) }
+        guard warmDeviceID != nil, !rebuildPending else { return }
+        rebuildPending = true
         Task { @MainActor [weak self] in
-            let outcome = await host.prewarm(deviceID: audioDeviceID)
-            self?.logWarm(outcome)
+            await Task.yield()
+            self?.rebuildPending = false
+            guard let self, let deviceID = self.warmDeviceID, self.startsInFlight == 0,
+                  !self._isRecording.load(ordering: .acquiring) else { return }
+            guard self.microphoneStatus() == .granted else {
+                self.logWarm(.skipped(.noPermission))
+                return
+            }
+            self.replaceHostIfTimedOut()
+            let host = self.host
+            let outcome = await host.prewarm(deviceID: deviceID.flatMap { AudioDeviceID($0) })
+            self.logWarm(outcome)
         }
     }
 
