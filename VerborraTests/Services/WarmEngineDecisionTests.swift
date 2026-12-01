@@ -50,6 +50,15 @@ struct WarmEngineDecisionTests {
         #expect(AudioEngineHost.prewarmSkip(isBluetooth: false, hasInput: true, engineActive: false, disabled: false) == nil)
     }
 
+    /// The Bluetooth flag of a start comes from the device asked for, else the system default input; the
+    /// engine's resolved device is only the last resort (for System Default it is the engine's private aggregate).
+    @Test func transportDeviceComesFromTheRequestOrTheDefaultInput() {
+        let aggregate: AudioDeviceID = 70
+        #expect(AudioEngineHost.transportDevice(requested: Self.usb, defaultInput: Self.builtIn, resolved: aggregate) == Self.usb)
+        #expect(AudioEngineHost.transportDevice(requested: nil, defaultInput: Self.builtIn, resolved: aggregate) == Self.builtIn)
+        #expect(AudioEngineHost.transportDevice(requested: nil, defaultInput: nil, resolved: aggregate) == aggregate)
+    }
+
     @Test func onlyARisingInputCountsAsOpened() {
         #expect(AudioEngineHost.buildOpenedInput(runningBefore: false, runningAfter: true))
         #expect(!AudioEngineHost.buildOpenedInput(runningBefore: false, runningAfter: false))

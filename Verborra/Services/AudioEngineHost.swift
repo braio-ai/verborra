@@ -360,6 +360,13 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         return nil
     }
 
+    /// The device whose transport decides the Bluetooth flag of a start: the one asked for, else the system
+    /// default input. For System Default the engine resolves to its private aggregate, never Bluetooth, so the
+    /// resolved device is only the last resort.
+    static func transportDevice(requested: AudioDeviceID?, defaultInput: AudioDeviceID?, resolved: AudioDeviceID) -> AudioDeviceID {
+        requested ?? defaultInput ?? resolved
+    }
+
     /// True when the build turned this app's input on (the orange indicator).
     static func buildOpenedInput(runningBefore: Bool, runningAfter: Bool) -> Bool {
         !runningBefore && runningAfter
@@ -379,7 +386,11 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
     ) async throws -> AudioHostStartResult {
         try await runOnQueue {
-            try self.performStart(deviceID: deviceID, generation: generation, onBuffer: onBuffer)
+            var result = try self.performStart(deviceID: deviceID, generation: generation, onBuffer: onBuffer)
+            result.isBluetooth = CoreAudioQuery.isBluetooth(Self.transportDevice(
+                requested: deviceID, defaultInput: CoreAudioQuery.defaultInputDevice(), resolved: result.resolvedDevice
+            ))
+            return result
         }
     }
 
@@ -549,7 +560,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         engineGeneration = generation
         return AudioHostStartResult(
             timings: timings, nodeFormat: format, resolvedDevice: resolved,
-            deviceName: CoreAudioQuery.name(resolved), isBluetooth: CoreAudioQuery.isBluetooth(resolved)
+            deviceName: CoreAudioQuery.name(resolved)
         )
     }
 
