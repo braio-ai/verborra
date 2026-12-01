@@ -66,7 +66,7 @@ HTML-only values the MD omits (all used): shell opacity 0.14 s and blur 0.30 s o
 | Hide | controls: opacity 0.12 s and transform 0.16 s ease-in, delays 0, 0.03, 0.06, 0.03, 0 s; top row 0.14 s; reveal 0.18 s; shell back to the seed: width and scale 0.34 s and height 0.30 s on curve (0.5, 0, 0.2, 1), corner 0.30 s, opacity 0.20 s after 0.14 s, blur 0.30 s after 0.06 s; order out at 0.38 s |
 | Morph · shell | width 440 → 520 on 0.48 / 0.50; height 114 → 492 on 0.57 / 0.62; jelly 0.8 s ease-out after 0.05 s, anchored at the bottom: (0.985, 1.025) at 30 %, (1.008, 0.99) at 60 %, then 1 |
 | Morph · content | compact out: opacity 0.16 s, blur → 8 in 0.20 s, up 24 and scale 0.96 in 0.30 s, all ease-in; chat in: opacity 0.30 s and blur 8 → 0 in 0.40 s after 0.14 s, from 30 below and scale 0.97 on 0.45 / 0.72 after 0.14 s, reveal from the bottom (top inset 78 % → 0) on 0.45 / 0.72 after 0.10 s |
-| Value change | out: 0.30 s ease-in, up 16, scale 0.3, blur 9, opacity 0; in: 0.35 / 0.45 from 16 below, scale 0.3, blur 9; pill jelly 0.70 s ease-out: (1.2, 0.84) at 28 %, (0.92, 1.1) at 52 %, (1.04, 0.97) at 76 %, then 1; status row: from 12 below, blur 10, 0.55 s ease-out |
+| Value change | the value and the status row change instantly (R20); pill jelly 0.70 s ease-out: (1.2, 0.84) at 28 %, (0.92, 1.1) at 52 %, (1.04, 0.97) at 76 %, then 1; timer digits roll in 0.3 s (numeric text, counting down) |
 | Hover, press | fill fades in 0.15 s; press: darker fill and scale 0.92 in 0.10 s |
 | Loops | record dot 1.4 s: opacity 1 ↔ 0.45, scale 1 ↔ 0.8; spinner 0.9 s linear; indeterminate bar 3 high, segment 35 %, 0 ↔ 65 %, 1.1 s, curve (0.45, 0, 0.55, 1), autoreverse; AI dots 6 pt, 1.2 s, 0.15 s apart, opacity 0.25 → 1, up 3; idle bars 4 high, opacity 0.22 ↔ 0.55, height × 1 ↔ 1.9, 2.2 s, 0.06 s per bar |
 | Reduce Motion | every spring, jelly, travel, scale and blur above becomes a 0.2 s cross-fade; waveform amplitude × 0.4; the spinner and the indeterminate bar stay (progress must show); dot and idle loops keep opacity only |
@@ -126,7 +126,7 @@ Titles are new strings (English / Russian); hints reuse the existing message unl
 | # | App error and source | Shown today | Presentation | Symbol | Title | Hint | Action |
 |---|---|---|---|---|---|---|---|
 | E1 | Microphone permission not granted (`PermissionManager.microphoneStatus`), any state | yes | design: No Microphone Access | `mic.slash` | existing `recording.noMicAccess.title` | existing `recording.noMicAccess.description` | Open Settings → `openSettings()` |
-| E2 | `.microphonePermissionDenied` (capture refused) | yes | design: No Microphone Access | `mic.slash` | same title | `error.micPermissionDenied` | Open System Settings → Microphone privacy pane |
+| E2 | `.microphonePermissionDenied` (capture refused) | yes | design: No Microphone Access | `mic.slash` | same title | `error.micPermissionDenied` | ⚙︎ Settings → Microphone privacy pane |
 | E3 | `.networkUnavailable` (transcription or formatting) | yes | design: No Connection | `exclamationmark` | "No Connection" / «Нет соединения» | "Recording saved" / «Запись сохранена» | Retry → `retryFromError()` |
 | E4 | `.apiKeyNotConfigured` (start without a key; HTTP 401; `ProcessingError.apiKeyMissing`) | yes | proposed | `key.slash` | "No API Key" / «Нет API-ключа» | `error.apiKeyNotConfigured` | Open Settings |
 | E5 | `.modelUnavailable(name, .text or .speechToText)` | yes | proposed | `exclamationmark` | "Model Unavailable" / «Модель недоступна» | `error.modelUnavailable.text` or `.stt` | Open Settings |
@@ -142,8 +142,8 @@ Titles are new strings (English / Russian); hints reuse the existing message unl
 | E15 | `.fileSizeLimitReached` | yes | proposed | `exclamationmark` | "Recording Too Large" / «Запись слишком большая» | "25 MB limit" / «Лимит 25 МБ» | none; Start below begins a new recording, as today (a retry would send the same file) |
 | E16 | `.recordingTooLong` (declared, never raised) | — | proposed | `exclamationmark` | existing `error.recordingTooLong` | none | none; Start below |
 | E17 | `.notRecording` | yes | proposed | `exclamationmark` | existing `error.notRecording` | none | Retry |
-| E18 | `.accessibilityNotGranted` (paste, chat phase) | no | proposed, as a notice row in the chat | `accessibility` | "No Accessibility Access" / «Нет доступа Accessibility» | "Text copied to clipboard" / «Текст скопирован в буфер обмена» | Open System Settings → Accessibility privacy pane |
-| E19 | `.pasteTargetUnavailable` (paste, chat phase) | no | proposed, notice row in the chat | `exclamationmark` | "Target App Unavailable" / «Целевое приложение недоступно» | "Text copied to clipboard" | OK → `clearError()` |
+| E18 | `.accessibilityNotGranted` (paste, chat phase) | no | proposed, as a notice row in the chat | `accessibility` | "No Accessibility Access" / «Нет доступа Accessibility» | "Text copied to clipboard" / «Текст скопирован в буфер обмена» | ⚙︎ Settings → Accessibility privacy pane |
+| E19 | `.pasteTargetUnavailable` (paste, chat phase) | no | proposed, notice row in the chat | `exclamationmark` | "Target App Unavailable" / «Целевое приложение недоступно» | "Text copied to clipboard" | ✓ OK → `clearError()` |
 | E20 | Any of E2–E17 raised by voice input in the chat (`startInputRecording`, `stopInputRecording`, device callbacks) | no | notice row in the chat with the same symbol, title and hint, except E3, which has no hint there (voice input keeps no audio, so "Recording saved" would be false) | as above | as above | as above, E3 none | the Settings actions stay; every other action is OK → `clearError()`, which also frees a voice input stuck after a device error (a retry belongs to the pre-processing pipeline) |
 | E21 | A follow-up chat request fails (`sendMessage`) | yes | kept: the localized error text in the AI bubble | — | — | — | send again |
 | E22 | `PasteError.eventSourceUnavailable` | no window state | kept: the text is copied and the window closes | — | — | — | — |
@@ -152,6 +152,8 @@ Titles are new strings (English / Russian); hints reuse the existing message unl
 | E25 | Shortcut registration and validation (`GlobalHotkeyService.status`, `lastRejection`), Keychain, API key validation, update and debug-audio errors | never in this window (Settings, onboarding, logs) | unchanged | — | — | — | — |
 
 Rules for all notices: the full message stays in the tooltip and the accessibility label; in the pre-processing phase the bottom-row Start and the global shortcut keep today's behaviour (Start begins a new recording and keeps today's enabled rule, so the design's "Start (disabled look)" in the two error boards is not used; the shortcut calls `retryFromError()`); the microphone pill turns orange only for E1 and E2.
+
+After the owner's review on the running app: the rows marked `exclamationmark` draw `exclamationmark.circle`, every action button carries a symbol and one or two words (⚙︎ Settings, ↻ Retry, ✓ OK), and the button takes only its own width (at most 160 pt) at the trailing edge, so the title and hint run up to it.
 
 
 ## Decisions
