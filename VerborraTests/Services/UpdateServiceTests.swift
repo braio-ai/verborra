@@ -181,11 +181,6 @@ final class UpdateServiceTests: XCTestCase {
         }
     }
 
-    func testMenuBarSymbols_exist() {
-        XCTAssertNotNil(NSImage(systemSymbolName: "mic.fill", accessibilityDescription: nil))
-        XCTAssertNotNil(NSImage(systemSymbolName: "mic.badge.plus", accessibilityDescription: nil))
-    }
-
     private final class FakeUpdateService: UpdateServiceProtocol {
         var canCheckForUpdates = true
         var automaticallyChecksForUpdates = true

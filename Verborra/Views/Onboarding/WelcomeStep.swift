@@ -7,9 +7,10 @@ struct WelcomeStep: View {
         VStack(spacing: 20) {
             Spacer()
 
-            Image(systemName: "mic.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(.blue)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 96, height: 96)
+                .accessibilityHidden(true)
 
             Text(l10n.string("onboarding.welcome.title"))
                 .font(.title)

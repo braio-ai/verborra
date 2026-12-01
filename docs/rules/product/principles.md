@@ -38,5 +38,5 @@ Keep RAM use while idle under 50 MB, a performance goal and constraint of spec 0
 Why: docs/speckit_archive/specs/001-voice-input/plan.md:19
 
 ### Rule: SF Symbols for all icons
-Use system SF Symbols (`Image(systemName:)`) for icons, with no additional icon resources.
-Why: docs/speckit_archive/specs/005-recording-window-redesign/research.md:56
+Use system SF Symbols (`Image(systemName:)`) for icons, with no additional icon resources. Exception: the brand mark is not an SF Symbol. The app icon is `Verborra/VerborraAppIcon.icon`, the menu bar shows its five bars as a template image drawn in code (`MenuBarIcon`), and the About tab and the onboarding welcome step show the app icon.
+Why: docs/speckit_archive/specs/005-recording-window-redesign/research.md:56, issue #2 (owner decision 2026-12-01)

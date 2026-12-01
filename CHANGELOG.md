@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The menu bar icon is now Verborra's own sound wave. A small dot on it means an update is waiting.
+- **Settings › About** and the welcome screen show the Verborra app icon.
+
 ## [1.6.0] - 2026-12-01
 
 ### Added
