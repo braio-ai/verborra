@@ -743,7 +743,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What’s New…"
+            "value" : "What's New…"
           }
         },
         "ru" : {
@@ -3657,7 +3657,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What’s New in Verborra %@"
+            "value" : "What's New in Verborra %@"
           }
         },
         "ru" : {
