@@ -25,11 +25,20 @@ struct OverlayNotice: Equatable {
 
     var actionTitle: String? {
         switch action {
-        // Short labels for the 140 pt action; Accessibility keeps the full "System Settings".
-        case .openSettings, .openMicrophonePrivacy: return l10n.string("recording.noMicAccess.openSettings")
-        case .openAccessibilityPrivacy: return l10n.string("recording.error.openSystemSettings")
+        // One or two words next to the symbol; every settings action reads "Settings".
+        case .openSettings, .openMicrophonePrivacy, .openAccessibilityPrivacy:
+            return l10n.string("recording.noMicAccess.openSettings")
         case .retry: return l10n.string("recording.error.retry")
         case .dismiss: return l10n.string("overlay.notice.ok")
+        case nil: return nil
+        }
+    }
+
+    var actionSymbol: String? {
+        switch action {
+        case .openSettings, .openMicrophonePrivacy, .openAccessibilityPrivacy: return "gearshape"
+        case .retry: return "arrow.clockwise"
+        case .dismiss: return "checkmark"
         case nil: return nil
         }
     }

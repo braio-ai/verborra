@@ -204,12 +204,19 @@ struct OverlayNoticeRow: View {
                 Button {
                     onAction(action)
                 } label: {
-                    Text(title)
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .padding(.horizontal, 12)
-                        .frame(height: 28)
+                    HStack(spacing: 5) {
+                        if let symbol = notice.actionSymbol {
+                            Image(systemName: symbol)
+                                .font(.system(size: 10.5, weight: .semibold))
+                        }
+                        Text(title)
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                    .padding(.leading, 10)
+                    .padding(.trailing, 12)
+                    .frame(height: 28)
                 }
                 .buttonStyle(OverlayPillButtonStyle(kind: .notice))
                 // Its own width, at most 160 pt; the title and hint take everything up to it.

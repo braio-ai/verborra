@@ -127,9 +127,23 @@ final class OverlayPresentationTests: XCTestCase {
         }
         XCTAssertEqual(title(.openSettings), l10n.string("recording.noMicAccess.openSettings"))
         XCTAssertEqual(title(.openMicrophonePrivacy), l10n.string("recording.noMicAccess.openSettings"))
-        XCTAssertEqual(title(.openAccessibilityPrivacy), l10n.string("recording.error.openSystemSettings"))
+        XCTAssertEqual(title(.openAccessibilityPrivacy), l10n.string("recording.noMicAccess.openSettings"))
         XCTAssertEqual(title(.retry), l10n.string("recording.error.retry"))
         XCTAssertEqual(title(.dismiss), l10n.string("overlay.notice.ok"))
+    }
+
+    /// Every action has a short label (at most three words) and a symbol that exists.
+    func testActionsAreShortWithASymbol() {
+        let actions: [Action] = [.openSettings, .openMicrophonePrivacy, .openAccessibilityPrivacy, .retry, .dismiss]
+        for action in actions {
+            let notice = OverlayNotice(
+                symbol: "x", title: "t", hint: nil, fullMessage: "m", action: action, tintsMicrophone: false
+            )
+            let words = notice.actionTitle?.split(separator: " ").count ?? 99
+            XCTAssertLessThanOrEqual(words, 3, "\(action)")
+            let symbol = notice.actionSymbol ?? ""
+            XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil), "\(action): \(symbol)")
+        }
     }
 
     /// Every title is translated: English has no Cyrillic, Russian has, neither is a raw key.

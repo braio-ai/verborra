@@ -2522,23 +2522,6 @@
         }
       }
     },
-    "recording.error.openSystemSettings" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open System Settings"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть Системные настройки"
-          }
-        }
-      }
-    },
     "recording.error.retry" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2630,13 +2613,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Settings"
+            "value" : "Settings"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перейти в настройки"
+            "value" : "Настройки"
           }
         }
       }
