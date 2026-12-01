@@ -211,4 +211,12 @@ final class LocalizationManagerTests: XCTestCase {
         XCTAssertEqual(textOnly.string(forKey: "globalTextLanguage"), "fr")
         XCTAssertEqual(textOnly.string(forKey: "globalVoiceLanguage"), "ru")
     }
+
+    func testStringTables_englishAndRussianHaveSameKeys_englishHasNoCyrillic() {
+        let enTable = stringTable("Localizable", localization: "en")
+        let ruTable = stringTable("Localizable", localization: "ru")
+        XCTAssertFalse(enTable.isEmpty)
+        XCTAssertEqual(Set(enTable.keys), Set(ruTable.keys))
+        XCTAssertEqual(enTable.filter { hasCyrillic($0.value) }.keys.sorted(), [])
+    }
 }
