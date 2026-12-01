@@ -7,6 +7,10 @@ struct OverlayContentView: View {
 
     private let permissionManager = PermissionManager.shared
 
+    private var shellSize: CGSize {
+        OverlayLayout.shellSize(for: viewModel.windowPhase, visibleFrame: viewModel.overlayManager.visibleFrame)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // Content area
@@ -71,15 +75,12 @@ struct OverlayContentView: View {
                 hasAccessibility: permissionManager.accessibilityStatus == .granted
             )
         }
+        .frame(width: shellSize.width, height: shellSize.height)
         .background(Color(hex: 0xE9E9E9))
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.size.height
-        } action: { newHeight in
-            if viewModel.windowPhase == .postProcessing {
-                viewModel.overlayManager.updateHeight(newHeight)
-            }
-        }
+        // The panel is a transparent canvas: the shell sits at its bottom, inside the margin.
+        .padding(OverlayLayout.canvasMargin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .onAppear {
             permissionManager.startMonitoring()
         }

@@ -932,8 +932,8 @@ final class RecordingViewModel {
                 guard !Task.isCancelled else { return }
 
                 assistantMessage.isStreaming = false
+                overlayManager.setPhase(.postProcessing)
                 windowPhase = .postProcessing
-                expandToPostProcessingHeight()
                 state = .idle
 
             } catch {
@@ -941,12 +941,6 @@ final class RecordingViewModel {
                 state = .error(mapError(error))
             }
         }
-    }
-
-    private func expandToPostProcessingHeight() {
-        guard let screen = NSScreen.main else { return }
-        let targetHeight = screen.visibleFrame.height * 0.5
-        overlayManager.updateHeight(targetHeight)
     }
 
     /// Sync audio save settings from AppSettings to capture service before recording.
@@ -1049,15 +1043,19 @@ final class RecordingViewModel {
         stopTimers()
         audioCaptureService.resetRecording()
         streamingService?.cancelStream()
+        stopInputTimers()
         targetAppTracker.stopTracking()
-        overlayManager.dismiss()
-        state = .idle
-        windowPhase = .preProcessing
-        inputRecordingState = .idle
-        chatSession = nil
-        inputText = ""
-        copyConfirmation = false
         savedAudioData = nil
+        // The window keeps showing this session during the hide motion; the history goes when it is ordered out.
+        overlayManager.dismiss { [weak self] in
+            guard let self else { return }
+            state = .idle
+            windowPhase = .preProcessing
+            inputRecordingState = .idle
+            chatSession = nil
+            inputText = ""
+            copyConfirmation = false
+        }
     }
 
     /// Cancel while transcribing or formatting (issue #5): stops the request, drops the recording and returns to
@@ -1250,8 +1248,8 @@ final class RecordingViewModel {
                     guard !Task.isCancelled else { return }
 
                     assistantMessage.isStreaming = false
+                    overlayManager.setPhase(.postProcessing)
                     windowPhase = .postProcessing
-                    expandToPostProcessingHeight()
                     state = .idle
                 } catch {
                     guard !Task.isCancelled else { return }

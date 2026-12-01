@@ -151,6 +151,9 @@ struct OverlayMotion: Equatable {
     /// Multiplier of the waveform's audio-driven height.
     var waveformAmplitude = 1.0
 
+    /// How long the panel stays on screen after a close.
+    var hideDuration: Double { isReduced ? crossFade : hide.total }
+
     static let standard = OverlayMotion()
 
     static let reduced: OverlayMotion = {
