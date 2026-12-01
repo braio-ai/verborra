@@ -6,7 +6,7 @@ paths: ["Verborra/**", "scripts/release"]
 # Updates
 
 ### Rule: all Sparkle calls go through UpdateService
-Only `Verborra/Services/UpdateService.swift` imports Sparkle in the app; views and view models use `UpdateServiceProtocol`.
+Only `Verborra/Services/UpdateService.swift` imports Sparkle in the app. View models take `UpdateServiceProtocol`; views read `UpdateService` from the SwiftUI environment, as they read `LoginItemService`.
 Why: ADR-0005
 Enforced: VerborraTests/Services/UpdateServiceTests.swift
 
