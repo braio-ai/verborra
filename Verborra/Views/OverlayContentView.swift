@@ -47,6 +47,7 @@ struct OverlayContentView: View {
                         )
                 }
         }
+        .overlayTooltipLayer()
         .padding(OverlayLayout.canvasMargin)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .environment(\.overlayMotion, motion)

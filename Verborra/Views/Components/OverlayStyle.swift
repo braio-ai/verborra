@@ -306,12 +306,28 @@ extension View {
 // MARK: - Tooltip (issue #5)
 
 /// The action name and its keycaps on a dark plate 8 pt above the control, on hover or keyboard focus only.
+/// A tooltip a hovered or focused control asks for; `OverlayTooltipLayer` draws it.
+struct OverlayTooltipRequest {
+    let title: String
+    let keycaps: [String]
+    let alignment: HorizontalAlignment
+    let anchor: Anchor<CGRect>
+}
+
+private struct OverlayTooltipKey: PreferenceKey {
+    static var defaultValue: [OverlayTooltipRequest] { [] }
+
+    static func reduce(value: inout [OverlayTooltipRequest], nextValue: () -> [OverlayTooltipRequest]) {
+        value += nextValue()
+    }
+}
+
+/// Reports the control's bounds while it is hovered or focused. The plate itself is drawn by the layer above the
+/// glass, so the shell's clip and the native menu label cannot cut it or move it onto the control.
 struct OverlayTooltip: ViewModifier {
     let title: String
     let keycaps: [String]
     let alignment: HorizontalAlignment
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.overlayMotion) private var motion
     @State private var isHovered = false
     @FocusState private var isFocused: Bool
 
@@ -320,21 +336,51 @@ struct OverlayTooltip: ViewModifier {
         content
             .focused($isFocused)
             .onHover { isHovered = $0 }
-            .overlay(alignment: Alignment(horizontal: alignment, vertical: .top)) {
-                if visible {
-                    plate
-                        .fixedSize()
-                        .alignmentGuide(.top) { $0[.bottom] + 8 }
-                        .allowsHitTesting(false)
-                        .transition(.opacity)
-                }
+            .anchorPreference(key: OverlayTooltipKey.self, value: .bounds) { anchor in
+                visible ? [OverlayTooltipRequest(title: title, keycaps: keycaps, alignment: alignment, anchor: anchor)] : []
             }
-            .animation(.easeOut(duration: motion.press.hoverFade), value: visible)
     }
+}
 
-    private var plate: some View {
+/// Draws the requested tooltip 8 pt above its control, on top of everything and free to leave the shell.
+private struct OverlayTooltipLayer: ViewModifier {
+    @Environment(\.overlayMotion) private var motion
+
+    func body(content: Content) -> some View {
+        content.overlayPreferenceValue(OverlayTooltipKey.self) { requests in
+            GeometryReader { proxy in
+                ZStack(alignment: .topLeading) {
+                    ForEach(requests, id: \.title) { request in
+                        let rect = proxy[request.anchor]
+                        OverlayTooltipPlate(title: request.title, keycaps: request.keycaps)
+                            .fixedSize()
+                            .alignmentGuide(.leading) { size in
+                                switch request.alignment {
+                                case .leading: -rect.minX
+                                case .trailing: size.width - rect.maxX
+                                default: size.width / 2 - rect.midX
+                                }
+                            }
+                            .alignmentGuide(.top) { size in size.height + 8 - rect.minY }
+                            .transition(.opacity)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .animation(.easeOut(duration: motion.press.hoverFade), value: requests.map(\.title))
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+private struct OverlayTooltipPlate: View {
+    let title: String
+    let keycaps: [String]
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
         let palette = OverlayPalette(colorScheme)
-        return HStack(spacing: 6) {
+        HStack(spacing: 6) {
             Text(title)
                 .font(.system(size: 11.5, weight: .medium))
             if !keycaps.isEmpty {
@@ -363,5 +409,10 @@ struct OverlayTooltip: ViewModifier {
 extension View {
     func overlayTooltip(_ title: String, keycaps: [String] = [], alignment: HorizontalAlignment = .center) -> some View {
         modifier(OverlayTooltip(title: title, keycaps: keycaps, alignment: alignment))
+    }
+
+    /// Mount once above the glass shell: it draws the tooltips the controls below it request.
+    func overlayTooltipLayer() -> some View {
+        modifier(OverlayTooltipLayer())
     }
 }
