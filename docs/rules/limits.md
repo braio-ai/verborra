@@ -27,3 +27,5 @@ Shared numbers that rule files link to. Change a number here, not in each rule.
 | main-thread-stall-threshold | 2 s of main-thread stall before a WARN | `logging/implementation` |
 | prompt-name-max-length | 30 characters (`String.count`), when a prompt is created or edited in Settings | `prompts/prompt-names` |
 | ui-language-switch | < 100 ms to switch the interface language | `ui/localization` |
+| update-check-interval | 24 h between scheduled update checks (`SUScheduledCheckInterval` = 86400) | `platform/updates` |
+| update-reminder-interval | 7 days between update reminders when the app cannot update itself (UserDefaults `updateReminderIntervalSeconds` overrides it) | `platform/updates` |

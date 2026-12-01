@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Automatic updates** with Sparkle: Verborra checks GitHub Releases once a day and installs a signed update by itself. If you cannot change the folder the app is in, it reminds you once a week instead of asking for a password. Use **Check for Updates…** in the menu bar, or turn the daily check off in Settings › General.
+
 ### Changed
 
 - Verborra now requires macOS 26 (Tahoe) or newer; Macs on macOS 15–25 stay on Verborra 1.4.x.

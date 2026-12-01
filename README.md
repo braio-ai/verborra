@@ -49,7 +49,7 @@ You are billed by OpenAI directly per request. Typical cost with the default mod
 
 ### From a release
 
-Download the latest `Verborra.app.zip` from the [Releases](https://github.com/dbknv/verborra/releases) page, unzip, and move `Verborra.app` to `/Applications`. On first launch, right-click → Open (Gatekeeper).
+Download the latest `Verborra.app.zip` from the [Releases](https://github.com/dbknv/verborra/releases) page, unzip, and move `Verborra.app` to `/Applications`. On first launch, right-click → Open (Gatekeeper). After that, Verborra updates itself: it checks GitHub Releases once a day with [Sparkle](https://sparkle-project.org) (turn this off in Settings › General).
 
 ### From source
 
