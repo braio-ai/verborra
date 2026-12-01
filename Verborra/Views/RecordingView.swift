@@ -212,8 +212,8 @@ struct OverlayNoticeRow: View {
                         .frame(height: 28)
                 }
                 .buttonStyle(OverlayPillButtonStyle(kind: .notice))
-                // Up to 160 pt first, pinned to the trailing edge; the title and hint take the rest.
-                .frame(maxWidth: 160, alignment: .trailing)
+                // Its own width, at most 160 pt; the title and hint take everything up to it.
+                .modifier(WidthCap(max: 160))
                 .layoutPriority(1)
             }
         }
@@ -227,6 +227,28 @@ struct OverlayNoticeRow: View {
         case "mic.slash": return 13
         case "exclamationmark.circle": return 14
         default: return 16
+        }
+    }
+}
+
+/// Sizes its content to its own width, but at most `max`: unlike `.frame(maxWidth:)` it never takes the spare width.
+private struct WidthCap: ViewModifier {
+    let max: CGFloat
+
+    func body(content: Content) -> some View {
+        CapLayout(max: max) { content }
+    }
+
+    private struct CapLayout: Layout {
+        let max: CGFloat
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            let width = Swift.min(proposal.width ?? max, max)
+            return subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: proposal.height)) ?? .zero
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
         }
     }
 }
