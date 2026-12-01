@@ -409,6 +409,8 @@ private struct OverlayTooltipPlate: View {
                     ForEach(Array(keycaps.enumerated()), id: \.offset) { _, cap in
                         ShortcutText(text: cap, size: 10.5, weight: .semibold)
                             .foregroundStyle(palette.keycapText)
+                            // CSS line-height 1: the keycap is 16.5 pt high and the plate 26.5.
+                            .frame(height: 10.5)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 3)
                             .background(palette.keycap, in: RoundedRectangle(cornerRadius: 4))

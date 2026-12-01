@@ -3,7 +3,7 @@ import XCTest
 
 // MARK: - AudioWaveformBarsTests (issue #5)
 
-/// The compact window's waveform: 40 bars 6–30 pt high, opacity 22–60 % by height, idle ripple in Ready.
+/// The compact window's waveform: 40 bars 6–30 pt high, opacity 22–62 % by height, idle ripple in Ready.
 final class AudioWaveformBarsTests: XCTestCase {
     func testSilenceKeepsEveryBarAtTheMinimum() {
         let heights = AudioWaveformView.barHeights(level: 0, count: 40)
@@ -29,7 +29,7 @@ final class AudioWaveformBarsTests: XCTestCase {
 
     func testOpacityFollowsHeight() {
         XCTAssertEqual(AudioWaveformView.barOpacity(height: 6, range: 6...30), 0.22, accuracy: 1e-9)
-        XCTAssertEqual(AudioWaveformView.barOpacity(height: 30, range: 6...30), 0.60, accuracy: 1e-9)
+        XCTAssertEqual(AudioWaveformView.barOpacity(height: 30, range: 6...30), 0.62, accuracy: 1e-9)
         XCTAssertLessThan(
             AudioWaveformView.barOpacity(height: 10, range: 6...30),
             AudioWaveformView.barOpacity(height: 20, range: 6...30)

@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - AudioWaveformView (014, issue #5)
 //
 // Voice level indicator: round-capped bars 3 pt wide with a 2.5 pt gap, in the label colour, taller bars
-// darker (opacity 22–60 %), faded at both edges. Bar heights follow the audio level through the square-root
+// darker (opacity 22–62 %), faded at both edges. Bar heights follow the audio level through the square-root
 // curve `mapAmplitude` (014) inside a range that scales with the container: 6–30 pt in the 32 pt row of the
 // floating window. In Ready (`isIdle`) the bars ripple slowly left to right (handoff §7.4).
 
@@ -98,7 +98,7 @@ struct AudioWaveformView: View {
         let span = range.upperBound - range.lowerBound
         guard span > 0 else { return 0.22 }
         let share = min(max((height - range.lowerBound) / span, 0), 1)
-        return 0.22 + 0.38 * Double(share)
+        return 0.22 + 0.40 * Double(share)
     }
 
     /// The idle ripple: each bar breathes over 2.2 s (opacity 0.22 ↔ 0.55, height × 1 ↔ 1.9), 0.06 s after its
