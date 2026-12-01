@@ -347,12 +347,12 @@ struct MenuBarView: View {
 
 // MARK: - MenuBarLabel
 
-/// A View, not the scene body, so Observation redraws the symbol when `pendingUpdateVersion` changes (issue #3).
+/// A View, not the scene body, so Observation redraws the icon when `pendingUpdateVersion` changes (issue #3).
 struct MenuBarLabel: View {
     let updateService: UpdateService
 
     var body: some View {
-        Image(systemName: updateService.pendingUpdateVersion == nil ? "mic.fill" : "mic.badge.plus")
+        Image(nsImage: MenuBarIcon.image(pendingUpdate: updateService.pendingUpdateVersion != nil))
             .accessibilityLabel("Verborra")
     }
 }
