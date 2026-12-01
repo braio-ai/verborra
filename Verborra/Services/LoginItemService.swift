@@ -4,7 +4,7 @@ import ServiceManagement
 
 // MARK: - LoginItemStatus (spec 015, T036)
 
-/// Реальное состояние login item в системе (зеркало `SMAppService.Status`).
+/// The real state of the login item in the system (mirrors `SMAppService.Status`).
 enum LoginItemStatus: String {
     case enabled
     case notRegistered
@@ -24,7 +24,7 @@ enum LoginItemStatus: String {
 
 // MARK: - LoginItemBackend
 
-/// Тонкая обёртка над `SMAppService.mainApp`, чтобы тесты могли подставить фейк.
+/// A thin wrapper over `SMAppService.mainApp`, so tests can inject a fake.
 protocol LoginItemBackend {
     var status: SMAppService.Status { get }
     func register() throws
@@ -41,7 +41,7 @@ struct SMAppServiceLoginItemBackend: LoginItemBackend {
 
 // MARK: - LoginItemIntentStore
 
-/// Где хранится намерение пользователя (`nil` — ещё не выбирал). В приложении — `AppSettings`.
+/// Where the user's intent is stored (`nil` means not chosen yet). In the app it is `AppSettings`.
 @MainActor
 protocol LoginItemIntentStore: AnyObject {
     var launchAtLoginIntent: Bool? { get set }
@@ -65,15 +65,15 @@ protocol LoginItemServiceProtocol: AnyObject {
 
 // MARK: - LoginItemService
 
-/// Единственное место, где приложение обращается к `SMAppService` (FR-001…FR-006).
-/// Источник правды — система: UI показывает `status`, а не сохранённое намерение.
+/// The only place where the app calls `SMAppService` (FR-001…FR-006).
+/// The system is the source of truth: the UI shows `status`, not the stored intent.
 @MainActor
 @Observable
 final class LoginItemService: LoginItemServiceProtocol {
     private(set) var status: LoginItemStatus
     private(set) var lastError: String?
     let isRunningFromApplications: Bool
-    /// Папка, из которой запущена эта копия приложения (для подсказки в настройках).
+    /// The folder this copy of the app runs from (for the hint in Settings).
     let appFolderPath: String
 
     @ObservationIgnored private let backend: LoginItemBackend
@@ -174,7 +174,7 @@ final class LoginItemService: LoginItemServiceProtocol {
                 log.info("Login item requires approval")
             }
         } else if status == .enabled {
-            // Пользователь включил в System Settings — система важнее сохранённого намерения.
+            // The user turned it on in System Settings: the system wins over the stored intent.
             action = "adoptSystemState"
             intentStore.launchAtLoginIntent = true
             log.info("Login item enabled externally")

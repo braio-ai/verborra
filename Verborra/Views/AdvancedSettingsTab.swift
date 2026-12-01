@@ -46,7 +46,7 @@ struct AdvancedSettingsTab: View {
                     }
                 }
                 .onChange(of: appSettings.logLevel) { oldValue, newValue in
-                    // T050: Логирование смены уровня
+                    // T050: Log the level change
                     log.info("Log level changed", metadata: [
                         "from": oldValue.displayName,
                         "to": newValue.displayName

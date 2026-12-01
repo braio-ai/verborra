@@ -3,15 +3,15 @@ import os
 
 // MARK: - AppStateProvider
 
-/// Протокол для получения снимка состояния приложения (для ERROR-контекста).
+/// Protocol for getting a snapshot of the app state (for the ERROR context).
 protocol AppStateProvider: AnyObject, Sendable {
     func currentAppState() -> AppState
 }
 
 // MARK: - LogFilterSnapshot (spec 015, T006)
 
-/// Снимок настроек фильтрации, безопасный для чтения с любого потока.
-/// Обновляется на главном потоке при смене уровня логирования и состояния записи.
+/// A snapshot of the filter settings, safe to read from any thread.
+/// Updated on the main thread when the log level or the recording state changes.
 struct LogFilterSnapshot: Sendable, Equatable {
     var level: LogLevel
     var isRecordingActive: Bool
@@ -19,30 +19,30 @@ struct LogFilterSnapshot: Sendable, Equatable {
 
 // MARK: - DiagnosticLogger (T013, T015)
 
-/// Dual-sink фасад: os.Logger + JSONLFileWriter (FR-004).
-/// Каждый сервис получает свой экземпляр через `DiagnosticLogger.logger(for:)`.
+/// Dual-sink facade: os.Logger + JSONLFileWriter (FR-004).
+/// Each service gets its own instance through `DiagnosticLogger.logger(for:)`.
 final class DiagnosticLogger: @unchecked Sendable {
-    /// Session ID — единый для всего запуска приложения (FR-009).
+    /// Session ID: one for the whole app launch (FR-009).
     static let sessionId = UUID().uuidString
 
-    /// Провайдер состояния приложения для ERROR-контекста (T036).
+    /// App state provider for the ERROR context (T036).
     static weak var appStateProvider: AppStateProvider?
 
-    /// Функция для проверки текущего уровня логирования.
-    /// Устанавливается при инициализации приложения.
+    /// Function that checks the current log level.
+    /// Set when the app initializes.
     static var logLevelProvider: (() -> LogLevel) = { .info }
 
-    /// Отложенное переключение в OFF при активной записи (T051).
-    /// Если true — OFF откладывается до завершения.
+    /// Deferred switch to OFF while recording (T051).
+    /// If true, OFF is deferred until the recording ends.
     static var isRecordingActiveProvider: (() -> Bool) = { false }
 
-    /// Потокобезопасный снимок для `shouldLog` (spec 015, T006). Провайдеры выше читают
-    /// main-actor-состояние, поэтому вызывать их с watchdog/event-tap/audio-потоков нельзя.
+    /// Thread-safe snapshot for `shouldLog` (spec 015, T006). The providers above read
+    /// main-actor state, so they must not be called from watchdog/event-tap/audio threads.
     static let filterSnapshot = OSAllocatedUnfairLock(
         initialState: LogFilterSnapshot(level: .info, isRecordingActive: false)
     )
 
-    /// Перехватчик записей для тестов. В приложении всегда `nil`.
+    /// Entry interceptor for tests. Always `nil` in the app.
     static let testEntrySink = OSAllocatedUnfairLock<(@Sendable (LogEntry) -> Void)?>(initialState: nil)
 
     static func updateFilterSnapshot(level: LogLevel) {
@@ -63,14 +63,14 @@ final class DiagnosticLogger: @unchecked Sendable {
         self.osLogger = os.Logger(subsystem: Self.subsystem, category: category.rawValue)
     }
 
-    /// Фабричный метод — создаёт логгер для указанной категории.
+    /// Factory method: creates a logger for the given category.
     static func logger(for category: LogCategory) -> DiagnosticLogger {
         DiagnosticLogger(category: category)
     }
 
     // MARK: - Public API
 
-    /// Логирует INFO-сообщение (FR-002).
+    /// Logs an INFO message (FR-002).
     func info(_ message: String, metadata: [String: String]? = nil) {
         guard shouldLog(level: .info) else { return }
         let entry = LogEntry(
@@ -84,7 +84,7 @@ final class DiagnosticLogger: @unchecked Sendable {
         write(entry)
     }
 
-    /// Логирует DEBUG-сообщение (FR-003).
+    /// Logs a DEBUG message (FR-003).
     func debug(_ message: String, metadata: [String: String]? = nil) {
         guard shouldLog(level: .debug) else { return }
         let entry = LogEntry(
@@ -98,7 +98,7 @@ final class DiagnosticLogger: @unchecked Sendable {
         write(entry)
     }
 
-    /// Логирует ERROR-сообщение с полным контекстом (FR-010).
+    /// Logs an ERROR message with the full context (FR-010).
     func error(
         _ message: String,
         method: String = #function,
@@ -120,7 +120,7 @@ final class DiagnosticLogger: @unchecked Sendable {
             method: method,
             parameters: parameters,
             errorCode: errorCode,
-            // appStateProvider читает main-actor-состояние — вне главного потока не трогаем.
+            // appStateProvider reads main-actor state, so it is not touched off the main thread.
             state: Thread.isMainThread ? Self.appStateProvider?.currentAppState() : nil,
             breadcrumbs: breadcrumbs
         )
@@ -137,8 +137,8 @@ final class DiagnosticLogger: @unchecked Sendable {
         write(entry)
     }
 
-    /// Логирует WARN-сообщение (spec 015, research R12). Пишется тогда же, когда ERROR,
-    /// но без контекста состояния приложения — безопасно вызывать с любого потока.
+    /// Logs a WARN message (spec 015, research R12). Written whenever ERROR is,
+    /// but without the app state context, so it is safe to call from any thread.
     func warn(_ message: String, metadata: [String: String]? = nil) {
         guard shouldLog(level: .error) else { return }
         let entry = LogEntry(
@@ -164,9 +164,9 @@ final class DiagnosticLogger: @unchecked Sendable {
     private func shouldLog(level: LogLevel) -> Bool {
         let snapshot = Self.filterSnapshot.withLock { $0 }
 
-        // T051: Отложенное переключение в OFF при активной записи
+        // T051: Deferred switch to OFF while recording
         if snapshot.level == .off && snapshot.isRecordingActive {
-            // Во время записи не отключаем — пишем как минимум ERROR
+            // Do not turn off during recording: write at least ERROR
             return level == .error
         }
 

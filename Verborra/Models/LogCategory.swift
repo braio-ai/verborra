@@ -2,13 +2,13 @@ import Foundation
 
 // MARK: - LogCategory
 
-/// Категория модуля для фильтрации в Console.app и JSONL (FR-013).
+/// Module category for filtering in Console.app and JSONL (FR-013).
 enum LogCategory: String, Codable, CaseIterable, Sendable {
-    case audio        // AudioCaptureService — устройства, выбор
-    case bluetooth    // AudioCaptureService — Bluetooth-специфичные события
+    case audio        // AudioCaptureService — devices, selection
+    case bluetooth    // AudioCaptureService — Bluetooth-specific events
     case engine       // AudioCaptureService — AVAudioEngine lifecycle
     case tap          // AudioCaptureService — input node tap
-    case stream       // AudioCaptureService — аудиопотоки, форматы
+    case stream       // AudioCaptureService — audio streams, formats
     case api          // TranscriptionService, FormattingService, ProcessingRouter
     case permissions  // PermissionManager
     case userAction   // RecordingViewModel, GlobalHotkeyService (hotkey fired)

@@ -3,12 +3,12 @@ import Foundation
 // MARK: - TokenEstimator
 
 struct TokenEstimator {
-    /// Консервативная оценка: 1 токен ≈ 3 символа (для кириллицы/смешанного текста)
+    /// Conservative estimate: 1 token ≈ 3 characters (for Cyrillic or mixed text)
     static func estimateTokens(_ text: String) -> Int {
         max(1, text.count / 3)
     }
 
-    /// Лимит контекста для модели (в токенах)
+    /// Context limit of the model (in tokens)
     static func contextLimit(for model: LLMModel) -> Int {
         switch model {
         case .gpt52, .gpt54Mini, .gpt54, .gpt55:
@@ -18,7 +18,7 @@ struct TokenEstimator {
         }
     }
 
-    /// Бюджет сообщений = 80% лимита − токены системного промпта
+    /// Message budget = 80% of the limit − system prompt tokens
     static func messageBudget(for model: LLMModel, systemPromptTokens: Int) -> Int {
         let budget = Int(Double(contextLimit(for: model)) * 0.8)
         return max(0, budget - systemPromptTokens)

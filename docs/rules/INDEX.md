@@ -27,5 +27,5 @@ Open each file marked `always`, each whose paths match your files, each whose de
 | [security/app-hardening](security/app-hardening.md) | always | App hardening without App Sandbox: entitlements, Hardened Runtime, signing, permissions |
 | [security/input-observers](security/input-observers.md) | always | Code that observes system input: what it may log and which thread it runs on |
 | [security/privacy](security/privacy.md) | always | Privacy of audio, API key, network, telemetry, clipboard and dictation or chat history |
-| [ui/localization](ui/localization.md) | paths: Verborra/** | Localization mechanism, interface languages, string lookup and fallback |
+| [ui/localization](ui/localization.md) | paths: Verborra/** | Localization mechanism, interface languages, English defaults, string lookup and fallback |
 | [ui/texts](ui/texts.md) | paths: Verborra/** | Wording of interface texts in English and Russian, error texts and shortcut display |

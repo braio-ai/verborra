@@ -2,15 +2,15 @@ import Foundation
 
 // MARK: - Bluetooth Profile State (FR-035)
 
-/// Определённый профиль Bluetooth-устройства.
-/// Выводится через составной анализ трёх свойств CoreAudio:
+/// The detected profile of a Bluetooth device.
+/// Derived from a combined analysis of three CoreAudio properties:
 /// sample rate + input channels + output channels.
 enum BluetoothProfileState: Sendable, Equatable {
-    /// A2DP: высококачественное воспроизведение (≥44.1 кГц, 0 input channels, stereo output)
+    /// A2DP: high-quality playback (≥44.1 kHz, 0 input channels, stereo output)
     case a2dp(sampleRate: Float64)
-    /// HFP: Hands-Free Profile для записи (≤24 кГц, input channels > 0, mono output)
+    /// HFP: Hands-Free Profile for recording (≤24 kHz, input channels > 0, mono output)
     case hfp(sampleRate: Float64)
-    /// Не удалось определить профиль (промежуточное состояние или не-Bluetooth устройство)
+    /// The profile could not be detected (an intermediate state or a non-Bluetooth device)
     case unknown
 
     var isHFP: Bool {
@@ -41,31 +41,31 @@ enum BluetoothProfileState: Sendable, Equatable {
 
 // MARK: - Bluetooth Preparation Context (FR-034)
 
-/// Контекст вызова унифицированного метода подготовки BT-устройства.
+/// The call context of the unified BT device preparation method.
 enum BluetoothPreparationContext: String, Sendable {
-    /// Первый старт записи на BT-устройстве
+    /// First recording start on a BT device
     case firstStart = "first_start"
-    /// Переключение с другого устройства на BT
+    /// Switch from another device to BT
     case deviceSwitch = "device_switch"
-    /// Повторное подключение после отключения
+    /// Reconnect after a disconnect
     case reconnect = "reconnect"
 }
 
 // MARK: - Bluetooth Preparation Result (FR-032)
 
-/// Результат работы унифицированного метода подготовки.
+/// The result of the unified preparation method.
 enum BluetoothPreparationResult: Sendable {
-    /// Переключение выполнено, устройство готово к записи
+    /// Switch done, the device is ready to record
     case ready(sampleRate: Float64)
-    /// Устройство уже в HFP, переключение не требовалось
+    /// The device is already in HFP, no switch was needed
     case alreadyHFP(sampleRate: Float64)
-    /// Переключение не завершилось за 5 секунд (FR-014)
+    /// The switch did not finish within 5 seconds (FR-014)
     case timeout
-    /// Ошибка при подготовке
+    /// Preparation error
     case error(Error)
-    /// Устройство в A2DP, нужен switch — engine start триггерит переключение
+    /// The device is in A2DP and needs a switch: engine start triggers the switch
     case needsSwitch(currentSampleRate: Float64)
-    /// Устройство отключилось во время подготовки
+    /// The device disconnected during preparation
     case deviceDisconnected
 
     var isSuccess: Bool {

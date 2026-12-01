@@ -20,10 +20,10 @@ enum STTModel: String, Codable, CaseIterable {
 
     static var `default`: STTModel { .gptTranscribe }
 
-    /// Прежнее значение по умолчанию (см. `LLMModel.legacyDefaultRawValue`).
+    /// The old default value (see `LLMModel.legacyDefaultRawValue`).
     static let legacyDefaultRawValue = "gpt-4o-mini-transcribe"
 
-    /// Как модель принимает язык распознавания в multipart-запросе.
+    /// How the model takes the recognition language in a multipart request.
     enum LanguageField {
         /// `language=<code>`
         case singular

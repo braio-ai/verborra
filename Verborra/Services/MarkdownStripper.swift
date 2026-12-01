@@ -6,7 +6,7 @@ import Markdown
 struct MarkdownStripper {
     private static let log = DiagnosticLogger.logger(for: .system)
 
-    /// Извлекает plain text из Markdown, удаляя всю разметку
+    /// Extracts plain text from Markdown, removing all markup
     static func stripMarkdown(_ text: String) -> String {
         log.debug("stripMarkdown", metadata: [
             "inputLength": "\(text.count) chars"
@@ -27,67 +27,67 @@ struct MarkdownStripper {
 private struct PlainTextExtractor: MarkupWalker {
     var result = ""
 
-    mutating func visitText(_ text: Markdown.Text) -> () {
+    mutating func visitText(_ text: Markdown.Text) {
         result += text.string
     }
 
-    mutating func visitSoftBreak(_ softBreak: SoftBreak) -> () {
+    mutating func visitSoftBreak(_ softBreak: SoftBreak) {
         result += " "
     }
 
-    mutating func visitLineBreak(_ lineBreak: LineBreak) -> () {
+    mutating func visitLineBreak(_ lineBreak: LineBreak) {
         result += "\n"
     }
 
-    mutating func visitParagraph(_ paragraph: Paragraph) -> () {
+    mutating func visitParagraph(_ paragraph: Paragraph) {
         descendInto(paragraph)
         result += "\n\n"
     }
 
-    mutating func visitHeading(_ heading: Heading) -> () {
+    mutating func visitHeading(_ heading: Heading) {
         descendInto(heading)
         result += "\n\n"
     }
 
-    mutating func visitListItem(_ listItem: ListItem) -> () {
+    mutating func visitListItem(_ listItem: ListItem) {
         result += "• "
         descendInto(listItem)
     }
 
-    mutating func visitCodeBlock(_ codeBlock: CodeBlock) -> () {
+    mutating func visitCodeBlock(_ codeBlock: CodeBlock) {
         result += codeBlock.code
         result += "\n"
     }
 
-    mutating func visitInlineCode(_ inlineCode: InlineCode) -> () {
+    mutating func visitInlineCode(_ inlineCode: InlineCode) {
         result += inlineCode.code
     }
 
-    mutating func visitThematicBreak(_ thematicBreak: ThematicBreak) -> () {
+    mutating func visitThematicBreak(_ thematicBreak: ThematicBreak) {
         result += "\n---\n"
     }
 
-    mutating func visitBlockQuote(_ blockQuote: BlockQuote) -> () {
+    mutating func visitBlockQuote(_ blockQuote: BlockQuote) {
         descendInto(blockQuote)
     }
 
-    mutating func visitLink(_ link: Markdown.Link) -> () {
+    mutating func visitLink(_ link: Markdown.Link) {
         descendInto(link)
     }
 
-    mutating func visitImage(_ image: Markdown.Image) -> () {
+    mutating func visitImage(_ image: Markdown.Image) {
         descendInto(image)
     }
 
-    mutating func visitStrong(_ strong: Strong) -> () {
+    mutating func visitStrong(_ strong: Strong) {
         descendInto(strong)
     }
 
-    mutating func visitEmphasis(_ emphasis: Emphasis) -> () {
+    mutating func visitEmphasis(_ emphasis: Emphasis) {
         descendInto(emphasis)
     }
 
-    mutating func visitStrikethrough(_ strikethrough: Strikethrough) -> () {
+    mutating func visitStrikethrough(_ strikethrough: Strikethrough) {
         descendInto(strikethrough)
     }
 }

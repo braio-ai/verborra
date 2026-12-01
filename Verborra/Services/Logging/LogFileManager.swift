@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - LogFileManager (T012)
 
-/// Управление файлами логов: директория, ротация, cleanup (FR-005, FR-006, FR-015).
+/// Log file management: directory, rotation, cleanup (FR-005, FR-006, FR-015).
 final class LogFileManager: @unchecked Sendable {
     static let shared = LogFileManager()
 
@@ -10,20 +10,20 @@ final class LogFileManager: @unchecked Sendable {
 
     private init() {}
 
-    /// URL директории логов: ~/Library/Application Support/Verborra/Logs/
+    /// URL of the log directory: ~/Library/Application Support/Verborra/Logs/
     func logsDirectoryURL() -> URL {
         let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         return appSupport.appendingPathComponent("Verborra/Logs", isDirectory: true)
     }
 
-    /// URL текущего лог-файла на основе текущего часа: verborra-yyyy-MM-ddTHH.jsonl
+    /// URL of the current log file, based on the current hour: verborra-yyyy-MM-ddTHH.jsonl
     func currentLogFileURL() -> URL {
         let dir = logsDirectoryURL()
         let name = "verborra-\(Self.hourFormatter.string(from: Date())).jsonl"
         return dir.appendingPathComponent(name)
     }
 
-    /// Создаёт директорию логов если не существует.
+    /// Creates the log directory if it does not exist.
     func ensureLogsDirectory() {
         let dir = logsDirectoryURL()
         if !fileManager.fileExists(atPath: dir.path) {
@@ -31,20 +31,20 @@ final class LogFileManager: @unchecked Sendable {
         }
     }
 
-    /// Проверяет, нужна ли ротация: смена часа ИЛИ размер > 50 МБ.
+    /// Checks whether rotation is needed: the hour changed OR the size is > 50 MB.
     func rotateIfNeeded(currentFileURL: URL) -> URL? {
         let expectedURL = currentLogFileURL()
 
-        // Ротация по времени: изменился час
+        // Rotation by time: the hour changed
         if currentFileURL.lastPathComponent != expectedURL.lastPathComponent {
             return expectedURL
         }
 
-        // Ротация по размеру: > 50 МБ
+        // Rotation by size: > 50 MB
         if let attrs = try? fileManager.attributesOfItem(atPath: currentFileURL.path),
            let size = attrs[.size] as? UInt64,
            size >= 50 * 1024 * 1024 {
-            // Добавляем суффикс _N для файлов, ротированных по размеру в пределах одного часа
+            // Add the suffix _N for files rotated by size within the same hour
             let base = currentFileURL.deletingPathExtension().lastPathComponent
             for i in 1...99 {
                 let name = "\(base)_\(i).jsonl"
@@ -58,7 +58,7 @@ final class LogFileManager: @unchecked Sendable {
         return nil
     }
 
-    /// Удаляет файлы логов старше указанного количества часов (FR-006).
+    /// Deletes log files older than the given number of hours (FR-006).
     func cleanupOldLogs(retentionHours: Int) {
         let dir = logsDirectoryURL()
         guard let files = try? fileManager.contentsOfDirectory(

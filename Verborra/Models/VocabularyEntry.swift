@@ -2,8 +2,8 @@ import Foundation
 
 // MARK: - VocabularyEntry (012-vocabularies)
 
-/// Запись словаря: целевое слово и набор альтернативных написаний.
-/// Используется для автозамены в LLM-промптах.
+/// A vocabulary entry: a target word and a set of alternative spellings.
+/// Used for auto-replacement in LLM prompts.
 struct VocabularyEntry: Codable, Identifiable, Equatable {
     let id: UUID
     var targetWord: String
@@ -19,13 +19,13 @@ struct VocabularyEntry: Codable, Identifiable, Equatable {
 
     // MARK: - Validation
 
-    /// Проверяет, что targetWord не пустой после trim.
+    /// Checks that targetWord is not empty after trim.
     var isTargetWordValid: Bool {
         !targetWord.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// Проверяет, что есть хотя бы одна непустая альтернатива,
-    /// и ни одна альтернатива не совпадает с целевым словом.
+    /// Checks that there is at least one non-empty alternative,
+    /// and that no alternative equals the target word.
     var areAlternativesValid: Bool {
         let trimmedTarget = targetWord.trimmingCharacters(in: .whitespacesAndNewlines)
         let validAlternatives = alternatives
@@ -34,12 +34,12 @@ struct VocabularyEntry: Codable, Identifiable, Equatable {
         return !validAlternatives.isEmpty
     }
 
-    /// Полная валидность записи.
+    /// Full validity of the entry.
     var isValid: Bool {
         isTargetWordValid && areAlternativesValid
     }
 
-    /// Возвращает очищенную копию (trimmed targetWord и alternatives без пустых/дубликатов).
+    /// Returns a cleaned copy (trimmed targetWord, alternatives without empty values or duplicates).
     var sanitized: VocabularyEntry {
         let trimmedTarget = targetWord.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanAlternatives = alternatives

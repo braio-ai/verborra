@@ -2,9 +2,9 @@ import SwiftUI
 
 // MARK: - VocabulariesSettingsTab (012-vocabularies)
 
-/// Вкладка Vocabularies в настройках: заголовок, описание, кнопка Add Replacement,
-/// список карточек записей (read-only, хронологический порядок).
-/// Создание и редактирование — через боковой drawer (inspector).
+/// The Vocabularies tab in Settings: title, description, the Add Replacement button,
+/// a list of entry cards (read-only, chronological order).
+/// Creating and editing go through the side drawer (inspector).
 struct VocabulariesSettingsTab: View {
     let viewModel: SettingsViewModel
     @Environment(LocalizationManager.self) private var l10n
@@ -91,9 +91,9 @@ struct VocabulariesSettingsTab: View {
 
 // MARK: - VocabularyCardView
 
-/// Карточка записи словаря (read-only):
-/// Серая подложка, серая подсказка «Target Word» сверху, целевое слово крупным жирным,
-/// разделитель, серая подсказка «Alternatives», теги-чипсы.
+/// A vocabulary entry card (read-only):
+/// gray background, the gray hint "Target Word" on top, the target word large and bold,
+/// a divider, the gray hint "Alternatives", tag chips.
 private struct VocabularyCardView: View {
     let entry: VocabularyEntry
     @Environment(LocalizationManager.self) private var l10n

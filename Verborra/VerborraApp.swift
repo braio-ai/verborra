@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UserDefaults.standard.register(defaults: ["NSApplicationCrashOnExceptions": true])
         #endif
 
-        // T016: Инициализация системы логирования
+        // T016: Initialize the logging system
         DiagnosticLogger.logLevelProvider = { [weak self] in
             self?.appSettings.logLevel ?? .info
         }
@@ -112,6 +112,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // spec 015 (US7): move users off removed models before anything reads the model settings
         ModelSelectionMigrator.run()
+
+        // Issue #12: users from before the English default keep their Russian languages
+        if AppSettings.pinLegacyLanguages() {
+            lifecycleLog.info("Legacy Russian language defaults kept")
+        }
 
         // spec 015 (US1): keep the login item in line with the user's choice (contracts/login-item.md)
         loginItemService.reconcileAtLaunch(onboardingCompleted: appSettings.isOnboardingCompleted)

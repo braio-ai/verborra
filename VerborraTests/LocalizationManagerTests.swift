@@ -112,4 +112,111 @@ final class LocalizationManagerTests: XCTestCase {
         XCTAssertEqual(unchanged.name, "My Prompt")
         XCTAssertEqual(unchanged.content, "My content")
     }
+
+    // MARK: - Issue #12: English by default
+
+    private func stringTable(_ table: String, localization: String) -> [String: String] {
+        guard let path = Bundle.main.path(forResource: table, ofType: "strings",
+                                          inDirectory: nil, forLocalization: localization),
+              let dict = NSDictionary(contentsOfFile: path) as? [String: String] else {
+            XCTFail("No compiled \(table).strings for \(localization)")
+            return [:]
+        }
+        return dict
+    }
+
+    private func hasCyrillic(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }
+    }
+
+    func testMicrophoneUsageDescription_englishSourceAndRussianTranslation() {
+        let key = "NSMicrophoneUsageDescription"
+        let english = "Verborra uses the microphone to record your voice and transcribe speech."
+        XCTAssertEqual(Bundle.main.infoDictionary?[key] as? String, english)
+
+        let enTable = stringTable("InfoPlist", localization: "en")
+        let ruTable = stringTable("InfoPlist", localization: "ru")
+        XCTAssertEqual(enTable[key], english)
+        XCTAssertTrue(hasCyrillic(ruTable[key] ?? ""), "ru InfoPlist.strings needs a Russian \(key)")
+        XCTAssertEqual(Set(enTable.keys), Set(ruTable.keys))
+    }
+
+    private func assertFallsBackToEnglish(key: String, read: (AppSettings) -> SupportedLanguage,
+                                          file: StaticString = #filePath, line: UInt = #line) {
+        let defaults = UserDefaults.standard
+        let original = defaults.object(forKey: key)
+        defer {
+            if let original { defaults.set(original, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+
+        defaults.removeObject(forKey: key)
+        XCTAssertEqual(read(AppSettings()), .en, "nothing stored", file: file, line: line)
+        defaults.set("xx", forKey: key)
+        XCTAssertEqual(read(AppSettings()), .en, "invalid value stored", file: file, line: line)
+        defaults.set("ru", forKey: key)
+        XCTAssertEqual(read(AppSettings()), .ru, "stored choice", file: file, line: line)
+    }
+
+    func testGlobalTextLanguage_fallsBackToEnglish_keepsStoredValue() {
+        assertFallsBackToEnglish(key: "globalTextLanguage") { $0.globalTextLanguage }
+    }
+
+    func testGlobalVoiceLanguage_fallsBackToEnglish_keepsStoredValue() {
+        assertFallsBackToEnglish(key: "globalVoiceLanguage") { $0.globalVoiceLanguage }
+    }
+
+    private func makeSuite() -> UserDefaults {
+        let name = "LocalizationManagerTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
+        return defaults
+    }
+
+    func testPinLegacyTextLanguage_pinsRussianOnceForExistingUser() {
+        let defaults = makeSuite()
+        defaults.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+
+        XCTAssertTrue(AppSettings.pinLegacyLanguages(defaults: defaults))
+        XCTAssertEqual(defaults.string(forKey: "globalTextLanguage"), "ru")
+        XCTAssertEqual(defaults.string(forKey: "globalVoiceLanguage"), "ru")
+        XCTAssertFalse(AppSettings.pinLegacyLanguages(defaults: defaults))
+
+        let invalid = makeSuite()
+        invalid.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+        invalid.set("xx", forKey: "globalTextLanguage")
+        XCTAssertTrue(AppSettings.pinLegacyLanguages(defaults: invalid))
+        XCTAssertEqual(invalid.string(forKey: "globalTextLanguage"), "ru")
+    }
+
+    func testPinLegacyTextLanguage_leavesNewUserAndStoredChoice() {
+        let newUser = makeSuite()
+        XCTAssertFalse(AppSettings.pinLegacyLanguages(defaults: newUser))
+        newUser.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+        XCTAssertFalse(AppSettings.pinLegacyLanguages(defaults: newUser))
+        XCTAssertNil(newUser.string(forKey: "globalTextLanguage"))
+        XCTAssertNil(newUser.string(forKey: "globalVoiceLanguage"))
+
+        let chosen = makeSuite()
+        chosen.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+        chosen.set("fr", forKey: "globalTextLanguage")
+        chosen.set("fr", forKey: "globalVoiceLanguage")
+        XCTAssertFalse(AppSettings.pinLegacyLanguages(defaults: chosen))
+        XCTAssertEqual(chosen.string(forKey: "globalTextLanguage"), "fr")
+        XCTAssertEqual(chosen.string(forKey: "globalVoiceLanguage"), "fr")
+
+        let textOnly = makeSuite()
+        textOnly.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+        textOnly.set("fr", forKey: "globalTextLanguage")
+        XCTAssertTrue(AppSettings.pinLegacyLanguages(defaults: textOnly))
+        XCTAssertEqual(textOnly.string(forKey: "globalTextLanguage"), "fr")
+        XCTAssertEqual(textOnly.string(forKey: "globalVoiceLanguage"), "ru")
+    }
+
+    func testStringTables_englishAndRussianHaveSameKeys_englishHasNoCyrillic() {
+        let enTable = stringTable("Localizable", localization: "en")
+        let ruTable = stringTable("Localizable", localization: "ru")
+        XCTAssertFalse(enTable.isEmpty)
+        XCTAssertEqual(Set(enTable.keys), Set(ruTable.keys))
+        XCTAssertEqual(enTable.filter { hasCyrillic($0.value) }.keys.sorted(), [])
+    }
 }

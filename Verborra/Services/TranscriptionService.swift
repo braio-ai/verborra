@@ -26,7 +26,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
     }
 
     func transcribe(audioData: Data, language: SupportedLanguage?, model: STTModel) async throws -> String {
-        // T039: INFO — начало запроса
+        // T039: INFO — request start
         log.info("Transcription API request", metadata: [
             "url": baseURL,
             "method": "POST",
@@ -73,7 +73,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
         body.append(Data("--\(boundary)--\r\n".utf8))
         request.httpBody = body
 
-        // T039: DEBUG — заголовки и параметры запроса
+        // T039: DEBUG — request headers and parameters
         log.debug("Transcription API request details", metadata: [
             "headers": SensitiveMasker.maskHeaders(request.allHTTPHeaderFields ?? [:]).description,
             "model": model.rawValue,

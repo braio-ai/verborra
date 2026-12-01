@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - JSONLFileWriter (T011)
 
-/// Асинхронная запись LogEntry в JSONL-файл через serial queue (FR-004, FR-019, FR-021, FR-022).
+/// Asynchronously writes LogEntry to a JSONL file through a serial queue (FR-004, FR-019, FR-021, FR-022).
 final class JSONLFileWriter: @unchecked Sendable {
     static let shared = JSONLFileWriter()
 
@@ -19,7 +19,7 @@ final class JSONLFileWriter: @unchecked Sendable {
 
     private init() {}
 
-    /// Запускает writer: создаёт файл и периодический flush (каждые 5 сек).
+    /// Starts the writer: creates the file and a periodic flush (every 5 s).
     func start() {
         queue.async { [weak self] in
             self?.openCurrentFile()
@@ -27,8 +27,8 @@ final class JSONLFileWriter: @unchecked Sendable {
         }
     }
 
-    /// Записывает entry в JSONL-файл. Не блокирует вызывающий поток.
-    /// При ERROR — немедленный flush (FR-021).
+    /// Writes an entry to the JSONL file. Does not block the calling thread.
+    /// On ERROR, flushes at once (FR-021).
     func write(entry: LogEntry) {
         queue.async { [weak self] in
             guard let self, !isDisabled else { return }
@@ -40,21 +40,21 @@ final class JSONLFileWriter: @unchecked Sendable {
         }
     }
 
-    /// Принудительный flush буфера. Вызывается при завершении приложения.
+    /// Forces a buffer flush. Called when the app terminates.
     func flush() {
         queue.async { [weak self] in
             self?.flushInternal()
         }
     }
 
-    /// Синхронный flush для завершения приложения.
+    /// Synchronous flush for app termination.
     func flushSync() {
         queue.sync { [weak self] in
             self?.flushInternal()
         }
     }
 
-    /// Останавливает writer и закрывает файл.
+    /// Stops the writer and closes the file.
     func stop() {
         queue.async { [weak self] in
             self?.flushTimer?.cancel()
@@ -89,7 +89,7 @@ final class JSONLFileWriter: @unchecked Sendable {
             try fileHandle?.write(contentsOf: data)
             try fileHandle?.write(contentsOf: newline)
         } catch {
-            // Disk full — переключиться на os_log only (T053)
+            // Disk full — switch to os_log only (T053)
             handleDiskError()
         }
     }
@@ -128,14 +128,14 @@ final class JSONLFileWriter: @unchecked Sendable {
         flushTimer = timer
     }
 
-    /// T053: Обработка ошибки записи (disk full). Отключает файловый вывод и пытается cleanup.
+    /// T053: Handles a write error (disk full). Turns off file output and tries a cleanup.
     private func handleDiskError() {
         isDisabled = true
         fileHandle?.closeFile()
         fileHandle = nil
-        // Попытка освободить место
+        // Try to free space
         LogFileManager.shared.cleanupOldLogs(retentionHours: 1)
-        // Попытка возобновить
+        // Try to resume
         queue.asyncAfter(deadline: .now() + 30) { [weak self] in
             self?.isDisabled = false
             self?.openCurrentFile()

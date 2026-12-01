@@ -176,8 +176,8 @@ final class AppSettings {
         }
     }
 
-    /// Намерение пользователя запускаться при входе (spec 015, US1). `nil` — пользователь ещё
-    /// не выбирал; вызывающий код трактует это как «включено». Реальное состояние — в `LoginItemService`.
+    /// The user's intent to launch at login (spec 015, US1). `nil` means the user has not
+    /// chosen yet; callers treat it as "on". The real state lives in `LoginItemService`.
     var launchAtLoginIntent: Bool? {
         get {
             access(keyPath: \.launchAtLoginIntent)
@@ -196,6 +196,25 @@ final class AppSettings {
 
     private static let launchAtLoginKey = "launchAtLogin"
 
+    private static let languageDefaultsMigratedKey = "languageDefaultsMigrated"
+
+    /// Issue #12: the language defaults moved from Russian to English. Users who finished
+    /// onboarding before that keep Russian for each language they never chose. Runs once.
+    @discardableResult
+    static func pinLegacyLanguages(defaults: UserDefaults = .standard) -> Bool {
+        guard !defaults.bool(forKey: languageDefaultsMigratedKey) else { return false }
+        defaults.set(true, forKey: languageDefaultsMigratedKey)
+        guard defaults.object(forKey: ModelSelectionMigrator.onboardingCompletedKey) != nil else { return false }
+
+        var pinned = false
+        for key in ["globalTextLanguage", "globalVoiceLanguage"]
+        where SupportedLanguage(rawValue: defaults.string(forKey: key) ?? "") == nil {
+            defaults.set(SupportedLanguage.ru.rawValue, forKey: key)
+            pinned = true
+        }
+        return pinned
+    }
+
     @ObservationIgnored
     @AppStorage("globalVoiceLanguage")
     private var globalVoiceLanguageRawValue: String = ""
@@ -204,9 +223,9 @@ final class AppSettings {
         get {
             access(keyPath: \.globalVoiceLanguage)
             if globalVoiceLanguageRawValue.isEmpty {
-                return .ru
+                return .en
             }
-            return SupportedLanguage(rawValue: globalVoiceLanguageRawValue) ?? .ru
+            return SupportedLanguage(rawValue: globalVoiceLanguageRawValue) ?? .en
         }
         set {
             withMutation(keyPath: \.globalVoiceLanguage) {
@@ -223,9 +242,9 @@ final class AppSettings {
         get {
             access(keyPath: \.globalTextLanguage)
             if globalTextLanguageRawValue.isEmpty {
-                return .ru
+                return .en
             }
-            return SupportedLanguage(rawValue: globalTextLanguageRawValue) ?? .ru
+            return SupportedLanguage(rawValue: globalTextLanguageRawValue) ?? .en
         }
         set {
             withMutation(keyPath: \.globalTextLanguage) {

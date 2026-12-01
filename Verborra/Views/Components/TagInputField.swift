@@ -2,8 +2,8 @@ import SwiftUI
 
 // MARK: - TagInputField (012-vocabularies)
 
-/// Компонент ввода тегов: TextField + FlowLayout тегов с крестиком удаления.
-/// Enter создаёт тег из введённого текста. Поддерживает многословные фразы.
+/// Tag input component: a TextField + a FlowLayout of tags with a remove cross.
+/// Enter creates a tag from the typed text. Supports multi-word phrases.
 struct TagInputField: View {
     @Binding var tags: [String]
     var placeholder: String = "Type and press Enter"
@@ -71,7 +71,7 @@ private struct TagView: View {
 
 // MARK: - FlowLayout
 
-/// Простой FlowLayout для горизонтального расположения тегов с переносом.
+/// A simple FlowLayout that lays tags out horizontally with wrapping.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
 

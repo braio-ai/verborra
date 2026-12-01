@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - The menu bar icon is now Verborra's own sound wave. A small dot on it means an update is waiting.
 - **Settings › About** and the welcome screen show the Verborra app icon.
+- New installs give you text and recognize speech in English by default. If you already use Verborra, your languages stay as they were.
+- The macOS microphone access prompt is in English, or in Russian on a Russian system.
 
 ## [1.6.0] - 2026-12-01
 

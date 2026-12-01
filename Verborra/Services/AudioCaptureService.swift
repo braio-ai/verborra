@@ -5,11 +5,11 @@ import Foundation
 
 // MARK: - DeviceErrorReason
 
-/// Причина ошибки аудио-устройства (FR-012, FR-014).
+/// Reason of an audio device error (FR-012, FR-014).
 enum DeviceErrorReason: Sendable {
-    /// Устройство отключено (FR-012). Сообщение: «Устройство потеряно»
+    /// The device was disconnected (FR-012). Message: "Device disconnected"
     case disconnected
-    /// Устройство изменило аудио-формат (FR-014). Сообщение: «Аудио-устройство изменило формат»
+    /// The device changed its audio format (FR-014). Message: "Audio device changed format"
     case formatChanged
 }
 
