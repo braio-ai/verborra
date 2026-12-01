@@ -164,6 +164,26 @@ final class OverlayMotionTests: XCTestCase {
         XCTAssertEqual(reduced.loops.barPeriod, 1.1)
     }
 
+    /// A zero-length keyframe makes the keyframe timeline return NaN, which crashed the window on show.
+    func testJellyStepsNeverHaveZeroDuration() {
+        let swap = OverlayMotion.standard.swap
+        let pill = JellyKeyframe.steps(swap.jelly, duration: swap.jellyDuration, delay: 0)
+        XCTAssertFalse(pill.contains { $0.isHold })
+        XCTAssertEqual(pill.count, swap.jelly.count + 1)
+        XCTAssertEqual(pill.map(\.duration).reduce(0, +), swap.jellyDuration, accuracy: 1e-9)
+
+        let morph = OverlayMotion.standard.morph
+        let shell = JellyKeyframe.steps(morph.jelly, duration: morph.jellyDuration, delay: morph.jellyDelay)
+        XCTAssertEqual(shell.first, JellyKeyframe.Step(x: 1, y: 1, duration: morph.jellyDelay, isHold: true))
+
+        let reduced = OverlayMotion.reduced
+        let all = pill + shell
+            + JellyKeyframe.steps(reduced.swap.jelly, duration: reduced.swap.jellyDuration, delay: 0)
+            + JellyKeyframe.steps(reduced.morph.jelly, duration: reduced.morph.jellyDuration, delay: 0)
+        XCTAssertTrue(all.allSatisfy { $0.duration > 0 && $0.x.isFinite && $0.y.isFinite })
+        XCTAssertTrue(JellyKeyframe.steps([], duration: 0, delay: 0).isEmpty)
+    }
+
     func testResolve() {
         XCTAssertEqual(OverlayMotion.resolve(reduceMotion: false), .standard)
         XCTAssertEqual(OverlayMotion.resolve(reduceMotion: true), .reduced)

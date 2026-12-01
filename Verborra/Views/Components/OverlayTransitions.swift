@@ -168,6 +168,7 @@ private struct JellyScale: Equatable {
 
 extension View {
     /// Squash and stretch through `keyframes` when `trigger` changes; stays at scale 1 when the list is empty.
+    @ViewBuilder
     func overlayJelly<T: Equatable>(
         trigger: T,
         keyframes: [JellyKeyframe],
@@ -175,22 +176,23 @@ extension View {
         delay: Double = 0,
         anchor: UnitPoint = .center
     ) -> some View {
-        keyframeAnimator(initialValue: JellyScale(), trigger: trigger) { view, scale in
-            view.scaleEffect(x: scale.x, y: scale.y, anchor: anchor)
-        } keyframes: { _ in
-            KeyframeTrack(\JellyScale.x) {
-                LinearKeyframe(1, duration: delay)
-                for (index, frame) in keyframes.enumerated() {
-                    CubicKeyframe(frame.x, duration: (frame.at - (index == 0 ? 0 : keyframes[index - 1].at)) * duration)
+        let steps = JellyKeyframe.steps(keyframes, duration: duration, delay: delay)
+        let holds = steps.filter(\.isHold)
+        let moves = steps.filter { !$0.isHold }
+        if moves.isEmpty {
+            self
+        } else {
+            keyframeAnimator(initialValue: JellyScale(), trigger: trigger) { view, scale in
+                view.scaleEffect(x: scale.x, y: scale.y, anchor: anchor)
+            } keyframes: { _ in
+                KeyframeTrack(\JellyScale.x) {
+                    for step in holds { LinearKeyframe(step.x, duration: step.duration) }
+                    for step in moves { CubicKeyframe(step.x, duration: step.duration) }
                 }
-                CubicKeyframe(1, duration: (1 - (keyframes.last?.at ?? 0)) * duration)
-            }
-            KeyframeTrack(\JellyScale.y) {
-                LinearKeyframe(1, duration: delay)
-                for (index, frame) in keyframes.enumerated() {
-                    CubicKeyframe(frame.y, duration: (frame.at - (index == 0 ? 0 : keyframes[index - 1].at)) * duration)
+                KeyframeTrack(\JellyScale.y) {
+                    for step in holds { LinearKeyframe(step.y, duration: step.duration) }
+                    for step in moves { CubicKeyframe(step.y, duration: step.duration) }
                 }
-                CubicKeyframe(1, duration: (1 - (keyframes.last?.at ?? 0)) * duration)
             }
         }
     }

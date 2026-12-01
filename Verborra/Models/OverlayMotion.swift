@@ -13,6 +13,27 @@ struct JellyKeyframe: Equatable {
     let at: Double
     let x: Double
     let y: Double
+
+    /// One keyframe of the animation: reach `x`, `y` in `duration` seconds; `isHold` marks the delay at scale 1.
+    struct Step: Equatable {
+        let x: Double
+        let y: Double
+        let duration: Double
+        let isHold: Bool
+    }
+
+    /// The delay, each keyframe and the return to scale 1 as timed steps. Steps without a duration are left out:
+    /// a zero-length keyframe makes SwiftUI's timeline return NaN, and a NaN scale crashes AppKit-backed views.
+    static func steps(_ keyframes: [JellyKeyframe], duration: Double, delay: Double) -> [Step] {
+        var steps = [Step(x: 1, y: 1, duration: delay, isHold: true)]
+        var last = 0.0
+        for frame in keyframes {
+            steps.append(Step(x: frame.x, y: frame.y, duration: (frame.at - last) * duration, isHold: false))
+            last = frame.at
+        }
+        steps.append(Step(x: 1, y: 1, duration: (1 - last) * duration, isHold: false))
+        return steps.filter { $0.duration > 0 }
+    }
 }
 
 // MARK: - OverlayMotion (issue #5)
