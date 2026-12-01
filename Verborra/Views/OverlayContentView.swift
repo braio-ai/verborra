@@ -88,11 +88,21 @@ struct OverlayContentView: View {
         let hide = motion.hide
         return VStack(spacing: 0) {
             RecordingView(viewModel: viewModel)
-                .opacity(presented ? 1 : 0)
-                .blur(radius: presented ? 0 : appear.topRowBlur)
                 .scaleEffect(presented ? 1 : appear.topRowStartScale)
                 .animation(
                     presented ? motion.animation(appear.topRowScale, delay: appear.topRowDelay)
+                        : motion.easeIn(hide.topRowDuration),
+                    value: presented
+                )
+                .blur(radius: presented ? 0 : appear.topRowBlur)
+                .animation(
+                    presented ? motion.easeOut(appear.topRowBlurDuration, delay: appear.topRowDelay)
+                        : motion.easeIn(hide.topRowDuration),
+                    value: presented
+                )
+                .opacity(presented ? 1 : 0)
+                .animation(
+                    presented ? motion.easeOut(appear.topRowOpacityDuration, delay: appear.topRowDelay)
                         : motion.easeIn(hide.topRowDuration),
                     value: presented
                 )
