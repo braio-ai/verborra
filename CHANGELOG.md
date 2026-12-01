@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - The recording window has a new look: a see-through glass panel that pops open, changes values with a soft bounce and grows upward into the chat.
 - Buttons in the recording window no longer carry shortcut badges. Point at a button to see its shortcut.
+- The microphone, language and prompt menus in the recording window are glass menus that match the window. Choose with the pointer, or with the arrow keys and Return.
 - Errors in the recording window show a short title, a hint and one button to fix them.
 - **Stop** is now called **Done**, and **Exit** is now **Close**.
 - The menu bar icon is now Verborra's own sound wave. A small dot on it means an update is waiting.
