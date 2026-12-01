@@ -1,195 +1,158 @@
 # Changelog
 
-All notable changes to Verborra are documented here.
+This file lists what changed in each version of Verborra, newest first, so you know what is new after an update.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
-
----
 
 ## [Unreleased]
 
 ### Added
 
-- **What's New**: after an update, Verborra shows what changed in a window once. Open the notes again any time with **What's New…** in the menu bar.
+- After an update, Verborra shows you what changed in a **What's New** window, once. You can open the notes again at any time with **What's New…** in the menu bar.
 
 ## [1.5.0] - 2026-12-01
 
+**After you install this version, macOS asks you once more to allow Microphone and Accessibility access. It may also ask once for your login password to read your saved API key: choose Always Allow.**
+
 ### Added
 
-- **Automatic updates** with Sparkle: Verborra checks GitHub Releases once a day and installs a signed update by itself. If you cannot change the folder the app is in, it reminds you once a week instead of asking for a password. Use **Check for Updates…** in the menu bar, or turn the daily check off in Settings › General.
+- Automatic updates: Verborra checks for a new version once a day and installs a signed update on its own.
+- Use **Check for Updates…** in the menu bar to check now, or turn the daily check off in **Settings › General**.
+- If you cannot change the folder Verborra is in, it reminds you about an update once a week instead of asking for a password.
 
 ### Changed
 
-- Verborra now requires macOS 26 (Tahoe) or newer; Macs on macOS 15–25 stay on Verborra 1.4.x.
-- The bundle ID is now `ai.braio.verborra`, and builds are signed with a stable team identity. Your settings and API key carry over on the first launch. macOS asks for Microphone and Accessibility once more, and may ask once for your login password to read the old Keychain item (choose **Always Allow**). Later updates keep the permissions and launch at login.
+- Verborra now needs macOS 26 (Tahoe) or newer. Macs on macOS 15 to 25 stay on Verborra 1.4.x.
+- Your settings and API key carry over to this version on the first launch. Later updates keep your permissions and your launch at login setting.
 
 ## [1.4.1] - 2026-10-15
 
 ### Fixed
 
-- **"Couldn't start MacBook Pro Microphone (format 44100 Hz ≠ 48000 Hz)"**: recording failed every time on a microphone selected by name when its sample rate differed from the system default input. The microphone's own rate is now used.
+- Recording no longer fails every time when you choose a microphone whose sample rate differs from the system default input, for example "Couldn't start MacBook Pro Microphone (format 44100 Hz ≠ 48000 Hz)". Verborra now uses the microphone's own rate.
 
 ## [1.4.0] - 2026-10-15
 
-Reliability fixes, a new shortcut recorder with Fn support, a reworked floating window, and an updated OpenAI model list.
+Reliability fixes, a new shortcut recorder with Fn support, a reworked floating window and an updated list of OpenAI models.
 
 ### Added
 
-- **New text models**: GPT-5.6 Terra, GPT-5.6 Sol, GPT-6 Luna, GPT-6 Sol, GPT-6.1 Sol and GPT-6 Astra, with prices in Settings → LLM (the list scrolls).
-- **GPT Transcribe** is the new speech-to-text model.
-- **Fn / 🌐︎ shortcuts** — e.g. `🌐︎ Space` (needs Accessibility access).
-- **New shortcut recorder** — shows held modifiers as you press them, saves on the first key, and explains why a shortcut can't be used (taken by macOS, another app, or the Verborra window).
-- **Launch at login** is asked once at the end of onboarding; Settings shows "needs approval" with an **Open Login Items** button when macOS requires it.
-- A clear message when your OpenAI account can't use the selected model.
-- Each bottom-bar menu starts with a title: **Input device**, **Output language**, **Using prompt**.
-- Prompt names have a 30-character counter in Settings; older longer names are kept but must be shortened before saving.
+- New text models: GPT-5.6 Terra, GPT-5.6 Sol, GPT-6 Luna, GPT-6 Sol, GPT-6.1 Sol and GPT-6 Astra. You see their prices in **Settings › LLM**, and the list scrolls.
+- GPT Transcribe is the new speech-to-text model.
+- You can use the Fn (Globe) key in your shortcut, for example Fn Space. This needs Accessibility access.
+- A new shortcut recorder shows the modifier keys as you hold them and saves on the first key.
+- When a shortcut cannot be used, the recorder tells you why: macOS, another app or the Verborra window already uses it.
+- At the end of onboarding, Verborra asks you once whether to launch at login.
+- When macOS needs your approval for launch at login, Settings says so and shows an **Open Login Items** button.
+- You see a clear message when your OpenAI account cannot use the selected model.
+- Each menu in the bottom bar starts with a title: **Input device**, **Output language** and **Using prompt**.
+- Prompt names have a 30-character counter in Settings. Longer names you already have stay, but you must shorten them before you save.
 
 ### Changed
 
-- **Defaults are now GPT Transcribe and GPT-6 Luna.** If you used a model that was removed — or never changed the old default — Verborra switches you to the new default automatically.
-- **Floating window**: the prompt menu moved to the bottom bar. Order and keys are **1** microphone, **2** output language, **3** prompt; they work before and during recording. The prompt button is as wide as its name, without ever crowding Start/Stop and Exit.
-- Starting the microphone shows "Starting microphone…" and can be cancelled with the shortcut, Esc or the Cancel button. If it can't start, you get a Retry button within 5 seconds instead of a frozen app.
-- Verborra no longer switches silently to the system default microphone when your selected one fails.
+- GPT Transcribe and GPT-6 Luna are the new default models. If you used a model that was removed, or never changed the old default, Verborra switches you to the new default.
+- In the floating window, the prompt menu moved to the bottom bar. Keys **1**, **2** and **3** open the microphone, output language and prompt menus, before and during recording.
+- The prompt button is as wide as its name and never crowds the Start, Stop and Exit buttons.
+- While the microphone starts, you see "Starting microphone…". You can cancel with your shortcut, Esc or the **Cancel** button.
+- If the microphone cannot start, you get a **Retry** button within 5 seconds instead of a frozen app.
+- Verborra no longer switches to the system default microphone without telling you when your selected one fails.
 
 ### Removed
 
-- Models retired by OpenAI: GPT-4o Mini, GPT-4.1 Mini, GPT-5 Nano, GPT-5 Mini, GPT-5.1, GPT-5.4 Nano, GPT-4o Mini Transcribe, GPT-4o Transcribe, Whisper-1.
-- GPT-5.4 Pro and GPT-5.5 Pro (they need an OpenAI API that Verborra doesn't use).
+- Models that OpenAI retired: GPT-4o Mini, GPT-4.1 Mini, GPT-5 Nano, GPT-5 Mini, GPT-5.1, GPT-5.4 Nano, GPT-4o Mini Transcribe, GPT-4o Transcribe and Whisper-1.
+- GPT-5.4 Pro and GPT-5.5 Pro, because they need an OpenAI service that Verborra does not use.
 
 ### Fixed
 
-- **Launch at login**: the Settings toggle now shows the real macOS state and offers **Open Login Items** when approval is needed (for example after installing a new ad-hoc-signed build).
-- **The app could freeze when recording started** (for example after a microphone sample-rate change or with an unplugged USB mic).
-- **Overlay keys (1, 2, 3, Esc…) were captured while typing in Settings.**
-- Requests that OpenAI rejected (e.g. an unsupported model setting) were retried three times before the error showed.
-- A fresh install had no default prompt marked.
-- **Switching microphones during a recording failed** for every microphone except System Default; switching now retries like a normal start and shows "Switching to …".
-- **Closing the window during a microphone switch could turn the microphone on afterwards.**
+- The launch at login switch in Settings now shows the real macOS state, for example after you install a new build.
+- The app no longer freezes when recording starts, for example after a microphone sample rate change or with an unplugged USB microphone.
+- The floating window keys (1, 2, 3, Esc) no longer react while you type in Settings.
+- When OpenAI rejected a request, for example because of a model setting it does not support, you no longer wait for three retries before you see the error.
+- A fresh install now marks a default prompt.
+- Switching microphones during a recording now works for every microphone, not only System Default. You see "Switching to …" while it happens.
+- Closing the window during a microphone switch no longer turns the microphone on afterwards.
 
 ## [1.3.0] - 2026-05-29
 
-Model catalog refresh, the "Answer questions" toggle that finally works on the built-in prompt, and visible OpenAI error messages.
+A refreshed model list, an "Answer questions" switch that works on the built-in prompt, and visible OpenAI error messages.
 
 ### Added
 
-- Six new LLM models: **GPT-5.5, GPT-5.5 Pro, GPT-5.4, GPT-5.4 Pro, GPT-5.4 Mini, GPT-5.4 Nano**. Pricing per 1M tokens shown inline in Settings → LLM.
-- OpenAI error messages now appear in the diagnostic log on every non-200 response, so "why did this model return 400?" is answerable from the log alone.
+- Six new text models: GPT-5.5, GPT-5.5 Pro, GPT-5.4, GPT-5.4 Pro, GPT-5.4 Mini and GPT-5.4 Nano. You see the price per 1M tokens in **Settings › LLM**.
+- The diagnostic log now records the OpenAI error message of every failed request, so you can see why a model refused.
 
 ### Changed
 
-- **Default LLM is now GPT-5.1** (was GPT-4.1 Nano). Existing installs keep their selection.
-- **Built-in prompt renamed** to **"Speech To Text"** (es/fr/pt/it adjusted to the Speech-side noun; ru/de/zh/ja/ko already aligned).
-- **"Answer questions in the first message?" toggle now works on every prompt**, including the built-in one — previously it was disabled in Settings and reset to off on every launch.
-- **Mid-chat language switch now affects continuation replies** — previously it only affected the next first-turn dictation.
-
-### Fixed
-
-- **GPT-5 Nano / GPT-5 Mini now work** — the request was sending an unsupported `temperature` parameter. The key is now omitted for reasoning-tier models (`gpt-5-nano`, `gpt-5-mini`, `gpt-5.4-nano`, `gpt-5.4-mini`); other models keep `temperature: 0.2`.
-- **"Answer questions" toggle actually changes the response** — a residual response-language directive was still instructing the model to echo the input verbatim. With the toggle on, the model now produces a substantive answer; with it off, the existing dictation behaviour is preserved.
+- GPT-5.1 is the new default text model, instead of GPT-4.1 Nano. If you chose a model yourself, you keep it.
+- The built-in prompt is now called **Speech To Text** in every language. Your existing install picks up the new name on the first launch, and you lose no data.
+- **Answer questions in the first message?** now works on every prompt, including the built-in one. Before, it was turned off in Settings and reset on every launch.
+- When you switch the language in the middle of a chat, the next replies now use it. Before, only your next dictation did.
 
 ### Removed
 
-- **`gpt-4.1-nano`** — OpenAI deprecated.
-- **`gpt-5.3`** — never existed at OpenAI (returned 404).
-
-Existing installs with either selected fall back silently to the new default on next launch.
-
-### Migration
-
-- One-time prompts-schema bump v3 → v4 on first launch re-syncs system prompt names from the registry (this is how the "Speech To Text" rename reaches existing installs). No user data is lost.
-
-## [1.2.0] - 2026-05-28
-
-Dictation flow rework: per-prompt control over question-answering on the first voice message, simplified default prompt, and chat continuation that finally behaves like a real chat.
-
-### Added
-
-- **"Answer questions in the first message?" toggle** on every editable prompt in Settings → System Prompts, with an inline `?` icon explaining the behavior. When off, the model formats your dictation and never answers — even if your speech contains a question. When on, the first voice message can become an exchange with the model and the dialogue continues in the chat window.
-- **Strengthened critical-instruction wording** for the "don't answer" mode, with explicit "MUST NOT" prohibitions and a concrete example / counter-example, so small models (e.g. `gpt-4.1-nano`) follow it reliably. Localized in all 10 supported languages.
-- **Streaming guard**: while the assistant is still streaming a reply, Send and the re-record voice button are disabled — no parallel requests, no half-formed payloads.
-
-### Changed
-
-- **Default behavior is now "format only"**: every prompt ships with the new toggle off. Previously the model would freely answer any question heard inside the first voice message. To restore the old behavior on a per-prompt basis, turn the toggle on in Settings → System Prompts.
-- **Chat continuation uses chat-mode instead of the dictation prompt**: after the first formatted reply, follow-up messages in the result window are no longer re-formatted as if they were new dictation. The model responds conversationally and the full session history is sent every time.
-- **`Simple Voice To Text` built-in prompt is simplified and read-only**: the content was tightened to "Fix spelling errors and add punctuation. Return only the corrected text." — no more paragraph splitting. The prompt cannot be edited or deleted; create a custom prompt if you need a different formatter.
+- GPT-4.1 Nano, which OpenAI retired.
+- GPT-5.3, which never existed at OpenAI.
+- If you used one of them, Verborra switches you to the new default on the next launch.
 
 ### Fixed
 
-- **Lost chat history bug**: previously, the non-streaming branch of a follow-up send transmitted only the latest text without the prior conversation, so the model responded "from scratch." Both paths now share a single context-composition path, and the full session history is included in every continuation request.
-- **Edited messages in the chat window**: edits made via the existing in-window edit UI are now reflected in the request payload. Previously the original (pre-edit) text leaked into follow-ups.
+- GPT-5 Nano and GPT-5 Mini now work. Before, every request to them failed.
+- With **Answer questions in the first message?** on, the model now gives a real answer instead of repeating what you said. With it off, Verborra formats your dictation as before.
 
-### Migration
+## [1.2.0] - 2026-05-28
 
-- A one-time migration on first launch force-overwrites the stored `Simple Voice To Text` content with the new simplified phrasing. Any customizations of that built-in prompt from prior versions are wiped. The migration bumps the prompts data schema to v3 and runs once per install.
-- Custom user prompts keep their content; the new `answerQuestionsInFirstMessage` field defaults to off on first load.
-
-### Notes
-
-- History that exceeds the model's token budget is now trimmed in user/assistant pairs from the oldest end — never from the middle. The system prompt and the latest user message are always preserved.
-- Internal: the first voice turn now goes through the same streaming send path as continuation messages (`streamChat`). `streamFormat` is no longer the front door for the first turn — see `specs/013-dictation-flow-rework/` for the design history.
-
-## [1.0.0] - 2026-05-22
-
-First public release. A complete, native macOS voice-input tool: global hotkey → record → OpenAI STT → LLM formatting → paste.
+A reworked dictation flow: you choose per prompt whether the model may answer your first voice message, the default prompt is simpler, and continuing in the chat works like a real chat.
 
 ### Added
 
-#### Core voice input
-- Global hotkey toggles a floating overlay panel (NSPanel) that captures audio and shows live transcription.
-- Auto-record on overlay open (configurable); Space or the Stop button finalizes a recording.
-- OpenAI speech-to-text and LLM post-formatting in a single pipeline.
-- WYSIWYG Markdown editor in the overlay with real-time formatting.
-- Paste into the previously focused app via clipboard + Cmd+V simulation (CGEvent).
-- Toggle-to-close behavior: re-pressing the hotkey while the overlay is open closes it without inserting.
-- Configurable recording limit (1 / 5 / 10 / 20 min) with a 30-second warning and auto-stop; 25 MB per-recording cap.
-- Retry-without-re-recording: API failures show a Retry button while the audio is preserved.
+- Every prompt you can edit has an **Answer questions in the first message?** switch in **Settings › System Prompts**, with a **?** that explains it. When it is off, the model only formats your dictation and never answers, even if you ask a question. When it is on, your first voice message can start a conversation that you continue in the chat window.
+- Small models now follow the "only format, do not answer" mode reliably, in all 10 supported languages.
+- While a reply is still arriving, **Send** and the record button are turned off, so you cannot send two requests at once.
 
-#### Prompts and personalization
-- Named system prompts with Markdown support; one is marked as the default.
-- Switch the active prompt from inside the overlay; switching re-runs formatting on the same audio.
-- "Default" prompt auto-created on first launch.
-- **Vocabularies** — user-defined dictionary of correct spellings and phonetic alt-spellings; injected into every formatting prompt so domain terms (product names, jargon) come out right.
-- **Personal preferences** — free-form context that's prepended to every formatting prompt.
+### Changed
 
-#### Models
-- Selectable transcription models: `gpt-4o-mini-transcribe` (default), `gpt-4o-transcribe`, `whisper-1`.
-- Selectable formatting models: `gpt-4.1-nano` (default), `gpt-4o-mini`, `gpt-4.1-mini`, `gpt-5-nano`.
-- Per-model price/quality reference in the settings UI.
+- Every prompt now only formats by default: the new switch starts off. Before, the model could answer any question in your first voice message. Turn the switch on for a prompt to get that back.
+- After the first formatted reply, your next messages in the chat are answered as a conversation, not formatted as new dictation. Verborra sends the whole chat every time.
+- The built-in **Simple Voice To Text** prompt is simpler: "Fix spelling errors and add punctuation. Return only the corrected text." It no longer splits text into paragraphs. You cannot edit or delete it; create your own prompt if you need a different one.
+- On the first launch, Verborra replaces the text of the built-in **Simple Voice To Text** prompt with the new one, so changes you made to it are lost. Your own prompts keep their text, and their new switch starts off.
+- When a chat gets too long for the model, Verborra drops the oldest messages in pairs, never messages in the middle. The prompt and your latest message always stay.
 
-#### Languages
-- Independent selection of speech language and response language.
-- Language UI integrated into the General tab (no separate language picker tab).
-- UI follows the system locale; localized for English and Russian.
+### Fixed
 
-#### Audio
-- Audio input device selector with explicit device list.
-- "System default" mode that follows changes to the default input device live.
-- Bluetooth profile awareness — handles HFP ↔ A2DP transitions and sample-rate changes without dropping a recording.
-- Lock-free SPSC ring buffer for capture-thread → main-thread audio handoff (swift-atomics).
+- Follow-up messages could lose the earlier chat, so the model answered from scratch. Every follow-up now includes the whole chat.
+- When you edit a message in the chat window, the edited text is now what the model gets. Before, the old text was sent.
 
-#### Settings & onboarding
-- Tabbed settings window: General, Hotkeys, LLM, Prompts, Vocabularies, Advanced, About.
-- API key stored in the macOS Keychain (`kSecAttrAccessibleAfterFirstUnlock`); validated on save with a live API ping.
-- Auto-launch at login via `SMAppService` (on by default, togglable).
-- In-settings permission checks for Microphone and Accessibility, with one-click prompts when missing.
+## [1.0.0] - 2026-05-22
 
-#### Diagnostics
-- Opt-in structured JSONL logging to `~/Library/Application Support/Verborra/Logs/`.
-- Configurable log level; automatic log-file rotation and size limits.
-- Bluetooth event throttling to keep logs readable.
-- Sensitive-data masking (API keys, etc.) in all log output.
-- Flow tracking (`FlowTracker`) for correlating events across a single recording.
+The first public release: press a shortcut, speak, and Verborra writes down what you said, formats it with OpenAI and pastes it into your app.
 
-#### App shell
-- Menu bar app (`LSUIElement`) — no Dock icon.
-- Overlay panel correctly accepts keyboard input and global hotkeys; app activates only when needed and returns to background otherwise.
+### Added
 
-### Notes
-- Audio is never persisted to disk. Each recording is one-shot.
-- No telemetry. Network calls go only to the OpenAI API using the user-provided key.
-- Built with Swift 5.9+, SwiftUI, AppKit, AVFoundation, CoreAudio.
+- A global shortcut opens a floating window that records you and shows the transcription live.
+- Recording can start as soon as the window opens; you can change this. Press Space or **Stop** to finish.
+- OpenAI turns your speech into text and then formats it, in one step.
+- The floating window has an editor that shows formatting as you type.
+- Verborra pastes the result into the app you were using.
+- Press the shortcut again while the window is open to close it without pasting.
+- You choose a recording limit of 1, 5, 10 or 20 minutes. You get a warning 30 seconds before the end, and recording stops on its own. One recording can be up to 25 MB.
+- When a request fails, a **Retry** button keeps your recording, so you do not need to speak again.
+- Named prompts with Markdown support, one of them marked as the default. A **Default** prompt is created on the first launch.
+- You can switch the prompt inside the floating window; Verborra formats the same recording again.
+- **Vocabularies**: your own list of correct spellings and how they may sound, so names and special terms come out right.
+- **Personal preferences**: your own context that Verborra adds to every formatting request.
+- You choose the speech-to-text model (GPT-4o Mini Transcribe by default, GPT-4o Transcribe or Whisper-1) and the text model (GPT-4.1 Nano by default, GPT-4o Mini, GPT-4.1 Mini or GPT-5 Nano), with a price and quality guide in Settings.
+- You set the speech language and the response language separately, in the General tab.
+- The interface follows your system language and is available in English and Russian.
+- You can pick the microphone from a list, or use **System default**, which follows your Mac's default input as it changes.
+- Bluetooth headsets keep recording when they switch profiles or sample rates.
+- Settings has tabs: General, Hotkeys, LLM, Prompts, Vocabularies, Advanced and About.
+- Your API key is stored in the macOS Keychain and checked with OpenAI when you save it.
+- Verborra can launch at login. It is on by default, and you can turn it off.
+- Settings checks Microphone and Accessibility access and asks for it with one click when it is missing.
+- You can turn on a diagnostic log, choose its level, and it keeps its files small on its own. It hides your API key and other secrets.
+- Verborra lives in the menu bar, without a Dock icon, and comes to the front only when it needs you.
+- Your audio is never saved to disk. There is no telemetry: Verborra talks only to OpenAI, with your own API key.
 
 [Unreleased]: https://github.com/dbknv/verborra/compare/v1.5.0...HEAD
 [1.5.0]: https://github.com/dbknv/verborra/compare/v1.4.1...v1.5.0
