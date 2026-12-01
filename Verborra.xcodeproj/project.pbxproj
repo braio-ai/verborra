@@ -74,6 +74,7 @@
 		781653EBA2E64F750EC1879E /* ProcessingRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE500D54C8D3D85B39C8178 /* ProcessingRouterTests.swift */; };
 		78B3AA49C7527681C665F5A9 /* MainThreadWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3883E7ECB0867C7DC632D248 /* MainThreadWatchdog.swift */; };
 		791C5883EF0090F07C47663F /* PromptsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C1A031484B6B7E1D92AE09 /* PromptsStoreTests.swift */; };
+		7A0FC71470BC73B56E98C0B6 /* UpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B57F99D6EB5031F3E535DFDB /* UpdateService.swift */; };
 		7A6196E5565B1206D82E9A40 /* MainThreadWatchdogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73E415D38A7AEF1270E36DBA /* MainThreadWatchdogTests.swift */; };
 		7B5A171C17C79A296003943A /* ObjCExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 4140C36637C35E5C1B5F93FD /* ObjCExceptionCatcher.m */; };
 		7C9C611551DFA4B16D0F786C /* STTModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D27EA323CB67F66C684CFE /* STTModel.swift */; };
@@ -284,6 +285,7 @@
 		AF782D4F5F3A371219F191F3 /* RecordingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingViewModel.swift; sourceTree = "<group>"; };
 		B09C2E5170CD701556C6A904 /* StreamingFormattingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingFormattingService.swift; sourceTree = "<group>"; };
 		B43009B424A0E8D69F903FAB /* PasteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteService.swift; sourceTree = "<group>"; };
+		B57F99D6EB5031F3E535DFDB /* UpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateService.swift; sourceTree = "<group>"; };
 		B63563A7C312C0E7FCCB5159 /* MarkdownStripperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownStripperTests.swift; sourceTree = "<group>"; };
 		B678E80C815DB39D2DE79C04 /* BluetoothLogThrottleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothLogThrottleTests.swift; sourceTree = "<group>"; };
 		BD38DC7F5BB8B8CB52433D91 /* AudioDeviceProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDeviceProviding.swift; sourceTree = "<group>"; };
@@ -472,6 +474,7 @@
 				B09C2E5170CD701556C6A904 /* StreamingFormattingService.swift */,
 				A06C44D47EAF890E86846FCC /* TargetAppTracker.swift */,
 				080B3CDC626B719D511EA6B8 /* TranscriptionService.swift */,
+				B57F99D6EB5031F3E535DFDB /* UpdateService.swift */,
 				C342AB8E700B0F6EFEF2589E /* VocabularyStore.swift */,
 				42BB31BDB92EFD0C9036B323 /* Logging */,
 			);
@@ -813,6 +816,7 @@
 				6A1EBA5787BE4CF03F28D4D3 /* TokenEstimator.swift in Sources */,
 				4850A7BAAE60FACBFD71B0D1 /* TranscriptionResult.swift in Sources */,
 				86384E524D91D19D16E008DD /* TranscriptionService.swift in Sources */,
+				7A0FC71470BC73B56E98C0B6 /* UpdateService.swift in Sources */,
 				396D858BFBA92915161FE79D /* VerborraApp.swift in Sources */,
 				4CDA69C809C4D8C47A051A36 /* VocabulariesSettingsTab.swift in Sources */,
 				1FDB20A870F5E5CCAE55472F /* VocabularyEditorDrawer.swift in Sources */,
