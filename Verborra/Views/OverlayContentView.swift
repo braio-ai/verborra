@@ -38,7 +38,8 @@ struct OverlayContentView: View {
                 .mask {
                     // Content opens from the centre in an ellipse (board 2.3).
                     Ellipse()
-                        .scaleEffect(x: presented ? 1.5 : 0.001, y: presented ? 2.8 : 0.001)
+                        .scaleEffect(x: 1.5, y: 2.8)
+                        .scaleEffect(presented ? 1 : appear.revealStartScale)
                         .animation(
                             presented ? motion.animation(appear.reveal, delay: appear.revealDelay)
                                 : motion.easeIn(hide.revealDuration),

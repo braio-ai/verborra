@@ -19,6 +19,7 @@ final class OverlayMotionTests: XCTestCase {
         XCTAssertEqual(appear.shellBlurDuration, 0.30)
         XCTAssertEqual(appear.reveal, SpringSpec(response: 0.48, damping: 0.70))
         XCTAssertEqual(appear.revealDelay, 0.08)
+        XCTAssertEqual(appear.revealStartScale, 0.001)
         XCTAssertEqual(appear.topRowDelay, 0.06)
         XCTAssertEqual(appear.topRowOpacityDuration, 0.30)
         XCTAssertEqual(appear.topRowBlur, 8)
@@ -154,6 +155,7 @@ final class OverlayMotionTests: XCTestCase {
         XCTAssertEqual(reduced.press.scale, 1)
         XCTAssertEqual(reduced.loops.recordDotMinScale, 1)
         XCTAssertEqual(reduced.loops.idleMaxScale, 1)
+        XCTAssertEqual(reduced.appear.revealStartScale, 1, "the reveal mask stays open: a cross-fade, not a wipe")
         // No jelly
         XCTAssertTrue(reduced.morph.jelly.isEmpty)
         XCTAssertTrue(reduced.swap.jelly.isEmpty)

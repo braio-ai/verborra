@@ -33,6 +33,8 @@ struct OverlayMotion: Equatable {
         /// Elliptical reveal of the content from the centre.
         var reveal = SpringSpec(response: 0.48, damping: 0.70)
         var revealDelay = 0.08
+        /// The reveal's hidden scale; 1 keeps it open, so nothing wipes in.
+        var revealStartScale = 0.001
         var topRowDelay = 0.06
         var topRowOpacityDuration = 0.30
         var topRowBlur = 8.0
@@ -163,6 +165,7 @@ struct OverlayMotion: Equatable {
 
         motion.appear.seedStartScale = 1
         motion.appear.seedBlur = 0
+        motion.appear.revealStartScale = 1
         motion.appear.topRowBlur = 0
         motion.appear.topRowStartScale = 1
         motion.appear.dividerStartWidth = 1
