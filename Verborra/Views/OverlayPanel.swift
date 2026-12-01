@@ -7,6 +7,9 @@ import SwiftUI
 /// in SwiftUI inside it; the frame changes only at show and at compact → chat, without animation.
 final class OverlayPanel: NSPanel {
     private var hostingView: NSHostingView<AnyView>?
+    /// Set from the start of the hide until the next show. The window's ignore-mouse property is never assigned:
+    /// once it is, AppKit stops passing clicks through the transparent canvas margin (R18).
+    var dropsMouseEvents = false
 
     init() {
         super.init(
@@ -38,7 +41,7 @@ final class OverlayPanel: NSPanel {
     }
 
     func present(frame: NSRect) {
-        ignoresMouseEvents = false
+        dropsMouseEvents = false
         setFrame(frame, display: true)
         orderFrontRegardless()
         makeKey()
@@ -49,6 +52,16 @@ final class OverlayPanel: NSPanel {
         hostingView = nil
         contentView = nil
     }
+
+    override func sendEvent(_ event: NSEvent) {
+        if dropsMouseEvents, Self.mouseEventTypes.contains(event.type) { return }
+        super.sendEvent(event)
+    }
+
+    private static let mouseEventTypes: Set<NSEvent.EventType> = [
+        .leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .rightMouseUp, .rightMouseDragged,
+        .otherMouseDown, .otherMouseUp, .otherMouseDragged, .mouseMoved, .mouseEntered, .mouseExited, .scrollWheel,
+    ]
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
@@ -130,7 +143,7 @@ final class OverlayManager {
             return
         }
         removeKeyMonitor()
-        panel.ignoresMouseEvents = true
+        panel.dropsMouseEvents = true
         isShown = false
 
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion

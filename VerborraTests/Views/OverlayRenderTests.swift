@@ -199,3 +199,141 @@ private struct RecordingShape: Shape {
         return Path(rect)
     }
 }
+
+// MARK: - OverlayPanelInputTests (issue #5)
+
+/// The transparent canvas margin around the shell passes clicks to the app behind; the shell takes them. From the
+/// start of the hide until the next show the panel drops mouse events instead (R18).
+@MainActor
+final class OverlayPanelInputTests: XCTestCase {
+    private let margin = OverlayLayout.canvasMargin
+    private let compact = OverlayLayout.compactSize
+    private var manager: OverlayManager?
+
+    override func tearDown() {
+        MainActor.assumeIsolated {
+            manager?.dismiss()
+            pump(OverlayMotion.standard.hideDuration + 0.2)
+            manager = nil
+        }
+        super.tearDown()
+    }
+
+    func testMarginPassesClicksAndHideDropsThem() throws {
+        let recorder = MouseDownRecorder()
+        let manager = OverlayManager()
+        self.manager = manager
+        let before = Set(NSApp.windows.map(ObjectIdentifier.init))
+        manager.show(with: content(recorder))
+        let panel = try XCTUnwrap(
+            NSApp.windows.first { $0 is OverlayPanel && !before.contains(ObjectIdentifier($0)) }
+        )
+        center(panel)
+        pump(0.5)
+        assertHits(panel, "first show")
+        assertMouseDown(panel, recorder, reaches: true, "first show")
+
+        manager.dismiss()
+        assertMouseDown(panel, recorder, reaches: false, "during the hide")
+        pump(OverlayMotion.standard.hideDuration + 0.2)
+        manager.show(with: content(recorder))
+        center(panel)
+        pump(0.5)
+        assertHits(panel, "show after a hide")
+        assertMouseDown(panel, recorder, reaches: true, "show after a hide")
+
+        manager.dismiss()
+        pump(0.1)
+        assertMouseDown(panel, recorder, reaches: false, "early in the hide")
+        manager.show(with: content(recorder))
+        center(panel)
+        pump(0.5)
+        assertHits(panel, "show during the hide")
+        assertMouseDown(panel, recorder, reaches: true, "show during the hide")
+    }
+
+    /// Away from the Dock, which may cover the bottom of the screen in the test host.
+    private func center(_ panel: NSWindow) {
+        guard let screen = panel.screen ?? NSScreen.main else { return }
+        panel.setFrameOrigin(CGPoint(x: screen.frame.midX - panel.frame.width / 2, y: screen.frame.midY))
+    }
+
+    private func content(_ recorder: MouseDownRecorder) -> some View {
+        MouseDownView(recorder: recorder)
+            .frame(width: compact.width, height: compact.height)
+            .padding(margin)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+
+    /// The shell in screen coordinates: bottom-aligned in the canvas, inset by the margin.
+    private func shell(of panel: NSWindow) -> CGRect {
+        CGRect(
+            x: panel.frame.minX + margin, y: panel.frame.minY + margin, width: compact.width, height: compact.height
+        )
+    }
+
+    private func assertHits(_ panel: NSWindow, _ context: String) {
+        let shell = shell(of: panel)
+        // Start below the windows above the panel (a lock screen covers everything) so the hit is the panel or
+        // what lies behind it.
+        let above = CGWindowListCopyWindowInfo(.optionOnScreenAboveWindow, CGWindowID(panel.windowNumber))
+            as? [[String: Any]] ?? []
+        let start = above.last?[kCGWindowNumber as String] as? Int ?? 0
+        let hit = { NSWindow.windowNumber(at: $0, belowWindowWithWindowNumber: start) }
+        XCTAssertEqual(hit(CGPoint(x: shell.midX, y: shell.midY)), panel.windowNumber, "\(context): shell centre")
+        let margins = [
+            ("left", CGPoint(x: shell.minX - 10, y: shell.midY)),
+            ("above", CGPoint(x: shell.midX, y: shell.maxY + 10)),
+            ("below", CGPoint(x: shell.midX, y: shell.minY - 10)),
+        ]
+        for (name, point) in margins {
+            XCTAssertNotEqual(hit(point), panel.windowNumber, "\(context): 10 pt \(name) of the shell passes through")
+        }
+    }
+
+    private func assertMouseDown(
+        _ panel: NSWindow, _ recorder: MouseDownRecorder, reaches: Bool, _ context: String
+    ) {
+        let shell = shell(of: panel)
+        let location = panel.convertPoint(fromScreen: CGPoint(x: shell.midX, y: shell.midY))
+        let count = recorder.count
+        guard let event = NSEvent.mouseEvent(
+            with: .leftMouseDown, location: location, modifierFlags: [], timestamp: 0,
+            windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1
+        ) else { return XCTFail("no event") }
+        panel.sendEvent(event)
+        XCTAssertEqual(recorder.count, count + (reaches ? 1 : 0), "\(context): mouse-down reaches the content")
+    }
+
+    private func pump(_ seconds: TimeInterval) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+}
+
+private final class MouseDownRecorder {
+    var count = 0
+}
+
+/// An opaque view that counts mouse-downs and never starts a window drag.
+private struct MouseDownView: NSViewRepresentable {
+    let recorder: MouseDownRecorder
+
+    final class View: NSView {
+        var recorder: MouseDownRecorder?
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override func mouseDown(with event: NSEvent) { recorder?.count += 1 }
+    }
+
+    func makeNSView(context: Context) -> View {
+        let view = View()
+        view.wantsLayer = true
+        view.layer?.backgroundColor = NSColor.systemBlue.cgColor
+        view.recorder = recorder
+        return view
+    }
+
+    func updateNSView(_ view: View, context: Context) {
+        view.recorder = recorder
+    }
+}
