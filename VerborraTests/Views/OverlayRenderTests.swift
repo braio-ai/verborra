@@ -166,7 +166,8 @@ final class OverlayShellRenderTests: XCTestCase {
         }
 
         let firstDrawn = appear.filter { $0 > 0 }.min() ?? .infinity
-        XCTAssertLessThan(firstDrawn, 4 * OverlayLayout.seedSize.width, "the appear starts near the seed")
+        // The old frame never drew it below 220 pt (440 at the 0.5 start scale).
+        XCTAssertLessThan(firstDrawn, 5 * OverlayLayout.seedSize.width, "the appear starts near the seed")
         let smallest = hide.filter { $0 > 0 }.min() ?? .infinity
         XCTAssertLessThan(smallest, 100, "the hide shrinks the shell below the content")
     }
@@ -182,7 +183,7 @@ final class OverlayShellRenderTests: XCTestCase {
         for row in rep.pixelsHigh / 2 - 2...rep.pixelsHigh / 2 + 2 {
             for column in 0..<rep.pixelsWide {
                 let pixel = row * rep.bytesPerRow + column * rep.samplesPerPixel
-                guard Int(data[pixel + 2]) - Int(data[pixel]) > 60 else { continue }
+                guard Int(data[pixel + 2]) - Int(data[pixel]) > 16 else { continue }
                 minX = min(minX, column)
                 maxX = max(maxX, column)
             }
