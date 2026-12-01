@@ -1,0 +1,51 @@
+#!/bin/bash
+# Builds, signs and publishes a Verborra release from the owner's Mac (ADR-0005, rule process/releases).
+# Usage: scripts/release <version>   <n>.<n>.<n> with an optional -suffix; a suffixed version is a prerelease.
+# Needs: the Apple Development certificate of team G292C8CN3X, the Sparkle EdDSA private key in the login
+# Keychain, and `gh` signed in. Every check runs before the tag and the upload.
+set -euo pipefail
+
+REPO_URL=https://github.com/dbknv/verborra
+
+usage() { echo "usage: scripts/release <version>   (<n>.<n>.<n> with an optional -suffix, e.g. 2.1.0 or 2.1.0-beta1)" >&2; exit 2; }
+fail() { echo "release: $*" >&2; exit 1; }
+
+[ $# -eq 1 ] || usage
+VERSION=$1
+cd "$(git rev-parse --show-toplevel)"
+
+[ -z "$(git status --porcelain)" ] || fail "the working tree is not clean; commit or stash first"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "version '$VERSION' is not <n>.<n>.<n>[-suffix]"
+BUILD_NUMBER=${VERSION%%-*}
+TAG="v$VERSION"
+PRERELEASE=""
+[ "$VERSION" = "$BUILD_NUMBER" ] || PRERELEASE=1
+
+# Release build for Apple silicon only (no Intel slice), signed with the local certificate.
+xcodebuild -quiet -project Verborra.xcodeproj -scheme Verborra -configuration Release -derivedDataPath build \
+  ARCHS=arm64 ONLY_ACTIVE_ARCH=NO MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" build
+APP=build/Build/Products/Release/Verborra.app
+
+KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$APP/Contents/Info.plist" 2>/dev/null || true)
+[ -n "$KEY" ] || fail "SUPublicEDKey is empty in the built Info.plist; set SPARKLE_PUBLIC_ED_KEY in project.yml"
+
+SIGNING=$(codesign -dv "$APP" 2>&1 || true)
+grep -qx "TeamIdentifier=G292C8CN3X" <<<"$SIGNING" || fail "the app is not signed by team G292C8CN3X"
+codesign --verify --deep --strict "$APP" || fail "the code signature does not verify"
+
+ARCHS_FOUND=$(lipo -archs "$APP/Contents/MacOS/Verborra")
+[ "$ARCHS_FOUND" = "arm64" ] || fail "the binary must be arm64 only, found: $ARCHS_FOUND"
+
+rm -rf dist
+mkdir -p dist
+ZIP="dist/Verborra.$TAG.zip"
+ditto -c -k --keepParent "$APP" "$ZIP"
+
+# Signs the zip with the EdDSA private key from the login Keychain.
+build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast \
+  --download-url-prefix "$REPO_URL/releases/download/$TAG/" -o dist/appcast.xml dist
+
+git tag "$TAG"
+git push origin "$TAG"
+gh release create "$TAG" --verify-tag --generate-notes ${PRERELEASE:+--prerelease} "$ZIP" dist/appcast.xml
+echo "release: published $TAG"
