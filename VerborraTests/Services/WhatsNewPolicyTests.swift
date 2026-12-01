@@ -104,4 +104,15 @@ final class WhatsNewPolicyTests: XCTestCase {
         defaults.set("1.5.0-test1", forKey: WhatsNewPolicy.lastSeenVersionKey)
         XCTAssertEqual(launch(), [])
     }
+
+    // MARK: Bundled changelog (A5)
+
+    func testBundledChangelog_hasReleasedSections() throws {
+        let found = versions(WhatsNewPolicy.sections(in: WhatsNewPolicy.bundledChangelog()))
+        let newer = try XCTUnwrap(found.firstIndex(of: "1.5.0"), "CHANGELOG.md is missing from the bundle or has no 1.5.0")
+        let older = try XCTUnwrap(found.firstIndex(of: "1.4.1"))
+        XCTAssertLessThan(newer, older)
+        XCTAssertFalse(found.contains("Unreleased"))
+        XCTAssertFalse(WhatsNewPolicy.currentVersion().isEmpty)
+    }
 }

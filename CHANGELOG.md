@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **What's New**: after an update, Verborra shows what changed in a window once. Open the notes again any time with **What's New…** in the menu bar.
+
+## [1.5.0] - 2026-12-01
+
+### Added
+
 - **Automatic updates** with Sparkle: Verborra checks GitHub Releases once a day and installs a signed update by itself. If you cannot change the folder the app is in, it reminds you once a week instead of asking for a password. Use **Check for Updates…** in the menu bar, or turn the daily check off in Settings › General.
 
 ### Changed
@@ -185,7 +191,8 @@ First public release. A complete, native macOS voice-input tool: global hotkey �
 - No telemetry. Network calls go only to the OpenAI API using the user-provided key.
 - Built with Swift 5.9+, SwiftUI, AppKit, AVFoundation, CoreAudio.
 
-[Unreleased]: https://github.com/dbknv/verborra/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/dbknv/verborra/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/dbknv/verborra/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/dbknv/verborra/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/dbknv/verborra/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/dbknv/verborra/compare/v1.2.0...v1.3.0

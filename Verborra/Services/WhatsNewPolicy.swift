@@ -69,6 +69,16 @@ enum WhatsNewPolicy {
         defaults.set(version, forKey: lastSeenVersionKey)
     }
 
+    /// The text of the bundled `CHANGELOG.md`; empty when the resource is missing.
+    static func bundledChangelog(bundle: Bundle = .main) -> String {
+        guard let url = bundle.url(forResource: "CHANGELOG", withExtension: "md") else { return "" }
+        return (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+    }
+
+    static func currentVersion(bundle: Bundle = .main) -> String {
+        bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
     // MARK: Private
 
     /// `## [1.2.3] - date` gives `1.2.3`; any other heading gives nil.
