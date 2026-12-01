@@ -13,9 +13,10 @@ Why: docs/speckit_archive/specs/008-fix-async-concurrency/plan.md:141, docs/spec
 Read the device UID from CoreAudio as `Unmanaged<CFString>?` and take it with `takeRetainedValue()`, not via `&uid` on a CFString; CoreAudio returns a retained CFString, so `takeRetainedValue()` manages its memory.
 Why: docs/speckit_archive/specs/008-fix-async-concurrency/research.md:180, docs/speckit_archive/specs/008-fix-async-concurrency/research.md:205
 
-### Rule: new AVAudioEngine for every recording
-Create a new AVAudioEngine for every recording; Bluetooth devices require a full AVAudioEngine recreation for every recording.
-Why: docs/speckit_archive/specs/008-fix-async-concurrency/spec.md:248
+### Rule: one AVAudioEngine per recording, built ahead for a non-Bluetooth input
+Every recording runs on its own `AVAudioEngine`, and an engine never records twice. For a non-Bluetooth input the host may build the next engine ahead of time (create, set the device, read the formats, `prepare()`) and keep it stopped, with no tap; a stopped engine does not run the input. A start uses that engine only if it was built for the requested device, the default input has not changed since it was built, no configuration change was posted for it, and its node rate, read at the start, equals the hardware rate, read at the start; otherwise, or when its tap or start fails, the host throws it away and builds a fresh engine in the same attempt. A caught exception or start error on the built-ahead engine is logged at ERROR and does not by itself fail the attempt. The host rebuilds it after every recording and when the device list, the default input, the chosen microphone or the wake state changes. If this app's input starts running while the engine is built, the engine is thrown away and none is built ahead until the next launch. A Bluetooth input never gets an engine built ahead; its trigger engine records if it passes the same rate check.
+Why: ADR-0006
+Enforced: VerborraTests/Services/WarmEngineDecisionTests.swift
 
 ### Rule: never change the system default input device
 Do not change the system default input device; it is invasive for other applications.
@@ -31,7 +32,7 @@ Why: docs/speckit_archive/specs/015-reliability-shortcuts-models/plan.md:12, doc
 Enforced: VerborraTests/ViewModels/RecordingStartTests.swift
 
 ### Rule: wrap installTap, prepare and start in the VBRTryCatch shim
-Wrap `installTap`, `prepare` and `start` in the Objective-C `@try/@catch` shim `VBRTryCatch(void (^)(void)) -> NSError?`, so AVAudioEngine `NSException`s become recoverable errors; log a caught exception at ERROR and count the attempt as failed.
+Wrap `installTap`, `prepare` and `start` in the Objective-C `@try/@catch` shim `VBRTryCatch(void (^)(void)) -> NSError?`, so AVAudioEngine `NSException`s become recoverable errors; log a caught exception at ERROR and count the attempt as failed, unless the exception came from a built-ahead engine; then the host continues the same attempt on a fresh engine (see the rule above).
 Why: docs/speckit_archive/specs/015-reliability-shortcuts-models/plan.md:12, docs/speckit_archive/specs/015-reliability-shortcuts-models/research.md:76
 
 ### Rule: never switch microphone automatically
