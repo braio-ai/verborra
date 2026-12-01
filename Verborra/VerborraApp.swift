@@ -235,7 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         whatsNewWindow?.close()
         let window = WhatsNewWindow(version: WhatsNewPolicy.currentVersion(), sections: sections)
         whatsNewWindow = window
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
         DiagnosticLogger.logger(for: .userAction).info("What's New shown", metadata: [
             "source": source,
