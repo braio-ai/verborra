@@ -57,4 +57,21 @@ final class TranslateToTargetInstructionTests: XCTestCase {
             )
         }
     }
+
+    func testAnswerModeEmitsOnlyOutputLanguageRule() {
+        // Answer mode keeps only the output-language bullet: the translate-and-echo
+        // rule would stop the model from answering.
+        for language in SupportedLanguage.allCases {
+            let englishName = language.localizedDisplayName(for: .en)
+            let text = TranslateToTargetInstruction.text(for: language, allowAnswering: true)
+            XCTAssertTrue(
+                text.contains("[MUST] Return the response text in \(englishName)"),
+                "Missing output-language rule in answer mode for \(language)"
+            )
+            XCTAssertFalse(
+                text.contains("[MUST] If the input is in a language other than"),
+                "Answer mode must not carry the translate rule for \(language)"
+            )
+        }
+    }
 }

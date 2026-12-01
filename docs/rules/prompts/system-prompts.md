@@ -8,7 +8,7 @@ paths: ["Verborra/**"]
 ### Rule: response-language override is in-memory only
 The floating-window response-language override is in-memory only on `RecordingViewModel`.
 Why: docs/speckit_archive/CLAUDE-speckit-block.md:44
-Enforced: VerborraTests/Services/LanguageResolutionTests.swift
+Enforced: VerborraTests/ViewModels/DictationFlowTests.swift
 ### Rule: system prompts cannot be edited or deleted
 System prompts MUST be protected from editing and deletion.
 Why: docs/speckit_archive/specs/003-multilanguage-support/spec.md:20
@@ -47,11 +47,11 @@ Why: docs/speckit_archive/specs/012-vocabularies/spec.md:40
 ### Rule: exactly one Response Instruction on the first voice turn only
 On first voice turns, exactly one of `DoNotAnswerInstruction` (toggle OFF) or `AnswerQuestionInstruction` (toggle ON) fires as section 4, never both, never neither; enforce the exclusion inside `build(_:)` with `if / else if`, checking `injectDoNotAnswer` first. Continuation turns get no section 4 and no "do not answer" instruction.
 Why: docs/speckit_archive/specs/014-voice-level-and-language/spec.md:69, docs/speckit_archive/specs/014-voice-level-and-language/plan.md:139
-Enforced: VerborraTests/ChatSessionTests.swift (testInjection_whenNotFirstVoiceTurn_doesNotAddInstruction, testInjection_whenAnswerOn_doesNotAddInstruction)
+Enforced: VerborraTests/Models/ChatSessionTests.swift (ChatSessionPayloadTests: testInjection_whenFirstVoiceTurnAndAnswerOff_addsDoNotAnswer, testInjection_whenAnswerOn_doesNotAddInstruction, testInjection_whenNotFirstVoiceTurn_doesNotAddInstruction)
 ### Rule: continuation turns use a minimal chat-mode system prompt
 For every message after the first voice turn (`isFirstVoiceTurn == false`, always for `sendMessage`), `ChatSession.prepareMessagesForLLM` MUST NOT send the user's dictation prompt and substitutes the minimal chat-mode system message `"You are a helpful assistant. Respond in <textLanguage.displayName>."`, keeping the `Respond in <lang>` pin so the model does not switch to the chat input's language; pass the whole dialogue history (original transcription and first formatted reply) unchanged as regular chat history.
 Why: docs/speckit_archive/specs/013-dictation-flow-rework/research.md:195, docs/speckit_archive/specs/013-dictation-flow-rework/spec.md:17
-Enforced: VerborraTests/ChatSessionTests.swift (testContinuation_dropsDictationPrompt_keepsChatMode)
+Enforced: VerborraTests/Models/ChatSessionTests.swift (ChatSessionPayloadTests: testContinuation_dropsDictationPrompt_keepsChatMode)
 ### Rule: assemble every system prompt in SystemPromptBuilder.build
 `SystemPromptBuilder.build(_: Input) -> String` is the only place that assembles a dictation-style system prompt, with the same shape and section order for every formatting call on every code path; every caller funnels through it, calling `build(...)` first and passing the result to the service as `systemPrompt`; never patch the prompt per call outside the builder.
 Why: docs/speckit_archive/specs/014-voice-level-and-language/spec.md:56-58, docs/speckit_archive/specs/014-voice-level-and-language/plan.md:13
@@ -83,4 +83,4 @@ Enforced: VerborraTests/ViewModels/DictationFlowTests.swift
 ### Rule: Response Language Override always last
 Enforce the output language solely by the trailing `## Response Language Override` section, always last (section 5) for maximum LLM weight on small models.
 Why: docs/speckit_archive/specs/014-voice-level-and-language/spec.md:54
-Enforced: VerborraTests/Models/TranslateToTargetInstructionTests.swift
+Enforced: VerborraTests/Services/LanguageResolutionTests.swift

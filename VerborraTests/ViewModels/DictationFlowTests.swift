@@ -163,7 +163,7 @@ final class DictationFlowTests: XCTestCase {
         XCTAssertEqual(stream.streamChatCalls.count, 1, "Continuation must go through streamChat once")
         let payload = stream.streamChatCalls.first!
         XCTAssertEqual(payload.first?.role, "system")
-        XCTAssertFalse(payload.first!.content.contains("Do not answer"), "Continuation must NOT inject the do-not-answer instruction (CON-4)")
+        XCTAssertFalse(payload.first!.content.contains("## Response Instruction"), "Continuation must NOT inject a Response Instruction (CON-4)")
         // Expected order: [system, transcription→user, assistant, user(new), assistant(placeholder)]
         // Note: the placeholder assistant is also added by sendMessage; it lives at the tail.
         let lastUser = payload.last(where: { $0.role == "user" })?.content
@@ -221,44 +221,63 @@ final class DictationFlowTests: XCTestCase {
         XCTAssertEqual(firstUser?.content, "remember 99", "Edited content must be sent (FR-006/SC-007)")
     }
 
-    // MARK: - T010 [US1]: first voice turn injects DoNotAnswer (English)
+    // MARK: - T010 [US1]: first voice turn injects DoNotAnswer
     //
-    // We exercise the first-voice path indirectly: the new `didConsumeFirstVoiceTurn`
-    // flag governs system-prompt injection for the formatting step. Because
-    // `stopRecording()` is a deep flow involving AVAudioEngine, we focus the
-    // assertion on the boundary contract: when injection is active the captured
-    // basePrompt forwarded to streamFormat contains the localized do-not-answer
-    // text.
+    // Goes through `stopRecording()`: the mock capture returns audio, the mock
+    // transcription returns text, and the first voice turn streams through
+    // `streamChat` with the system prompt built by `SystemPromptBuilder`.
 
     func test_US1_firstVoiceTurn_injectsDoNotAnswerInBasePrompt_english() async throws {
         let stream = DFMockStreamingService()
         let (vm, _) = makeViewModel(streamingService: stream)
+        let definition = SystemPromptDefinition.simpleVoiceToText
         let prompt = SystemPrompt(
             name: "Dictation",
-            content: "Format text.",
-            answerQuestionsInFirstMessage: false
+            content: definition.content(for: .ru),
+            isSystem: true,
+            systemId: definition.id
         )
-        _ = makeSession(on: vm, with: prompt, voice: .en, text: .en)
+        _ = makeSession(on: vm, with: prompt, voice: .ru, text: .ru)
 
-        // Simulate what the first-voice path does: it composes the basePrompt
-        // with DoNotAnswerInstruction and forwards via streamFormat. We invoke
-        // streamFormat directly with the same composition logic so the assertion
-        // documents the exact contract the production path must satisfy.
-        let composed = prompt.contentForLanguage(.en)
-            + "\n\n"
-            + DoNotAnswerInstruction.text
-        let asyncStream = stream.streamFormat(
-            text: "anything",
-            systemPrompt: composed,
-            textLanguage: .en,
-            model: .gpt52,
-            vocabularyEntries: [],
-            personalPreferences: ""
+        vm.state = .recording(duration: 3, remaining: 10)
+        vm.stopRecording()
+
+        // Wait on the call itself, not a fixed sleep: the flow crosses several awaits.
+        let deadline = Date().addingTimeInterval(5)
+        while stream.streamChatCalls.isEmpty && Date() < deadline {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        XCTAssertEqual(stream.streamChatCalls.count, 1, "First voice turn must stream through streamChat once")
+        let system = try XCTUnwrap(stream.streamChatCalls.first?.first)
+        XCTAssertEqual(system.role, "system")
+        // Personal Preferences and Vocabulary come from the real settings and store, so only
+        // prefix, contains and suffix are checked.
+        XCTAssertTrue(system.content.hasPrefix(definition.content(for: .en)), "Base prompt must be English")
+        XCTAssertTrue(
+            system.content.contains(DoNotAnswerInstruction.text),
+            "First voice turn with answerQuestionsInFirstMessage=false must inject DoNotAnswerInstruction (FR-003/SC-001)"
         )
-        for try await _ in asyncStream {}
+        XCTAssertTrue(
+            system.content.hasSuffix(TranslateToTargetInstruction.text(for: .ru)),
+            "Response Language Override must be last"
+        )
+    }
 
-        XCTAssertEqual(stream.streamFormatCalls.count, 1)
-        let captured = stream.streamFormatCalls.first!
-        XCTAssertTrue(captured.systemPrompt.contains("Do not answer"), "First voice turn with answerQuestionsInFirstMessage=false must inject DoNotAnswerInstruction (FR-003/SC-001)")
+    // MARK: - Response-language override is in-memory only
+
+    func test_changeTextLanguage_doesNotPersistToSettings() {
+        let stream = DFMockStreamingService()
+        let (vm, _) = makeViewModel(streamingService: stream)
+        let prompt = SystemPrompt(name: "P", content: "Base")
+        let session = makeSession(on: vm, with: prompt)
+
+        let before = vm.settings.globalTextLanguage
+        let other: SupportedLanguage = before == .fr ? .de : .fr
+        vm.changeTextLanguage(other)
+
+        XCTAssertEqual(vm.selectedTextLanguage, other)
+        XCTAssertEqual(session.textLanguage, other)
+        XCTAssertEqual(vm.settings.globalTextLanguage, before, "Override must not be written to settings")
     }
 }
