@@ -212,8 +212,8 @@ struct OverlayNoticeRow: View {
                         .frame(height: 28)
                 }
                 .buttonStyle(OverlayPillButtonStyle(kind: .notice))
-                // Up to 160 pt first, then the title and hint take the rest; a longer label truncates.
-                .frame(maxWidth: 160)
+                // Up to 160 pt first, pinned to the trailing edge; the title and hint take the rest.
+                .frame(maxWidth: 160, alignment: .trailing)
                 .layoutPriority(1)
             }
         }
