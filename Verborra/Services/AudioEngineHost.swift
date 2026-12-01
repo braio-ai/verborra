@@ -71,8 +71,6 @@ struct AudioSetupTimings: Sendable {
     var startMs: Double = 0
     /// `clock_gettime_nsec_np(CLOCK_UPTIME_RAW)` just before `engine.start()` (issue #28).
     var engineStartUptimeNs: UInt64 = 0
-    /// Filled by the facade; `nil` if the attempt failed before the first-buffer wait.
-    var firstBufferMs: Double?
     var nodeSampleRate: Double = 0
     var hwSampleRate: Double = 0
     var channels: UInt32 = 0

@@ -19,7 +19,7 @@ enum DeviceErrorReason: Sendable {
 struct StartTimeouts: Equatable, Sendable {
     /// Engine setup on the host queue.
     var setup: Duration = .milliseconds(1800)
-    /// Wait for the first buffer; a running engine without buffers still counts as success.
+    /// Reserved in the 5 s budget maths; nothing waits on it since issue #28 (R9).
     var firstBuffer: Duration = .milliseconds(600)
     /// Bluetooth trigger plus the wait for the headset's rate to settle.
     var bluetooth: Duration = .seconds(5)
@@ -91,6 +91,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     /// spec 015 (US2): every engine call during start/stop runs on the host's queue.
     private var host: any AudioEngineHosting
     @ObservationIgnored private let hostFactory: @MainActor () -> any AudioEngineHosting
+    @ObservationIgnored private let microphoneStatus: @MainActor () -> PermissionStatus
     /// Set when a call on the current host timed out; only then is the host abandoned (research R31).
     private nonisolated let hostTimedOut = ManagedAtomic<Bool>(false)
     /// Bumped on every attempt and on cancel; late results from older generations are ignored.
@@ -171,8 +172,12 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         }
     }
 
-    init(hostFactory: @escaping @MainActor () -> any AudioEngineHosting = { AudioEngineHost() }) {
+    init(
+        hostFactory: @escaping @MainActor () -> any AudioEngineHosting = { AudioEngineHost() },
+        microphoneStatus: @escaping @MainActor () -> PermissionStatus = { PermissionManager.shared.microphoneStatus }
+    ) {
         self.hostFactory = hostFactory
+        self.microphoneStatus = microphoneStatus
         self.host = hostFactory()
     }
 
@@ -232,7 +237,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         ])
 
         // Permission check
-        let micStatus = PermissionManager.shared.microphoneStatus
+        let micStatus = microphoneStatus()
         switch micStatus {
         case .denied, .restricted:
             logAudio.error("Microphone permission denied", errorCode: "microphonePermissionDenied")
@@ -298,20 +303,9 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             installDeviceFormatListener(deviceID: result.resolvedDevice)
             startFileWritingIfNeeded(deviceName: currentDeviceName ?? "System Default", format: result.nodeFormat)
 
-            // FR-010: Mark as recording after engine started
+            // FR-010: Mark as recording after engine started. Issue #28 (A6): no wait for the first buffer;
+            // an engine that stops before it is caught by `updateLevelsFromAtomic` as a device error.
             _isRecording.store(true, ordering: .releasing)
-
-            // First buffer: if the engine runs but no buffer arrived yet, that still counts as success
-            let waitStart = ContinuousClock.now
-            let deadline = waitStart + timeouts.firstBuffer
-            while ringBuffer.isEmpty, ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(20))
-                try checkGeneration(gen)
-            }
-            timings.firstBufferMs = Self.ms(since: waitStart)
-            if ringBuffer.isEmpty && !host.isEngineRunning {
-                throw AudioSetupFailure(error: .engineStartFailed(step: "firstBuffer", underlying: "engine stopped before the first buffer"), timings: timings)
-            }
 
             outcome = "ok"
             logRecordingOnDevice(timings: timings)
@@ -461,7 +455,6 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             "installTapMs": ms(timings.installTapMs),
             "prepareMs": ms(timings.prepareMs),
             "startMs": ms(timings.startMs),
-            "firstBufferMs": timings.firstBufferMs.map(ms) ?? "",
             "nodeSampleRate": "\(timings.nodeSampleRate)",
             "hwSampleRate": "\(timings.hwSampleRate)",
             "channels": "\(timings.channels)",

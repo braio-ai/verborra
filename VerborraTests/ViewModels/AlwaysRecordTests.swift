@@ -100,6 +100,46 @@ final class AlwaysRecordTests: XCTestCase {
         XCTAssertFalse(mockAudio.startRecordingCalled)
     }
 
+    // MARK: - Capture before the window (A6, R14)
+
+    func testStartIsRequestedBeforeTheWindowIsPresented() async {
+        mockAudio.startResults = [.hang]
+        viewModel.showOverlay()
+
+        XCTAssertEqual(viewModel.state, .starting(attempt: 1))
+        XCTAssertFalse(viewModel.overlayManager.isVisible)
+        await waitUntil { viewModel.overlayManager.isVisible }
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+    }
+
+    func testCloseBeforePresentShowsNothing() async {
+        let capture = LogCapture()
+        let restore = capture.install()
+        defer { restore() }
+        mockAudio.startResults = [.hang]
+        viewModel.showOverlay()
+        viewModel.dismissOverlay()
+
+        try? await Task.sleep(for: .milliseconds(100))
+        XCTAssertFalse(viewModel.overlayManager.isVisible)
+        XCTAssertTrue(capture.entries("Overlay shown").isEmpty)
+        XCTAssertNil(viewModel.currentFlowId)
+        XCTAssertEqual(viewModel.state, .idle)
+    }
+
+    func testTwoTogglesLeaveOneWindowAndOneStart() async {
+        mockAudio.startResults = [.hang]
+        viewModel.toggleOverlay()
+        viewModel.toggleOverlay()
+
+        await waitUntil { viewModel.overlayManager.isVisible }
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+        XCTAssertNotNil(viewModel.currentFlowId)
+        XCTAssertEqual(mockAudio.calls.filter { $0 == "start" }.count, 1)
+        XCTAssertEqual(viewModel.state, .starting(attempt: 1))
+    }
+
     /// A4: a 413 keeps the file; Retry must start a new recording instead of sending it again.
     func testRetryAfterTooLargeStartsANewRecording() async {
         transcription.error = RecordingError.fileSizeLimitReached

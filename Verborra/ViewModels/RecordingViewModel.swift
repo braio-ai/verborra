@@ -102,6 +102,8 @@ final class RecordingViewModel {
 
     /// Uptime (`CLOCK_UPTIME_RAW`, ns) of the last shortcut press; the next start uses it once.
     private var shortcutUptimeNs: UInt64?
+    /// The window is presented one main-actor turn after `showOverlay()`; a shortcut in that gap is ignored.
+    private var isPresentPending = false
     private var firstBufferLog: FirstBufferLog?
 
     // MARK: - Logging (T031, T036)
@@ -544,7 +546,7 @@ final class RecordingViewModel {
         if overlayManager.isVisible {
             // Overlay visible — handle as recording key, not dismiss
             handleRecordingKey()
-        } else {
+        } else if !isPresentPending {
             showOverlay()
         }
     }
@@ -595,15 +597,22 @@ final class RecordingViewModel {
         targetAppTracker.startTracking()
         MainThreadWatchdog.setStage("overlayShown")
 
-        let contentView = OverlayContentView(viewModel: self)
-        overlayManager.show(with: contentView)
-        logAudio.info("Overlay shown", metadata: ["hotkeyToWindowMs": shortcutNs.map { Self.ms(fromUptime: $0) } ?? ""])
-        overlayManager.installKeyMonitor { [weak self] event in
-            self?.handleKeyDown(event) ?? false
-        }
-
-        // Issue #28: opening the window always records
+        // Issue #28 (A6, R14): capture is requested first; showing the window blocks main for 56–214 ms.
         startRecording()
+
+        let flowId = currentFlowId
+        isPresentPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            isPresentPending = false
+            // Closed in the gap: show nothing.
+            guard flowId != nil, currentFlowId == flowId else { return }
+            overlayManager.show(with: OverlayContentView(viewModel: self))
+            logAudio.info("Overlay shown", metadata: ["hotkeyToWindowMs": shortcutNs.map { Self.ms(fromUptime: $0) } ?? ""])
+            overlayManager.installKeyMonitor { [weak self] event in
+                self?.handleKeyDown(event) ?? false
+            }
+        }
     }
 
     func startRecording() {
