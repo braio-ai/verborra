@@ -15,6 +15,312 @@
         }
       }
     },
+    "overlay.notice.copied.hint" : {
+      "comment" : "Floating window notice hint: paste failed, the text is on the clipboard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text copied to clipboard"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст скопирован в буфер обмена"
+          }
+        }
+      }
+    },
+    "overlay.notice.formattingFailed.title" : {
+      "comment" : "Floating window notice title: text formatting failed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatting Failed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка форматирования"
+          }
+        }
+      }
+    },
+    "overlay.notice.micDidNotStart.title" : {
+      "comment" : "Floating window notice title: the microphone failed to start.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone Didn't Start"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон не запустился"
+          }
+        }
+      }
+    },
+    "overlay.notice.micDisconnected.title" : {
+      "comment" : "Floating window notice title: the microphone was unplugged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone Disconnected"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон отключён"
+          }
+        }
+      }
+    },
+    "overlay.notice.micFormatChanged.title" : {
+      "comment" : "Floating window notice title: the microphone's audio format changed during recording.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone Changed Format"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон изменил формат"
+          }
+        }
+      }
+    },
+    "overlay.notice.micUnavailable.title" : {
+      "comment" : "Floating window notice title: the selected microphone could not be used.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone Unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон недоступен"
+          }
+        }
+      }
+    },
+    "overlay.notice.modelUnavailable.title" : {
+      "comment" : "Floating window notice title: OpenAI rejected the selected model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model Unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель недоступна"
+          }
+        }
+      }
+    },
+    "overlay.notice.noAccessibility.title" : {
+      "comment" : "Floating window notice title: paste needs Accessibility access.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Accessibility Access"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет доступа Accessibility"
+          }
+        }
+      }
+    },
+    "overlay.notice.noApiKey.title" : {
+      "comment" : "Floating window notice title: the OpenAI API key is missing or rejected.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No API Key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет API-ключа"
+          }
+        }
+      }
+    },
+    "overlay.notice.noConnection.hint" : {
+      "comment" : "Floating window notice hint under No Connection: the audio is kept for a retry.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording saved"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись сохранена"
+          }
+        }
+      }
+    },
+    "overlay.notice.noConnection.title" : {
+      "comment" : "Floating window notice title: the network is unavailable.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Connection"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет соединения"
+          }
+        }
+      }
+    },
+    "overlay.notice.noSpeech.title" : {
+      "comment" : "Floating window notice title: the recording had no speech.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Speech Detected"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь не обнаружена"
+          }
+        }
+      }
+    },
+    "overlay.notice.ok" : {
+      "comment" : "Floating window notice button that dismisses the notice.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОК"
+          }
+        }
+      }
+    },
+    "overlay.notice.targetUnavailable.title" : {
+      "comment" : "Floating window notice title: the app to paste into is gone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target App Unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Целевое приложение недоступно"
+          }
+        }
+      }
+    },
+    "overlay.notice.tooLarge.hint" : {
+      "comment" : "Floating window notice hint under Recording Too Large.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 MB limit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит 25 МБ"
+          }
+        }
+      }
+    },
+    "overlay.notice.tooLarge.title" : {
+      "comment" : "Floating window notice title: the recording is over the upload limit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording Too Large"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись слишком большая"
+          }
+        }
+      }
+    },
+    "overlay.notice.transcriptionFailed.title" : {
+      "comment" : "Floating window notice title: speech recognition failed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcription Failed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка распознавания"
+          }
+        }
+      }
+    },
+    "overlay.status.recording" : {
+      "comment" : "VoiceOver announcement when recording starts in the floating window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт запись"
+          }
+        }
+      }
+    },
     "© 2024 Apeek" : {
       "comment" : "Copyright notice displayed at the bottom of the settings screen.",
       "isCommentAutoGenerated" : true
