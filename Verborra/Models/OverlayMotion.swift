@@ -122,22 +122,14 @@ struct OverlayMotion: Equatable {
         var revealStartInset = 0.78
     }
 
-    /// Value change of a pill or of the status row.
+    /// Value change of a pill: the pill jelly only; the value itself changes instantly.
     struct Swap: Equatable {
-        var outDuration = 0.30
-        var travel = 16.0
-        var scale = 0.3
-        var blur = 9.0
-        var inSpring = SpringSpec(response: 0.35, damping: 0.45)
         var jellyDuration = 0.70
         var jelly = [
             JellyKeyframe(at: 0.28, x: 1.2, y: 0.84),
             JellyKeyframe(at: 0.52, x: 0.92, y: 1.1),
             JellyKeyframe(at: 0.76, x: 1.04, y: 0.97)
         ]
-        var statusTravel = 12.0
-        var statusBlur = 10.0
-        var statusDuration = 0.55
     }
 
     struct Press: Equatable {
@@ -206,12 +198,7 @@ struct OverlayMotion: Equatable {
         motion.morph.inScale = 1
         motion.morph.revealStartInset = 0
 
-        motion.swap.travel = 0
-        motion.swap.scale = 1
-        motion.swap.blur = 0
         motion.swap.jelly = []
-        motion.swap.statusTravel = 0
-        motion.swap.statusBlur = 0
 
         motion.press.scale = 1
 

@@ -116,7 +116,7 @@ struct ControlBarView: View {
                         Image(systemName: microphoneSymbol)
                             .font(.system(size: 11.5))
                             .id(microphoneSymbol)
-                            .transition(BlurSwapTransition.value(motion))
+                            .transition(.identity)
                     }
                 }
                 .frame(width: 14, height: 14)
@@ -199,7 +199,7 @@ struct ControlBarView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .tracking(0.36)
                         .id(code)
-                        .transition(BlurSwapTransition.value(motion))
+                        .transition(.identity)
                 }
                 chevron
             }
@@ -239,7 +239,7 @@ struct ControlBarView: View {
                             .truncationMode(.tail)
                     }
                     .id(prompt.id)
-                    .transition(BlurSwapTransition.value(motion))
+                    .transition(.identity)
                 }
                 chevron
             }
@@ -414,7 +414,7 @@ struct ControlBarView: View {
                         .lineLimit(1)
                 }
                 .id(look.key)
-                .transition(BlurSwapTransition.value(motion))
+                .transition(.identity)
             }
             .fixedSize()
             .padding(.leading, look.icon == .none ? 12 : 10)

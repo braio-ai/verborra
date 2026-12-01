@@ -86,20 +86,12 @@ final class OverlayMotionTests: XCTestCase {
 
     func testValueChangeTokens() {
         let swap = motion.swap
-        XCTAssertEqual(swap.outDuration, 0.30)
-        XCTAssertEqual(swap.travel, 16)
-        XCTAssertEqual(swap.scale, 0.3)
-        XCTAssertEqual(swap.blur, 9)
-        XCTAssertEqual(swap.inSpring, SpringSpec(response: 0.35, damping: 0.45))
         XCTAssertEqual(swap.jellyDuration, 0.70)
         XCTAssertEqual(swap.jelly, [
             JellyKeyframe(at: 0.28, x: 1.2, y: 0.84),
             JellyKeyframe(at: 0.52, x: 0.92, y: 1.1),
             JellyKeyframe(at: 0.76, x: 1.04, y: 0.97)
         ])
-        XCTAssertEqual(swap.statusTravel, 12)
-        XCTAssertEqual(swap.statusBlur, 10)
-        XCTAssertEqual(swap.statusDuration, 0.55)
         XCTAssertEqual(motion.press.hoverFade, 0.15)
         XCTAssertEqual(motion.press.scale, 0.92)
         XCTAssertEqual(motion.press.duration, 0.10)
@@ -135,8 +127,6 @@ final class OverlayMotionTests: XCTestCase {
         XCTAssertEqual(reduced.appear.controlOffsetY, 0)
         XCTAssertEqual(reduced.morph.outOffsetY, 0)
         XCTAssertEqual(reduced.morph.inOffsetY, 0)
-        XCTAssertEqual(reduced.swap.travel, 0)
-        XCTAssertEqual(reduced.swap.statusTravel, 0)
         XCTAssertEqual(reduced.loops.dotsRise, 0)
         // No blur
         XCTAssertEqual(reduced.appear.seedBlur, 0)
@@ -144,15 +134,12 @@ final class OverlayMotionTests: XCTestCase {
         XCTAssertEqual(reduced.appear.controlBlur, 0)
         XCTAssertEqual(reduced.morph.outBlur, 0)
         XCTAssertEqual(reduced.morph.inBlur, 0)
-        XCTAssertEqual(reduced.swap.blur, 0)
-        XCTAssertEqual(reduced.swap.statusBlur, 0)
         // No scale change
         XCTAssertEqual(reduced.appear.seedStartScale, 1)
         XCTAssertEqual(reduced.appear.topRowStartScale, 1)
         XCTAssertEqual(reduced.appear.controlStartScale, 1)
         XCTAssertEqual(reduced.morph.outScale, 1)
         XCTAssertEqual(reduced.morph.inScale, 1)
-        XCTAssertEqual(reduced.swap.scale, 1)
         XCTAssertEqual(reduced.press.scale, 1)
         XCTAssertEqual(reduced.loops.recordDotMinScale, 1)
         XCTAssertEqual(reduced.loops.idleMaxScale, 1)

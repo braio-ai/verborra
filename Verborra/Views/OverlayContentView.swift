@@ -204,7 +204,7 @@ struct OverlayContentView: View {
             if case .notice(let notice) = chatStatus {
                 OverlayNoticeRow(notice: notice) { RecordingView.perform($0, on: viewModel) }
                     .frame(height: 64)
-                    .transition(BlurSwapTransition.status(motion))
+                    .transition(.identity)
             }
 
             InputFieldView(

@@ -126,41 +126,6 @@ private struct ShellAxisFrame: ViewModifier, Animatable {
     }
 }
 
-// MARK: - Value change (issue #5)
-
-/// The old value goes up and out, the new one comes in from below; both blur and scale (board 1.4).
-struct BlurSwapTransition: Transition {
-    let travel: CGFloat
-    let scale: CGFloat
-    let blur: CGFloat
-
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        content
-            .opacity(phase.isIdentity ? 1 : 0)
-            .blur(radius: phase.isIdentity ? 0 : blur)
-            .scaleEffect(phase.isIdentity ? 1 : scale)
-            .offset(y: phase == .willAppear ? travel : phase == .didDisappear ? -travel : 0)
-    }
-
-    /// A pill value (language, prompt, primary action): out 0.3 s ease-in, in on the swap spring.
-    static func value(_ motion: OverlayMotion) -> some Transition {
-        let swap = BlurSwapTransition(travel: motion.swap.travel, scale: motion.swap.scale, blur: motion.swap.blur)
-        return AsymmetricTransition(
-            insertion: swap.animation(motion.animation(motion.swap.inSpring)),
-            removal: swap.animation(motion.easeIn(motion.swap.outDuration))
-        )
-    }
-
-    /// The top row: content from 12 below with blur 10 in 0.55 s ease-out.
-    static func status(_ motion: OverlayMotion) -> some Transition {
-        let swap = BlurSwapTransition(travel: motion.swap.statusTravel, scale: 1, blur: motion.swap.statusBlur)
-        return AsymmetricTransition(
-            insertion: swap.animation(motion.easeOut(motion.swap.statusDuration)),
-            removal: swap.animation(motion.easeIn(motion.swap.outDuration))
-        )
-    }
-}
-
 // MARK: - Jelly (issue #5)
 
 private struct JellyScale: Equatable {

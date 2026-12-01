@@ -25,7 +25,7 @@ struct RecordingView: View {
         ZStack {
             row(for: status)
                 .id(Self.key(for: status))
-                .transition(BlurSwapTransition.status(motion))
+                .transition(.identity)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 64)
