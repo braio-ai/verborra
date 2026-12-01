@@ -371,6 +371,9 @@ private struct OverlayTooltipLayer: ViewModifier {
         content.overlayPreferenceValue(OverlayTooltipKey.self) { requests in
             GeometryReader { proxy in
                 ZStack(alignment: .topLeading) {
+                    // Spans the layer so the alignment guides below measure from its top-left corner; without it
+                    // the stack shrinks to the plate and every tooltip lands in the corner.
+                    Color.clear
                     ForEach(requests, id: \.title) { request in
                         let rect = proxy[request.anchor]
                         OverlayTooltipPlate(title: request.title, keycaps: request.keycaps)
