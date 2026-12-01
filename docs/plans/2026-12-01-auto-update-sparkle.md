@@ -51,14 +51,14 @@ defaults delete ai.braio.verborra updateReminderIntervalSeconds
 The update flow runs only in a Release build (the updater never starts in DEBUG). Install an older Release build,
 then publish a newer test version with `scripts/release`.
 
-- [ ] 1. The app finds a new release within 24 hours: after `defaults delete … SULastCheckTime` and a relaunch, the
+- [x] 1. The app finds a new release within 24 hours: after `defaults delete … SULastCheckTime` and a relaunch, the
       log (category `update`) shows the check and the update.
-- [ ] 2. An app in `~/Applications` of a standard user updates without a password prompt.
+- [x] 2. An app in `~/Applications` of a standard user updates without a password prompt.
 - [ ] 3. An app the user cannot write to (in `/Applications`, owned by `root:admin`, standard account) shows the
       reminder at most once per interval (set to 60 s) and never a password prompt; "Show in Finder" reveals the app.
 - [ ] 4. An archive with a bad EdDSA signature is rejected: change one byte of the zip on a test release, then the
       Sparkle log shows the signature failure and the app stays as it was.
-- [ ] 5. The updated app opens without right-click → Open.
-- [ ] 6. "Check for Updates…" in the menu bar starts a check and shows Sparkle's window.
-- [ ] 7. `scripts/release <version>-test1` publishes `Verborra.v<version>-test1.zip` and `appcast.xml` as a
+- [x] 5. The updated app opens without right-click → Open.
+- [x] 6. "Check for Updates…" in the menu bar starts a check and shows Sparkle's window.
+- [x] 7. `scripts/release <version>-test1` publishes `Verborra.v<version>-test1.zip` and `appcast.xml` as a
       prerelease (no CI workflow: releases are built on the owner's Mac, ADR-0005).
