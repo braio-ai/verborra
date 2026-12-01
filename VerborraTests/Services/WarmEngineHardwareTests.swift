@@ -63,4 +63,22 @@ final class WarmEngineHardwareTests: XCTestCase {
         // Task 4.7 gate: do not loosen; if it fails, option C needs its own plan.
         XCTAssertLessThanOrEqual(median, 200, "median installTap + prepare + start: \(Int(median)) ms")
     }
+
+    /// A9: a Bluetooth start records on its trigger engine when the rates match after the switch.
+    func testTriggerEngineRecords() async throws {
+        try XCTSkipUnless(hardwareEnabled, "set TEST_RUNNER_VERBORRA_AUDIO_HARDWARE=1")
+        guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
+            throw XCTSkip("no microphone access")
+        }
+        let host = AudioEngineHost()
+        let buffer = expectation(description: "first buffer")
+        buffer.assertForOverFulfill = false
+
+        _ = try await host.startBluetoothTrigger(deviceID: nil, generation: 1)
+        let result = try await host.start(deviceID: nil, generation: 1) { _, _ in buffer.fulfill() }
+        await fulfillment(of: [buffer], timeout: 1)
+        await host.stop()
+
+        XCTAssertTrue(result.timings.reusedTriggerEngine)
+    }
 }

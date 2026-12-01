@@ -326,6 +326,8 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
 
     /// Only touched on `queue`. `teardown` and `stop` never touch it.
     private var warm: WarmEngine?
+    /// Generation and device of the Bluetooth trigger engine in `engineBox` (only touched on `queue`).
+    private var trigger: (generation: UInt64, device: AudioDeviceID)?
     /// R3: set when a build turned this app's input on; nothing is built ahead until relaunch.
     private static let warmDisabled = ManagedAtomic<Bool>(false)
 
@@ -402,6 +404,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
             }
             self.engineBox.withLock { $0 = engine }
             self.engineGeneration = generation
+            self.trigger = (generation, resolved)
             return resolved
         }
     }
@@ -441,6 +444,9 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
     ) throws -> AudioHostStartResult {
         defer { setStep(.idle) }
+        if let reused = try startOnTrigger(generation: generation, onBuffer: onBuffer) {
+            return reused
+        }
         discardEngine()
 
         var timings = AudioSetupTimings()
@@ -548,6 +554,34 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         return AudioHostStartResult(
             timings: timings, nodeFormat: format, resolvedDevice: resolved,
             deviceName: CoreAudioQuery.name(resolved), isBluetooth: CoreAudioQuery.isBluetooth(resolved)
+        )
+    }
+
+    /// Issue #28 (A9): records on this generation's Bluetooth trigger engine when, after the profile switch, the
+    /// node rate equals the hardware rate; nil when there is none or the rates differ (the trigger is then dropped).
+    private func startOnTrigger(
+        generation: UInt64,
+        onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
+    ) throws -> AudioHostStartResult? {
+        guard let trigger, trigger.generation == generation, let engine = engineBox.withLock({ $0 }) else { return nil }
+        self.trigger = nil
+        engineBox.withLock { $0 = nil }
+        _ = VBRTryCatch { engine.stop() }
+
+        setStep(.readFormats)
+        let clock = ContinuousClock.now
+        var timings = AudioSetupTimings()
+        let hwRate = CoreAudioQuery.nominalSampleRate(trigger.device) ?? 0
+        timings.alignedClientFormat = Self.alignClientFormat(of: engine.inputNode, to: hwRate)
+        let format = engine.inputNode.outputFormat(forBus: 0)
+        timings.readFormatsMs = Self.ms(since: clock)
+        timings.nodeSampleRate = format.sampleRate
+        timings.hwSampleRate = hwRate
+        timings.channels = format.channelCount
+        guard format.channelCount > 0, format.sampleRate > 0, format.sampleRate == hwRate else { return nil }
+        timings.reusedTriggerEngine = true
+        return try startEngine(
+            engine, device: trigger.device, format: format, timings: timings, generation: generation, onBuffer: onBuffer
         )
     }
 
@@ -711,6 +745,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
     }
 
     private func discardEngine() {
+        trigger = nil
         guard let engine = engineBox.withLock({ $0 }) else { return }
         _ = VBRTryCatch {
             engine.inputNode.removeTap(onBus: 0)
