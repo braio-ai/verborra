@@ -112,4 +112,32 @@ final class LocalizationManagerTests: XCTestCase {
         XCTAssertEqual(unchanged.name, "My Prompt")
         XCTAssertEqual(unchanged.content, "My content")
     }
+
+    // MARK: - Issue #12: English by default
+
+    private func stringTable(_ table: String, localization: String) -> [String: String] {
+        guard let path = Bundle.main.path(forResource: table, ofType: "strings",
+                                          inDirectory: nil, forLocalization: localization),
+              let dict = NSDictionary(contentsOfFile: path) as? [String: String] else {
+            XCTFail("No compiled \(table).strings for \(localization)")
+            return [:]
+        }
+        return dict
+    }
+
+    private func hasCyrillic(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }
+    }
+
+    func testMicrophoneUsageDescription_englishSourceAndRussianTranslation() {
+        let key = "NSMicrophoneUsageDescription"
+        let english = "Verborra uses the microphone to record your voice and transcribe speech."
+        XCTAssertEqual(Bundle.main.infoDictionary?[key] as? String, english)
+
+        let enTable = stringTable("InfoPlist", localization: "en")
+        let ruTable = stringTable("InfoPlist", localization: "ru")
+        XCTAssertEqual(enTable[key], english)
+        XCTAssertTrue(hasCyrillic(ruTable[key] ?? ""), "ru InfoPlist.strings needs a Russian \(key)")
+        XCTAssertEqual(Set(enTable.keys), Set(ruTable.keys))
+    }
 }
