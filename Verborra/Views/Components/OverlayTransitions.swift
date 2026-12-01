@@ -54,8 +54,12 @@ struct OverlayShellContainer<Content: View>: View {
         let hide = motion.hide
         let morph = motion.morph
 
+        // Compact: the content stays still and the shell opens around it (board 2.3); chat: pinned to the
+        // bottom edge while the shell grows upward (board 2.4).
+        let alignment: Alignment = phase == .postProcessing ? .bottom : .center
+
         content()
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
             .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
             .overlayShell(fill, cornerRadius: corner)
             .animation(
@@ -63,12 +67,12 @@ struct OverlayShellContainer<Content: View>: View {
             )
             // Width and height run on different springs: that is the jelly. SwiftUI animates a view's geometry with
             // one animation, so each axis is its own animatable length.
-            .modifier(ShellAxisFrame(length: width, axis: .horizontal))
+            .modifier(ShellAxisFrame(length: width, axis: .horizontal, alignment: alignment))
             .animation(motion.animation(morph.width), value: phase)
             .animation(
                 presented ? motion.animation(appear.width) : motion.shrink(hide.widthDuration), value: presented
             )
-            .modifier(ShellAxisFrame(length: height, axis: .vertical))
+            .modifier(ShellAxisFrame(length: height, axis: .vertical, alignment: alignment))
             .animation(motion.animation(morph.height), value: phase)
             .animation(
                 presented ? motion.animation(appear.height) : motion.shrink(hide.heightDuration), value: presented
@@ -94,10 +98,7 @@ struct OverlayShellContainer<Content: View>: View {
                 value: presented
             )
             // The compact seed sits at the centre of the compact frame; the chat shrinks toward its bottom edge.
-            .offset(y: grown || phase == .postProcessing ? 0 : -(size.height - height) / 2)
-            .animation(
-                presented ? motion.animation(appear.height) : motion.shrink(hide.heightDuration), value: presented
-            )
+            .frame(height: size.height, alignment: alignment)
             .onChange(of: phase) { _, newPhase in
                 if newPhase == .postProcessing { morphCount += 1 }
             }
@@ -105,10 +106,11 @@ struct OverlayShellContainer<Content: View>: View {
 }
 
 /// One axis of the shell size; SwiftUI interpolates `length` itself, so the content, clip, glass and shadow are
-/// laid out at every in-between size, bottom-aligned.
+/// laid out at every in-between size.
 private struct ShellAxisFrame: ViewModifier, Animatable {
     var length: CGFloat
     let axis: Axis
+    let alignment: Alignment
 
     var animatableData: CGFloat {
         get { length }
@@ -117,7 +119,7 @@ private struct ShellAxisFrame: ViewModifier, Animatable {
 
     func body(content: Content) -> some View {
         content.frame(
-            width: axis == .horizontal ? length : nil, height: axis == .vertical ? length : nil, alignment: .bottom
+            width: axis == .horizontal ? length : nil, height: axis == .vertical ? length : nil, alignment: alignment
         )
     }
 }

@@ -120,18 +120,41 @@ final class OverlayShellRenderTests: XCTestCase {
         )
     }
 
+    /// Board 2.3: the compact content stays still and the shell opens around it, and closes around it on hide.
+    func testCompactContentStaysCentredThroughAppearAndHide() {
+        let model = ShellProbeModel(presented: false)
+        let recorder = MidYRecorder()
+        show(CompactContentProbe(model: model, recorder: recorder))
+        pump(0.3)
+        guard let start = recorder.values.last else { return XCTFail("nothing was laid out") }
+
+        model.presented = true
+        pump(1.5)
+        model.presented = false
+        pump(1.0)
+
+        let values = recorder.values
+        XCTAssertGreaterThan(values.count, 1, "the content was laid out")
+        let drift = values.map { abs($0 - start) }.max() ?? 0
+        XCTAssertLessThanOrEqual(drift, 1, "the content's centre does not move")
+    }
+
     private func host(_ model: ShellProbeModel) -> ShapeRecorder {
         let recorder = ShapeRecorder()
+        show(ShellProbe(model: model, recorder: recorder))
+        return recorder
+    }
+
+    private func show(_ view: some View) {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 800, height: 800),
             styleMask: [.borderless], backing: .buffered, defer: false
         )
-        window.contentView = NSHostingView(rootView: ShellProbe(model: model, recorder: recorder))
+        window.contentView = NSHostingView(rootView: view)
         window.alphaValue = 0.02
         window.ignoresMouseEvents = true
         window.orderFrontRegardless()
         self.window = window
-        return recorder
     }
 
     private func pump(_ seconds: TimeInterval) {
@@ -163,6 +186,34 @@ private struct ShellProbe: View {
         }
         .padding(OverlayLayout.canvasMargin)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+}
+
+private struct CompactContentProbe: View {
+    let model: ShellProbeModel
+    let recorder: MidYRecorder
+
+    var body: some View {
+        let size = OverlayLayout.compactSize
+        OverlayShellContainer(
+            size: size, presented: model.presented, phase: .preProcessing, motion: .standard,
+            fill: .glass(tintOpacity: 0.4)
+        ) {
+            Color.blue
+                .frame(width: size.width, height: size.height)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY } action: { recorder.record($0) }
+        }
+        .padding(OverlayLayout.canvasMargin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+}
+
+/// The content's vertical centre in the window at every layout pass.
+private final class MidYRecorder {
+    private(set) var values: [CGFloat] = []
+
+    func record(_ value: CGFloat) {
+        values.append(value)
     }
 }
 
