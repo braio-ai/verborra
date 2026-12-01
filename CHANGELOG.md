@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Automatic updates: Verborra checks for a new version once a day and installs a signed update on its own.
+- Automatic updates: Verborra checks GitHub for a new version once a day and installs a signed update on its own.
 - Use **Check for Updates…** in the menu bar to check now, or turn the daily check off in **Settings › General**.
 - If you cannot change the folder Verborra is in, it reminds you about an update once a week instead of asking for a password.
 
