@@ -27,21 +27,21 @@ final class OverlayPresentationTests: XCTestCase {
             Row(id: "E2", error: .microphonePermissionDenied, symbol: "mic.slash",
                 hint: l10n.string("error.micPermissionDenied"), action: .openMicrophonePrivacy, tintsMicrophone: true,
                 chatAction: .openMicrophonePrivacy),
-            Row(id: "E3", error: .networkUnavailable, symbol: "exclamationmark",
+            Row(id: "E3", error: .networkUnavailable, symbol: "exclamationmark.circle",
                 hint: l10n.string("overlay.notice.noConnection.hint"), action: .retry, tintsMicrophone: false,
                 chatAction: .dismiss, chatHint: .some(nil)),
             Row(id: "E4", error: .apiKeyNotConfigured, symbol: "key.slash",
                 hint: l10n.string("error.apiKeyNotConfigured"), action: .openSettings, tintsMicrophone: false,
                 chatAction: .openSettings),
-            Row(id: "E5", error: .modelUnavailable(modelName: "gpt-x", kind: .text), symbol: "exclamationmark",
+            Row(id: "E5", error: .modelUnavailable(modelName: "gpt-x", kind: .text), symbol: "exclamationmark.circle",
                 hint: l10n.string("error.modelUnavailable.text", args: "gpt-x"), action: .openSettings,
                 tintsMicrophone: false, chatAction: .openSettings),
-            Row(id: "E5", error: .modelUnavailable(modelName: "whisper-x", kind: .speechToText), symbol: "exclamationmark",
+            Row(id: "E5", error: .modelUnavailable(modelName: "whisper-x", kind: .speechToText), symbol: "exclamationmark.circle",
                 hint: l10n.string("error.modelUnavailable.stt", args: "whisper-x"), action: .openSettings,
                 tintsMicrophone: false, chatAction: .openSettings),
-            Row(id: "E6", error: .transcriptionFailed("Bad audio"), symbol: "exclamationmark",
+            Row(id: "E6", error: .transcriptionFailed("Bad audio"), symbol: "exclamationmark.circle",
                 hint: "Bad audio", action: .retry, tintsMicrophone: false, chatAction: .dismiss),
-            Row(id: "E7", error: .formattingFailed("Bad reply"), symbol: "exclamationmark",
+            Row(id: "E7", error: .formattingFailed("Bad reply"), symbol: "exclamationmark.circle",
                 hint: "Bad reply", action: .retry, tintsMicrophone: false, chatAction: .dismiss),
             Row(id: "E8", error: .silenceDetected, symbol: "waveform.slash",
                 hint: nil, action: .retry, tintsMicrophone: false, chatAction: .dismiss),
@@ -62,17 +62,17 @@ final class OverlayPresentationTests: XCTestCase {
                 hint: nil, action: .retry, tintsMicrophone: false, chatAction: .dismiss),
             Row(id: "E14", error: .deviceNotResponding, symbol: "mic.slash",
                 hint: nil, action: .retry, tintsMicrophone: false, chatAction: .dismiss),
-            Row(id: "E15", error: .fileSizeLimitReached, symbol: "exclamationmark",
+            Row(id: "E15", error: .fileSizeLimitReached, symbol: "exclamationmark.circle",
                 hint: l10n.string("overlay.notice.tooLarge.hint"), action: nil, tintsMicrophone: false,
                 chatAction: .dismiss),
-            Row(id: "E16", error: .recordingTooLong, symbol: "exclamationmark",
+            Row(id: "E16", error: .recordingTooLong, symbol: "exclamationmark.circle",
                 hint: nil, action: nil, tintsMicrophone: false, chatAction: .dismiss),
-            Row(id: "E17", error: .notRecording, symbol: "exclamationmark",
+            Row(id: "E17", error: .notRecording, symbol: "exclamationmark.circle",
                 hint: nil, action: .retry, tintsMicrophone: false, chatAction: .dismiss),
             Row(id: "E18", error: .accessibilityNotGranted, symbol: "accessibility",
                 hint: copied, action: .openAccessibilityPrivacy, tintsMicrophone: false,
                 chatAction: .openAccessibilityPrivacy),
-            Row(id: "E19", error: .pasteTargetUnavailable, symbol: "exclamationmark",
+            Row(id: "E19", error: .pasteTargetUnavailable, symbol: "exclamationmark.circle",
                 hint: copied, action: .dismiss, tintsMicrophone: false, chatAction: .dismiss)
         ]
     }
@@ -126,7 +126,7 @@ final class OverlayPresentationTests: XCTestCase {
                 .actionTitle
         }
         XCTAssertEqual(title(.openSettings), l10n.string("recording.noMicAccess.openSettings"))
-        XCTAssertEqual(title(.openMicrophonePrivacy), l10n.string("recording.error.openSystemSettings"))
+        XCTAssertEqual(title(.openMicrophonePrivacy), l10n.string("recording.noMicAccess.openSettings"))
         XCTAssertEqual(title(.openAccessibilityPrivacy), l10n.string("recording.error.openSystemSettings"))
         XCTAssertEqual(title(.retry), l10n.string("recording.error.retry"))
         XCTAssertEqual(title(.dismiss), l10n.string("overlay.notice.ok"))

@@ -171,7 +171,7 @@ struct OverlayNoticeRow: View {
         let palette = OverlayPalette(colorScheme)
         HStack(spacing: 12) {
             Image(systemName: notice.symbol)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: notice.symbol == "exclamationmark.circle" ? 14 : 16, weight: .semibold))
                 .foregroundStyle(palette.warning)
                 .frame(width: 32, height: 32)
                 .background(palette.warningFill, in: Circle())
@@ -203,11 +203,14 @@ struct OverlayNoticeRow: View {
                     Text(title)
                         .font(.system(size: 12.5, weight: .semibold))
                         .lineLimit(1)
-                        .fixedSize()
+                        .truncationMode(.tail)
                         .padding(.horizontal, 12)
                         .frame(height: 28)
                 }
                 .buttonStyle(OverlayPillButtonStyle(kind: .notice))
+                // Up to 160 pt first, then the title and hint take the rest; a longer label truncates.
+                .frame(maxWidth: 160)
+                .layoutPriority(1)
             }
         }
         .padding(.leading, 16)

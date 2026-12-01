@@ -215,6 +215,8 @@ extension View {
 
 enum OverlayPillKind {
     case neutral
+    /// The neutral fill with secondary text: Start while a notice shows (board 2.2).
+    case muted
     case softGreen
     case softRed
     case notice
@@ -227,6 +229,10 @@ struct OverlayPillBackground: ViewModifier {
     var isPressed = false
     /// Orange text for the microphone pill when the permission is missing (E1, E2).
     var warns = false
+    /// The 0.5 pt ring of a soft pill; only the chat's bottom bar has it (board 3.2).
+    var ringed = false
+    /// False keeps a disabled pill at full opacity: the native menus while a recording starts or is processed.
+    var dimsWhenDisabled = true
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.overlayMotion) private var motion
@@ -244,14 +250,14 @@ struct OverlayPillBackground: ViewModifier {
                 }
             }
             .contentShape(Capsule())
-            .opacity(isEnabled ? 1 : 0.4)
+            .opacity(isEnabled || !dimsWhenDisabled ? 1 : 0.4)
             .onHover { isHovered = $0 }
             .animation(.easeOut(duration: motion.press.hoverFade), value: active)
     }
 
     private func fill(_ palette: OverlayPalette, active: Bool) -> Color {
         switch kind {
-        case .neutral: return isPressed ? palette.pillPress : active ? palette.pillHover : palette.pill
+        case .neutral, .muted: return isPressed ? palette.pillPress : active ? palette.pillHover : palette.pill
         case .notice: return isPressed ? palette.pillPress : active ? palette.pillHover : palette.noticeButton
         case .softGreen: return active || isPressed ? palette.softGreenHover : palette.softGreen
         case .softRed: return active || isPressed ? palette.softRedHover : palette.softRed
@@ -261,16 +267,18 @@ struct OverlayPillBackground: ViewModifier {
     private func foreground(_ palette: OverlayPalette) -> Color {
         switch kind {
         case .neutral, .notice: return palette.text
+        case .muted: return palette.secondaryText
         case .softGreen: return palette.softGreenText
         case .softRed: return palette.softRedText
         }
     }
 
     private func ring(_ palette: OverlayPalette) -> Color? {
+        guard ringed else { return nil }
         switch kind {
         case .softGreen: return palette.softGreenRing
         case .softRed: return palette.softRedRing
-        case .neutral, .notice: return nil
+        case .neutral, .muted, .notice: return nil
         }
     }
 }
@@ -278,28 +286,41 @@ struct OverlayPillBackground: ViewModifier {
 /// Hover and press for capsule buttons: darker fill and scale 0.92 in 0.1 s on press.
 struct OverlayPillButtonStyle: ButtonStyle {
     let kind: OverlayPillKind
+    var ringed = false
 
     func makeBody(configuration: Configuration) -> some View {
-        PressedPill(configuration: configuration, kind: kind)
+        PressedPill(configuration: configuration, kind: kind, ringed: ringed)
     }
 
     private struct PressedPill: View {
         let configuration: Configuration
         let kind: OverlayPillKind
+        let ringed: Bool
         @Environment(\.overlayMotion) private var motion
 
         var body: some View {
             configuration.label
-                .modifier(OverlayPillBackground(kind: kind, isPressed: configuration.isPressed))
+                .modifier(OverlayPillBackground(kind: kind, isPressed: configuration.isPressed, ringed: ringed))
                 .scaleEffect(configuration.isPressed ? motion.press.scale : 1)
                 .animation(.easeOut(duration: motion.press.duration), value: configuration.isPressed)
         }
     }
 }
 
+/// The native menu pills: like the plain style, but a disabled menu keeps its label at full opacity (board 2.2).
+/// The menu itself stays disabled: it does not open and VoiceOver reports it as dimmed.
+struct OverlayMenuPillStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        // The plain style's press: the label at 0.75.
+        configuration.label.opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
 extension View {
-    func overlayPill(_ kind: OverlayPillKind = .neutral, warns: Bool = false) -> some View {
-        modifier(OverlayPillBackground(kind: kind, warns: warns))
+    func overlayPill(
+        _ kind: OverlayPillKind = .neutral, warns: Bool = false, dimsWhenDisabled: Bool = true
+    ) -> some View {
+        modifier(OverlayPillBackground(kind: kind, warns: warns, dimsWhenDisabled: dimsWhenDisabled))
     }
 }
 

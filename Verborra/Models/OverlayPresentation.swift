@@ -25,8 +25,9 @@ struct OverlayNotice: Equatable {
 
     var actionTitle: String? {
         switch action {
-        case .openSettings: return l10n.string("recording.noMicAccess.openSettings")
-        case .openMicrophonePrivacy, .openAccessibilityPrivacy: return l10n.string("recording.error.openSystemSettings")
+        // Short labels for the 140 pt action; Accessibility keeps the full "System Settings".
+        case .openSettings, .openMicrophonePrivacy: return l10n.string("recording.noMicAccess.openSettings")
+        case .openAccessibilityPrivacy: return l10n.string("recording.error.openSystemSettings")
         case .retry: return l10n.string("recording.error.retry")
         case .dismiss: return l10n.string("overlay.notice.ok")
         case nil: return nil
@@ -95,17 +96,17 @@ struct OverlayNotice: Equatable {
             return Spec("mic.slash", text("recording.noMicAccess.title"), text("error.micPermissionDenied"),
                     .openMicrophonePrivacy)
         case .networkUnavailable:
-            return Spec("exclamationmark", text("overlay.notice.noConnection.title"),
+            return Spec("exclamationmark.circle", text("overlay.notice.noConnection.title"),
                     text("overlay.notice.noConnection.hint"), .retry)
         case .apiKeyNotConfigured:
             return Spec("key.slash", text("overlay.notice.noApiKey.title"), text("error.apiKeyNotConfigured"), .openSettings)
         case .modelUnavailable:
-            return Spec("exclamationmark", text("overlay.notice.modelUnavailable.title"), error.errorDescription,
+            return Spec("exclamationmark.circle", text("overlay.notice.modelUnavailable.title"), error.errorDescription,
                     .openSettings)
         case .transcriptionFailed(let message):
-            return Spec("exclamationmark", text("overlay.notice.transcriptionFailed.title"), message, .retry)
+            return Spec("exclamationmark.circle", text("overlay.notice.transcriptionFailed.title"), message, .retry)
         case .formattingFailed(let message):
-            return Spec("exclamationmark", text("overlay.notice.formattingFailed.title"), message, .retry)
+            return Spec("exclamationmark.circle", text("overlay.notice.formattingFailed.title"), message, .retry)
         case .silenceDetected, .emptyTranscription:
             return Spec("waveform.slash", text("overlay.notice.noSpeech.title"), nil, .retry)
         case .recordingStartFailed(let reason, let deviceName):
@@ -123,16 +124,16 @@ struct OverlayNotice: Equatable {
             return Spec("mic.slash", text("error.deviceNotResponding"), nil, .retry)
         case .fileSizeLimitReached:
             // No retry: it would send the same file; Start below begins a new recording.
-            return Spec("exclamationmark", text("overlay.notice.tooLarge.title"), text("overlay.notice.tooLarge.hint"), nil)
+            return Spec("exclamationmark.circle", text("overlay.notice.tooLarge.title"), text("overlay.notice.tooLarge.hint"), nil)
         case .recordingTooLong:
-            return Spec("exclamationmark", text("error.recordingTooLong"), nil, nil)
+            return Spec("exclamationmark.circle", text("error.recordingTooLong"), nil, nil)
         case .notRecording:
-            return Spec("exclamationmark", text("error.notRecording"), nil, .retry)
+            return Spec("exclamationmark.circle", text("error.notRecording"), nil, .retry)
         case .accessibilityNotGranted:
             return Spec("accessibility", text("overlay.notice.noAccessibility.title"), text("overlay.notice.copied.hint"),
                     .openAccessibilityPrivacy)
         case .pasteTargetUnavailable:
-            return Spec("exclamationmark", text("overlay.notice.targetUnavailable.title"),
+            return Spec("exclamationmark.circle", text("overlay.notice.targetUnavailable.title"),
                     text("overlay.notice.copied.hint"), .dismiss)
         }
     }

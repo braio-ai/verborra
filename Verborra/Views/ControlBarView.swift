@@ -116,10 +116,10 @@ struct ControlBarView: View {
             .frame(height: 28)
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(OverlayMenuPillStyle())
         .menuIndicator(.hidden)
         .fixedSize()
-        .overlayPill(warns: microphoneWarns)
+        .overlayPill(warns: microphoneWarns, dimsWhenDisabled: false)
         .disabled(isProcessing || isStarting || isSwitching)
         .overlayJelly(trigger: manager.selectedDevice?.uid, motion: motion)
         .overlayTooltip(isSwitching ? name : l10n.string("overlay.control.microphone"), keycaps: ["1"], alignment: .leading)
@@ -206,10 +206,10 @@ struct ControlBarView: View {
             .frame(height: 28)
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(OverlayMenuPillStyle())
         .menuIndicator(.hidden)
         .fixedSize()
-        .overlayPill()
+        .overlayPill(dimsWhenDisabled: false)
         .disabled(isProcessing || isStarting)
         .overlayJelly(trigger: code, motion: motion)
         .overlayTooltip(l10n.string("overlay.control.language"), keycaps: ["2"])
@@ -264,9 +264,9 @@ struct ControlBarView: View {
             .frame(height: 28)
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(OverlayMenuPillStyle())
         .menuIndicator(.hidden)
-        .overlayPill()
+        .overlayPill(dimsWhenDisabled: false)
         .disabled(isProcessing || isStarting)
         .overlayJelly(trigger: prompt.id, motion: motion)
         .overlayTooltip(l10n.string("overlay.control.prompt"), keycaps: ["3"])
@@ -327,6 +327,14 @@ struct ControlBarView: View {
 
     // MARK: - Primary action
 
+    private var status: OverlayStatus {
+        OverlayStatus.resolve(
+            state: recordingState,
+            microphoneGranted: permissionManager.microphoneStatus == .granted,
+            phase: windowPhase
+        )
+    }
+
     private var primaryAction: OverlayPrimaryAction {
         OverlayPrimaryAction.resolve(
             phase: windowPhase,
@@ -338,7 +346,7 @@ struct ControlBarView: View {
         )
     }
 
-    private enum PrimaryIcon { case play, stop, spinner, none }
+    private enum PrimaryIcon { case play, stop, dot, spinner, none }
 
     private struct PrimaryLook {
         let key: String
@@ -358,7 +366,10 @@ struct ControlBarView: View {
         let resume = l10n.string("overlay.control.continue")
         switch primaryAction {
         case .start(let enabled):
-            return PrimaryLook(key: "start", kind: .softGreen, icon: .play, title: start,
+            // A notice in the top row: Start stays, quiet, with a grey dot (board 2.2).
+            let quiet = if case .notice = status { true } else { false }
+            return PrimaryLook(key: quiet ? "start.notice" : "start", kind: quiet ? .muted : .softGreen,
+                               icon: quiet ? .dot : .play, title: start,
                                tooltip: l10n.string("overlay.tip.start"), keycaps: globalKeycaps,
                                spoken: spokenGlobalShortcut, isEnabled: enabled)
         case .done:
@@ -411,6 +422,8 @@ struct ControlBarView: View {
                         Image(systemName: "play.fill").font(.system(size: 11))
                     case .stop:
                         RoundedRectangle(cornerRadius: 2).frame(width: 8, height: 8)
+                    case .dot:
+                        Circle().frame(width: 8, height: 8)
                     case .spinner:
                         ProgressView().controlSize(.mini)
                     case .none:
@@ -428,7 +441,8 @@ struct ControlBarView: View {
             .padding(.trailing, 12)
             .frame(height: 28)
         }
-        .buttonStyle(OverlayPillButtonStyle(kind: look.kind))
+        // Only the chat's bottom bar rings the soft pill (board 3.2).
+        .buttonStyle(OverlayPillButtonStyle(kind: look.kind, ringed: windowPhase == .postProcessing))
         .disabled(!look.isEnabled)
         .animation(motion.easeOut(motion.press.hoverFade), value: look.key)
         .overlayJelly(trigger: look.key, motion: motion)
