@@ -199,6 +199,10 @@ final class RecordingViewModel {
             }
         }
 
+        self.audioDeviceManager.onInputConfigurationChanged = { [weak self] in
+            self?.prewarmMicrophone()
+        }
+
         self.audioDeviceManager.onBluetoothSwitchComplete = { _ in
             // BT switch done — if recording was pending restart, start now
             // (handled by switchAudioDevice flow)
@@ -1140,6 +1144,11 @@ final class RecordingViewModel {
         didConsumeFirstVoiceTurn = false
         state = .idle
         logUserAction.info("Processing cancelled", metadata: ["stage": stage])
+    }
+
+    /// Issue #28 (ADR-0006): asks the capture to build the next engine ahead for the Settings microphone.
+    func prewarmMicrophone() {
+        audioCaptureService.prewarm(deviceID: resolveDeviceIDForCapture(uid: settings.selectedAudioDeviceUID))
     }
 
     /// Cancel while transcribing or formatting (issue #28, R5): drops the recording and starts a new one at once.

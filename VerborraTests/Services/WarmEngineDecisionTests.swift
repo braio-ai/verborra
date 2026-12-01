@@ -1,0 +1,59 @@
+import CoreAudio
+import Testing
+@testable import Verborra
+
+// MARK: - WarmEngineDecisionTests (issue #28, A7, A8, ADR-0006)
+
+/// When the engine built ahead may record, when none may be built, and when a build opened the input.
+struct WarmEngineDecisionTests {
+    private static let builtIn: AudioDeviceID = 80
+    private static let usb: AudioDeviceID = 90
+
+    private static func facts(
+        requested: AudioDeviceID? = nil,
+        builtFor: AudioDeviceID? = nil,
+        deviceAtBuild: AudioDeviceID = builtIn,
+        deviceNow: AudioDeviceID? = builtIn,
+        nodeRate: Double = 48000,
+        hardwareRate: Double = 48000,
+        configurationChanged: Bool = false
+    ) -> WarmFacts {
+        WarmFacts(
+            requested: requested, builtFor: builtFor, deviceAtBuild: deviceAtBuild, deviceNow: deviceNow,
+            nodeRate: nodeRate, hardwareRate: hardwareRate, configurationChanged: configurationChanged
+        )
+    }
+
+    @Test func allChecksHoldUsesTheEngine() {
+        #expect(AudioEngineHost.canUseWarm(Self.facts()))
+        #expect(AudioEngineHost.canUseWarm(Self.facts(requested: Self.usb, builtFor: Self.usb)))
+    }
+
+    @Test(arguments: [
+        facts(requested: usb),                        // other device
+        facts(builtFor: usb),                          // built for another device
+        facts(deviceNow: usb),                         // default input changed
+        facts(deviceNow: nil),                         // no default input now
+        facts(configurationChanged: true),             // configuration change posted
+        facts(nodeRate: 44100),                        // stale node
+        facts(nodeRate: 0, hardwareRate: 0)            // no format
+    ])
+    func anyFailedCheckRejectsTheEngine(_ facts: WarmFacts) {
+        #expect(!AudioEngineHost.canUseWarm(facts))
+    }
+
+    @Test func skipReasonsInPriorityOrder() {
+        #expect(AudioEngineHost.prewarmSkip(isBluetooth: true, hasInput: false, engineActive: true, disabled: true) == .bluetooth)
+        #expect(AudioEngineHost.prewarmSkip(isBluetooth: false, hasInput: false, engineActive: true, disabled: true) == .noInputDevice)
+        #expect(AudioEngineHost.prewarmSkip(isBluetooth: false, hasInput: true, engineActive: true, disabled: true) == .engineActive)
+        #expect(AudioEngineHost.prewarmSkip(isBluetooth: false, hasInput: true, engineActive: false, disabled: true) == .disabled)
+        #expect(AudioEngineHost.prewarmSkip(isBluetooth: false, hasInput: true, engineActive: false, disabled: false) == nil)
+    }
+
+    @Test func onlyARisingInputCountsAsOpened() {
+        #expect(AudioEngineHost.buildOpenedInput(runningBefore: false, runningAfter: true))
+        #expect(!AudioEngineHost.buildOpenedInput(runningBefore: false, runningAfter: false))
+        #expect(!AudioEngineHost.buildOpenedInput(runningBefore: true, runningAfter: true))
+        #expect(!AudioEngineHost.buildOpenedInput(runningBefore: true, runningAfter: false))
+    }
+}

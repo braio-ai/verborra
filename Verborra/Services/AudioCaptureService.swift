@@ -64,6 +64,9 @@ protocol AudioCaptureServiceProtocol: AnyObject {
     func resetRecording()
     func updateLevelsFromAtomic()
     func availableInputDevices() -> [(id: String, name: String)]
+    /// Issue #28 (ADR-0006): the Settings microphone to build the next engine for, ahead of the shortcut
+    /// (nil = system default). Builds now when idle, and again after every recording, cancel and failed start.
+    func prewarm(deviceID: String?)
 }
 
 extension AudioCaptureServiceProtocol {
@@ -113,6 +116,10 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     private let targetSampleRate: Double = 16000
     private var currentDeviceName: String?
     private var currentDeviceIDForRecording: String?
+    /// Issue #28: the Settings microphone of the last `prewarm(deviceID:)`; set once a build was asked for.
+    private var warmDeviceID: String??
+    /// Start calls still running; nothing is built ahead while one runs.
+    private var startsInFlight = 0
 
     // MARK: - Device format monitoring
 
@@ -187,15 +194,21 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     /// runs before the next start on the same serial queue and stop/start never overlap (FR-050).
     /// A host whose call timed out is abandoned and replaced.
     func prepareHostForStart() {
-        if hostTimedOut.load(ordering: .acquiring) {
-            logEngine.info("Audio host abandoned after timeout", metadata: [
-                "step": host.currentStep.name
-            ])
-            host = hostFactory()
-            hostTimedOut.store(false, ordering: .releasing)
-        } else {
+        if !replaceHostIfTimedOut() {
             host.teardown(generation: nil)
         }
+    }
+
+    /// Abandons a host whose call timed out; returns `true` when it did.
+    @discardableResult
+    private func replaceHostIfTimedOut() -> Bool {
+        guard hostTimedOut.load(ordering: .acquiring) else { return false }
+        logEngine.info("Audio host abandoned after timeout", metadata: [
+            "step": host.currentStep.name
+        ])
+        host = hostFactory()
+        hostTimedOut.store(false, ordering: .releasing)
+        return true
     }
 
     /// Marks the current host as stuck; called from the timeout paths.
@@ -235,6 +248,12 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             "maxDuration": "\(maxDuration.timeInterval)s",
             "awaitBluetoothSwitch": "\(awaitBluetoothSwitch)"
         ])
+
+        startsInFlight += 1
+        defer {
+            startsInFlight -= 1
+            rebuildWarmEngine()
+        }
 
         // Permission check
         let micStatus = microphoneStatus()
@@ -290,9 +309,10 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
             let result = try await startHost(deviceID: audioDeviceID, generation: gen, setupTimeout: timeouts.setup)
             timings = result.timings
+            logWarmStartFailure(timings)
             try checkGeneration(gen)
             lastStart = StartInfo(
-                usedWarmEngine: false,
+                usedWarmEngine: result.timings.usedWarmEngine,
                 isBluetooth: result.isBluetooth,
                 engineStartUptimeNs: result.timings.engineStartUptimeNs
             )
@@ -316,6 +336,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             case let failure as AudioSetupFailure:
                 setupError = failure.error
                 timings = failure.timings
+                logWarmStartFailure(timings)
             case let failure as AudioSetupError:
                 setupError = failure
             case is CancellationError:
@@ -374,6 +395,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         stopFileWriting()
         ringBuffer.reset()
         accumulatedBuffers.removeAll()
+        rebuildWarmEngine()
     }
 
     // MARK: - Private: start helpers (spec 015)
@@ -459,7 +481,10 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             "hwSampleRate": "\(timings.hwSampleRate)",
             "channels": "\(timings.channels)",
             "recreatedForStaleNode": "\(timings.recreatedForStaleNode)",
-            "alignedClientFormat": "\(timings.alignedClientFormat)"
+            "alignedClientFormat": "\(timings.alignedClientFormat)",
+            "warm": "\(timings.usedWarmEngine)",
+            "warmFallback": timings.warmFallback,
+            "reusedTrigger": "\(timings.reusedTriggerEngine)"
         ])
     }
 
@@ -487,6 +512,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         stopFileWriting()
         await host.stop()
         audioLevel = 0
+        rebuildWarmEngine()
 
         // T011: Combine accumulated + remaining from ring buffer
         let remaining = ringBuffer.readAll()
@@ -534,6 +560,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         audioLevel = 0
         currentDuration = 0
         recordingStartTime = nil
+        rebuildWarmEngine()
     }
 
     // MARK: - updateLevelsFromAtomic (T013, T013a, T013b)
@@ -600,6 +627,76 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             // Simple heuristic: if engine stopped, it's likely a disconnect
             onDeviceError?(name, .disconnected)
         }
+    }
+
+    // MARK: - Engine built ahead (issue #28, ADR-0006)
+
+    func prewarm(deviceID: String?) {
+        warmDeviceID = .some(deviceID)
+        rebuildWarmEngine()
+    }
+
+    /// Builds the next engine ahead on the host queue when idle: never while recording or while a start runs,
+    /// and never without microphone access. The host decides whether to keep, skip or build.
+    private func rebuildWarmEngine() {
+        guard let deviceID = warmDeviceID, startsInFlight == 0, !_isRecording.load(ordering: .acquiring) else { return }
+        guard microphoneStatus() == .granted else {
+            logWarm(.skipped(.noPermission))
+            return
+        }
+        replaceHostIfTimedOut()
+        let host = self.host
+        let audioDeviceID = deviceID.flatMap { AudioDeviceID($0) }
+        Task { @MainActor [weak self] in
+            let outcome = await host.prewarm(deviceID: audioDeviceID)
+            self?.logWarm(outcome)
+        }
+    }
+
+    /// One INFO `Warm engine` entry per outcome; ERROR when the build failed or opened the input.
+    private func logWarm(_ outcome: WarmOutcome) {
+        var metadata = ["outcome": "", "reason": "", "buildMs": ""]
+        switch outcome {
+        case .built(let ms):
+            metadata["outcome"] = "built"
+            metadata["buildMs"] = String(format: "%.1f", ms)
+        case .kept:
+            metadata["outcome"] = "kept"
+        case .skipped(let reason):
+            metadata["outcome"] = "skipped"
+            metadata["reason"] = reason.rawValue
+        case .failed(let failure):
+            metadata["outcome"] = "failed"
+            metadata["reason"] = failure
+        case .openedInput:
+            metadata["outcome"] = "openedInput"
+        }
+        logEngine.info("Warm engine", metadata: metadata)
+        switch outcome {
+        case .failed(let failure):
+            logEngine.error("Warm engine build failed", parameters: Self.stepAndReason(failure), errorCode: "warmEngineBuildFailed")
+        case .openedInput:
+            logEngine.error(
+                "Warm engine opened the microphone; building ahead is off until relaunch",
+                errorCode: "warmEngineOpenedInput"
+            )
+        default:
+            break
+        }
+    }
+
+    /// ERROR for an exception or start error on the engine built ahead; the attempt went on with a fresh engine.
+    private func logWarmStartFailure(_ timings: AudioSetupTimings) {
+        guard !timings.warmFailure.isEmpty else { return }
+        var parameters = Self.stepAndReason(timings.warmFailure)
+        parameters["deviceID"] = currentDeviceIDForRecording ?? "default"
+        logEngine.error("Warm engine start failed", parameters: parameters, errorCode: "warmEngineStartFailed")
+    }
+
+    /// Splits "step: reason".
+    private static func stepAndReason(_ failure: String) -> [String: String] {
+        guard let colon = failure.range(of: ": ") else { return ["step": "", "reason": failure] }
+        return ["step": String(failure[..<colon.lowerBound]), "reason": String(failure[colon.upperBound...])]
     }
 
     // MARK: - Device Enumeration

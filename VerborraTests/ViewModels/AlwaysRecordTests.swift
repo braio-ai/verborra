@@ -156,4 +156,40 @@ final class AlwaysRecordTests: XCTestCase {
         XCTAssertTrue(mockAudio.startRecordingCalled)
         XCTAssertEqual(transcription.calls, 1)
     }
+
+    // MARK: - Engine built ahead (A7)
+
+    /// Every input change asks for a build, always for the microphone chosen in Settings.
+    func testInputChangesRequestABuild() {
+        let savedUID = UserDefaults.standard.object(forKey: "selectedAudioDeviceUID")
+        defer { UserDefaults.standard.set(savedUID, forKey: "selectedAudioDeviceUID") }
+        let audio = MockAudioCaptureService()
+        let keychain = MockKeychainService()
+        let settings = AppSettings(keychainService: keychain)
+        settings.selectedAudioDeviceUID = "USBMicUID"
+        let provider = MockAudioDeviceProvider()
+        provider.mockDevices = [
+            AudioDevice(uid: "USBMicUID", name: "USB Mic", audioDeviceID: 200, transportType: .usb, isSystemDefault: false)
+        ]
+        let manager = AudioDeviceManager(provider: provider, settings: settings)
+        let model = RecordingViewModel(
+            audioCaptureService: audio,
+            transcriptionService: MockTranscriptionService(),
+            formattingService: MockFormattingService(),
+            pasteService: MockPasteService(),
+            settings: settings,
+            promptsStore: PromptsStore(fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("test-prompts-\(UUID().uuidString).json")),
+            audioDeviceManager: manager
+        )
+        // A session pick in the window is not a Settings choice and asks for nothing.
+        manager.selectDeviceForSession(uid: "")
+
+        provider.deviceListChangeHandler?()
+        provider.defaultInputChangeHandler?()
+        manager.selectDevice(uid: "USBMicUID")
+        model.prewarmMicrophone()
+
+        XCTAssertEqual(audio.prewarmDeviceIDs, ["200", "200", "200", "200"])
+    }
 }

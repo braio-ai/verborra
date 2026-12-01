@@ -34,6 +34,9 @@ final class AudioDeviceManager {
     /// Called when the system default input device changes while "System Default" is selected.
     var onDefaultDeviceChanged: (() -> Void)?
 
+    /// Issue #28: the device list, the default input or the Settings microphone changed.
+    var onInputConfigurationChanged: (() -> Void)?
+
     // MARK: - Private
 
     private let provider: AudioDeviceProviding
@@ -109,6 +112,7 @@ final class AudioDeviceManager {
         if target.transportType.isBluetooth && !target.isSystemDefaultEntry {
             startBluetoothPreparation(for: target, context: .deviceSwitch)
         }
+        onInputConfigurationChanged?()
     }
 
     /// Select a device for the current session only — does NOT write to settings.
@@ -256,12 +260,14 @@ final class AudioDeviceManager {
         } else {
             selectedDevice = devices.first
         }
+        onInputConfigurationChanged?()
     }
 
     // MARK: - Default Input Changed (FR-028)
 
     private func handleDefaultInputChanged() {
         refreshDeviceList()
+        onInputConfigurationChanged?()
 
         // Only act if "System Default" is selected
         guard let selected = selectedDevice, selected.isSystemDefaultEntry else { return }

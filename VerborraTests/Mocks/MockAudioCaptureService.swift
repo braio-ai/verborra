@@ -107,6 +107,13 @@ final class MockAudioCaptureService: AudioCaptureServiceProtocol {
         updateLevelsCalled = true
     }
 
+    /// Device of each `prewarm(deviceID:)` call (issue #28).
+    private(set) var prewarmDeviceIDs: [String?] = []
+
+    func prewarm(deviceID: String?) {
+        prewarmDeviceIDs.append(deviceID)
+    }
+
     func availableInputDevices() -> [(id: String, name: String)] {
         [("1", "Built-in Microphone"), ("2", "AirPods")]
     }
