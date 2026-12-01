@@ -60,7 +60,7 @@ final class OverlayPanel: NSPanel {
 
     private static let mouseEventTypes: Set<NSEvent.EventType> = [
         .leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .rightMouseUp, .rightMouseDragged,
-        .otherMouseDown, .otherMouseUp, .otherMouseDragged, .mouseMoved, .mouseEntered, .mouseExited, .scrollWheel,
+        .otherMouseDown, .otherMouseUp, .otherMouseDragged, .mouseMoved, .mouseEntered, .mouseExited, .scrollWheel
     ]
 
     override var canBecomeKey: Bool { true }

@@ -335,7 +335,7 @@ final class OverlayPanelInputTests: XCTestCase {
         let margins = [
             ("left", CGPoint(x: shell.minX - 10, y: shell.midY)),
             ("above", CGPoint(x: shell.midX, y: shell.maxY + 10)),
-            ("below", CGPoint(x: shell.midX, y: shell.minY - 10)),
+            ("below", CGPoint(x: shell.midX, y: shell.minY - 10))
         ]
         for (name, point) in margins {
             XCTAssertNotEqual(hit(point), panel.windowNumber, "\(context): 10 pt \(name) of the shell passes through")
