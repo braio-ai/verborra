@@ -126,7 +126,26 @@ enum ShortcutFormatter {
     }
 
     static func string(_ shortcut: GlobalShortcut) -> String {
-        (symbols(shortcut.modifiers) + [keyName(shortcut.keyCode)]).joined(separator: " ")
+        keycaps(shortcut).joined(separator: " ")
+    }
+
+    /// The glyphs of `string(_:)`, one per keycap (tooltips, issue #5).
+    static func keycaps(_ shortcut: GlobalShortcut) -> [String] {
+        symbols(shortcut.modifiers) + [keyName(shortcut.keyCode)]
+    }
+
+    /// The shortcut in words for accessibility labels, e.g. "Option Space" (issue #5).
+    static func spoken(
+        _ shortcut: GlobalShortcut,
+        l10n: LocalizationManagerProtocol = LocalizationManager.shared
+    ) -> String {
+        let modifiers: [(ShortcutModifiers, String)] = [
+            (.fn, "shortcut.spoken.fn"), (.control, "shortcut.spoken.control"), (.option, "shortcut.spoken.option"),
+            (.shift, "shortcut.spoken.shift"), (.command, "shortcut.spoken.command")
+        ]
+        let names = modifiers.filter { shortcut.modifiers.contains($0.0) }.map { l10n.string($0.1) }
+        let key = Int(shortcut.keyCode) == kVK_Space ? l10n.string("shortcut.spoken.space") : keyName(shortcut.keyCode)
+        return (names + [key]).joined(separator: " ")
     }
 
     // MARK: - Private

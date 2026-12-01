@@ -313,6 +313,46 @@ final class AppSettings {
         }
     }
 
+    // MARK: - Recording window (issue #5)
+
+    /// Tuned by eye on the running app (manual check M10).
+    static let defaultOverlayGlassOpacity = 0.08
+
+    @ObservationIgnored
+    @AppStorage("overlayGlassOpacity")
+    private var _overlayGlassOpacity: Double = AppSettings.defaultOverlayGlassOpacity
+
+    /// Tint opacity over the floating window's glass: 0 most transparent, 1 most opaque.
+    var overlayGlassOpacity: Double {
+        get {
+            access(keyPath: \.overlayGlassOpacity)
+            return _overlayGlassOpacity
+        }
+        set {
+            withMutation(keyPath: \.overlayGlassOpacity) {
+                _overlayGlassOpacity = max(0, min(1, newValue))
+            }
+        }
+    }
+
+    @ObservationIgnored
+    @AppStorage("overlayReduceMotion")
+    private var _overlayReduceMotion: Bool = false
+
+    /// Off by default. When on, the floating window shows and hides with a short fade, without the pop, jelly and flying
+    /// buttons; the waveform and the progress loops keep moving. The system's Reduce Motion goes further.
+    var overlayReduceMotion: Bool {
+        get {
+            access(keyPath: \.overlayReduceMotion)
+            return _overlayReduceMotion
+        }
+        set {
+            withMutation(keyPath: \.overlayReduceMotion) {
+                _overlayReduceMotion = newValue
+            }
+        }
+    }
+
     @ObservationIgnored
     @AppStorage("onboardingCompleted")
     private var _isOnboardingCompleted: Bool = false

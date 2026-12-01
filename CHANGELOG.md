@@ -7,8 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Cancel** while your recording is being processed stops it and takes the window back to the start.
+- **Settings › General › Glass transparency** sets how see-through the recording window is.
+- **Settings › General › Reduce motion** opens and closes the recording window with a short fade instead of the bounce.
+- Problems in the chat, such as pasting without Accessibility access, now show in the window with a button to fix them.
+
 ### Changed
 
+- The recording window has a new look: a see-through glass panel that pops open, changes values with a soft bounce and grows upward into the chat.
+- Buttons in the recording window no longer carry shortcut badges. Point at a button to see its shortcut.
+- The microphone, language and prompt menus in the recording window are glass menus that match the window. Choose with the pointer, or with the arrow keys and Return.
+- Errors in the recording window show a short title, a hint and one button to fix them.
+- **Stop** is now called **Done**, and **Exit** is now **Close**.
 - The menu bar icon is now Verborra's own sound wave. A small dot on it means an update is waiting.
 - **Settings › About** and the welcome screen show the Verborra app icon.
 - New installs give you text and recognize speech in English by default. If you already use Verborra, your languages stay as they were.

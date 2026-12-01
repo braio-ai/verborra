@@ -32,7 +32,7 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 - Model catalog with per-model request options: Verborra/Models/LLMModel.swift and STTModel.swift.
 - Code layout: Verborra/{Models,Services,ViewModels,Views}; logging in Verborra/Services/Logging/.
 - SystemPromptBuilder lives in Verborra/Services/PromptEnhancer.swift (old file name kept).
-- NSPanel frames animate only through NSAnimationContext; SwiftUI withAnimation does not move the window.
+- NSPanel frames animate only through NSAnimationContext; SwiftUI withAnimation does not move the window. The floating window's glass shell animates in SwiftUI inside a transparent panel canvas; the panel frame changes only without animation.
 - Tests: XCTest and Swift Testing in VerborraTests.
 - Bundle ID `ai.braio.verborra`, signed with team G292C8CN3X (`Apple Development`, ADR-0004); without the certificate build with `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=`.
 - `LegacyBundleIDMigrator` copies settings once from `com.apeek.Verborra` at launch and moves the API key on the first key read.
