@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UserDefaults.standard.register(defaults: ["NSApplicationCrashOnExceptions": true])
         #endif
 
-        // T016: Инициализация системы логирования
+        // T016: Initialize the logging system
         DiagnosticLogger.logLevelProvider = { [weak self] in
             self?.appSettings.logLevel ?? .info
         }

@@ -35,7 +35,7 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
         textLanguage: SupportedLanguage,
         model: LLMModel
     ) async throws -> String {
-        // T040: INFO — начало запроса
+        // T040: INFO — request start
         log.info("Chat Completions API request", metadata: [
             "url": baseURL,
             "method": "POST",
@@ -80,7 +80,7 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
         request.timeoutInterval = 30
         request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
 
-        // T040: DEBUG — заголовки, тело запроса
+        // T040: DEBUG — headers, request body
         log.debug("Chat Completions request body", metadata: [
             "headers": SensitiveMasker.maskHeaders(request.allHTTPHeaderFields ?? [:]).description,
             "model": model.rawValue,

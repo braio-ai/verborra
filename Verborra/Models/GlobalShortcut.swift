@@ -5,8 +5,8 @@ import Observation
 
 // MARK: - ShortcutModifiers (spec 015, T008)
 
-/// Модификаторы глобального сочетания. `fn` хранится отдельно: у Carbon для него нет бита,
-/// такие сочетания обслуживает event tap (research R5).
+/// Modifiers of the global shortcut. `fn` is stored separately: Carbon has no bit for it,
+/// such shortcuts are handled by the event tap (research R5).
 struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
     let rawValue: UInt8
 
@@ -20,7 +20,7 @@ struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
         self.rawValue = rawValue
     }
 
-    /// Из Carbon-флагов (`cmdKey`/`shiftKey`/`optionKey`/`controlKey`).
+    /// From Carbon flags (`cmdKey`/`shiftKey`/`optionKey`/`controlKey`).
     init(carbonFlags: Int) {
         var result: ShortcutModifiers = []
         if carbonFlags & controlKey != 0 { result.insert(.control) }
@@ -30,7 +30,7 @@ struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
         self = result
     }
 
-    /// В Carbon-флаги. `fn` отбрасывается — у Carbon нет для него бита.
+    /// To Carbon flags. `fn` is dropped: Carbon has no bit for it.
     var carbonFlags: Int {
         var result = 0
         if contains(.control) { result |= controlKey }
@@ -40,7 +40,7 @@ struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
         return result
     }
 
-    /// Из флагов NSEvent; `.function` → `fn`.
+    /// From NSEvent flags; `.function` → `fn`.
     init(nsFlags: NSEvent.ModifierFlags) {
         var result: ShortcutModifiers = []
         if nsFlags.contains(.function) { result.insert(.fn) }
@@ -61,8 +61,8 @@ struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
         return result
     }
 
-    /// Из флагов CGEvent **без** `.maskSecondaryFn`: macOS ставит этот бит и на стрелки/F-клавиши,
-    /// поэтому наличие Fn event tap определяет сам, по событию flagsChanged (research R6).
+    /// From CGEvent flags **without** `.maskSecondaryFn`: macOS also sets this bit for arrows/F-keys,
+    /// so the event tap detects Fn itself, from the flagsChanged event (research R6).
     init(cgFlags: CGEventFlags) {
         var result: ShortcutModifiers = []
         if cgFlags.contains(.maskControl) { result.insert(.control) }
@@ -75,21 +75,21 @@ struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
 
 // MARK: - GlobalShortcut (spec 015, T008)
 
-/// Глобальное сочетание клавиш для открытия/закрытия плавающего окна.
+/// The global keyboard shortcut that opens and closes the floating window.
 struct GlobalShortcut: Codable, Equatable, Sendable {
     let keyCode: UInt16
     let modifiers: ShortcutModifiers
 
-    /// ⌥Space — прежнее значение по умолчанию у KeyboardShortcuts.
+    /// ⌥Space: the old default value of KeyboardShortcuts.
     static let `default` = GlobalShortcut(keyCode: UInt16(kVK_Space), modifiers: [.option])
 
-    /// Коды клавиш-модификаторов (54–63) и Fn/Globe (179) не могут быть основной клавишей.
+    /// Modifier key codes (54–63) and Fn/Globe (179) cannot be the main key.
     static let modifierKeyCodes: Set<UInt16> = Set(54...63).union([179])
 
-    /// Сочетания с Fn обслуживает event tap, остальные — Carbon hotkey.
+    /// Shortcuts with Fn are handled by the event tap, the rest by a Carbon hotkey.
     var requiresEventTap: Bool { modifiers.contains(.fn) }
 
-    /// Правила: основная клавиша — не модификатор, модификаторы не пусты.
+    /// Rules: the main key is not a modifier, the modifiers are not empty.
     var isValid: Bool {
         !Self.modifierKeyCodes.contains(keyCode) && !modifiers.isEmpty
     }
@@ -97,9 +97,9 @@ struct GlobalShortcut: Codable, Equatable, Sendable {
 
 // MARK: - ShortcutFormatter (spec 015, T008)
 
-/// Строковое представление сочетаний для UI: символы модификаторов и имя клавиши через пробел.
+/// String form of shortcuts for the UI: modifier symbols and the key name, separated by a space.
 enum ShortcutFormatter {
-    /// Символ Fn/Globe. U+FE0E — текстовое (не эмодзи) начертание.
+    /// The Fn/Globe symbol. U+FE0E selects the text (not emoji) presentation.
     static let fnSymbol = "\u{1F310}\u{FE0E}"
     /// Space key; views draw it `spaceWidthScale` times wider than the font's glyph.
     static let spaceSymbol = "␣"
@@ -142,7 +142,7 @@ enum ShortcutFormatter {
         kVK_F16: "F16", kVK_F17: "F17", kVK_F18: "F18", kVK_F19: "F19", kVK_F20: "F20"
     ]
 
-    /// Буквы и цифры по физическому положению (ANSI), в верхнем регистре — не зависят от раскладки.
+    /// Letters and digits by physical position (ANSI), uppercase: independent of the keyboard layout.
     private static let ansiKeys: [Int: String] = [
         kVK_ANSI_A: "A", kVK_ANSI_B: "B", kVK_ANSI_C: "C", kVK_ANSI_D: "D", kVK_ANSI_E: "E",
         kVK_ANSI_F: "F", kVK_ANSI_G: "G", kVK_ANSI_H: "H", kVK_ANSI_I: "I", kVK_ANSI_J: "J",
@@ -154,7 +154,7 @@ enum ShortcutFormatter {
         kVK_ANSI_5: "5", kVK_ANSI_6: "6", kVK_ANSI_7: "7", kVK_ANSI_8: "8", kVK_ANSI_9: "9"
     ]
 
-    /// Символ клавиши в текущей раскладке (UCKeyTranslate).
+    /// The key's character in the current keyboard layout (UCKeyTranslate).
     private static func layoutCharacter(for keyCode: UInt16) -> String? {
         let source = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
         guard let layoutData = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else {
@@ -176,8 +176,8 @@ enum ShortcutFormatter {
 
 // MARK: - GlobalShortcutStore (spec 015, T009)
 
-/// Хранит текущее глобальное сочетание в UserDefaults (`globalShortcut.v1`, JSON).
-/// При первом запуске переносит значение из KeyboardShortcuts (`KeyboardShortcuts_toggleOverlay`).
+/// Stores the current global shortcut in UserDefaults (`globalShortcut.v1`, JSON).
+/// At the first launch, moves the value over from KeyboardShortcuts (`KeyboardShortcuts_toggleOverlay`).
 @MainActor
 @Observable
 final class GlobalShortcutStore {
@@ -227,7 +227,7 @@ final class GlobalShortcutStore {
         let carbonModifiers: Int
     }
 
-    /// KeyboardShortcuts хранит JSON-строку `{"carbonKeyCode":Int,"carbonModifiers":Int}`.
+    /// KeyboardShortcuts stores the JSON string `{"carbonKeyCode":Int,"carbonModifiers":Int}`.
     private static func legacyShortcut(in defaults: UserDefaults) -> GlobalShortcut? {
         guard let data = legacyData(in: defaults),
               let legacy = try? JSONDecoder().decode(LegacyShortcut.self, from: data),

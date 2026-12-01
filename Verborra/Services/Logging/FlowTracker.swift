@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - RingBuffer (T009)
 
-/// Generic ring buffer с фиксированной ёмкостью. O(1) append, O(n) drain.
+/// Generic ring buffer with a fixed capacity. O(1) append, O(n) drain.
 struct RingBuffer<T> {
     private var storage: [T] = []
     let capacity: Int
@@ -19,7 +19,7 @@ struct RingBuffer<T> {
         storage.append(element)
     }
 
-    /// Возвращает все элементы в порядке вставки и очищает буфер.
+    /// Returns all elements in insertion order and clears the buffer.
     mutating func drain() -> [T] {
         let result = storage
         storage.removeAll(keepingCapacity: true)
@@ -33,7 +33,7 @@ struct RingBuffer<T> {
 // MARK: - FlowTracker (T010)
 
 /// Per-flow breadcrumb trail. Thread-safe (NSLock).
-/// Flow начинается при инициирующем действии (хоткей) и заканчивается при завершении или ошибке.
+/// A flow starts with an initiating action (the hotkey) and ends on completion or an error.
 final class FlowTracker: @unchecked Sendable {
     static let shared = FlowTracker()
 
@@ -42,7 +42,7 @@ final class FlowTracker: @unchecked Sendable {
 
     private init() {}
 
-    /// Создаёт новый flow и возвращает его UUID.
+    /// Creates a new flow and returns its UUID.
     func beginFlow() -> UUID {
         let id = UUID()
         lock.lock()
@@ -51,14 +51,14 @@ final class FlowTracker: @unchecked Sendable {
         return id
     }
 
-    /// Добавляет breadcrumb в указанный flow.
+    /// Adds a breadcrumb to the given flow.
     func addBreadcrumb(_ breadcrumb: Breadcrumb, to flowId: UUID) {
         lock.lock()
         flows[flowId]?.append(breadcrumb)
         lock.unlock()
     }
 
-    /// Дренирует breadcrumbs из flow и удаляет его. Возвращает пустой массив если flow не найден.
+    /// Drains the breadcrumbs of a flow and removes it. Returns an empty array if the flow is not found.
     func endFlow(_ flowId: UUID) -> [Breadcrumb] {
         lock.lock()
         let breadcrumbs = flows[flowId]?.drain() ?? []

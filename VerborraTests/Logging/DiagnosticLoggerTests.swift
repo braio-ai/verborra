@@ -19,17 +19,17 @@ struct DiagnosticLoggerTests {
     }
 
     @Test func loggerFactory_createsLoggerForCategory() {
-        // Проверяем, что создаётся без crash
+        // Checks that it is created without a crash
         _ = DiagnosticLogger.logger(for: .audio)
     }
 
     @Test func logLevel_shouldLog_hierarchy() {
-        // OFF → ничего
+        // OFF → nothing
         #expect(LogLevel.error.shouldLog(at: .off) == false)
         #expect(LogLevel.info.shouldLog(at: .off) == false)
         #expect(LogLevel.debug.shouldLog(at: .off) == false)
 
-        // ERROR → только error
+        // ERROR → only error
         #expect(LogLevel.error.shouldLog(at: .error) == true)
         #expect(LogLevel.info.shouldLog(at: .error) == false)
         #expect(LogLevel.debug.shouldLog(at: .error) == false)
@@ -39,7 +39,7 @@ struct DiagnosticLoggerTests {
         #expect(LogLevel.info.shouldLog(at: .info) == true)
         #expect(LogLevel.debug.shouldLog(at: .info) == false)
 
-        // DEBUG → всё
+        // DEBUG → everything
         #expect(LogLevel.error.shouldLog(at: .debug) == true)
         #expect(LogLevel.info.shouldLog(at: .debug) == true)
         #expect(LogLevel.debug.shouldLog(at: .debug) == true)

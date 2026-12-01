@@ -2,28 +2,28 @@ import Foundation
 
 // MARK: - SensitiveMasker (T008)
 
-/// Маскирование конфиденциальных данных перед записью в JSONL (FR-011, FR-016).
+/// Masks sensitive data before it is written to JSONL (FR-011, FR-016).
 enum SensitiveMasker {
 
-    /// Маскирует API-ключ: `sk-...XXXX` (последние 4 символа).
-    /// Короткие ключи (< 8 символов) → `***`.
+    /// Masks an API key: `sk-...XXXX` (the last 4 characters).
+    /// Short keys (< 8 characters) → `***`.
     static func maskAPIKey(_ key: String) -> String {
         guard key.count >= 8 else { return "***" }
         let suffix = String(key.suffix(4))
         return "sk-...\(suffix)"
     }
 
-    /// Маскирует распознанный текст: `[transcription:Nchars]` (только длина).
+    /// Masks recognized text: `[transcription:Nchars]` (length only).
     static func maskTranscription(_ text: String) -> String {
         "[transcription:\(text.count)chars]"
     }
 
-    /// Описывает аудиобуфер без содержимого — только метаданные.
+    /// Describes an audio buffer without its content: metadata only.
     static func describeAudioBuffer(sampleCount: Int, format: String) -> String {
         "[audio:\(sampleCount)samples,\(format)]"
     }
 
-    /// Маскирует заголовки запроса: убирает значения Authorization и Bearer-токены.
+    /// Masks request headers: removes Authorization values and Bearer tokens.
     static func maskHeaders(_ headers: [String: String]) -> [String: String] {
         var masked = headers
         for (key, value) in masked {

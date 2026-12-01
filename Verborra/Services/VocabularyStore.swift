@@ -2,8 +2,8 @@ import Foundation
 
 // MARK: - VocabularyStore (012-vocabularies)
 
-/// Хранение и управление записями словаря (CRUD + JSON-персистенция).
-/// Паттерн аналогичен PromptsStore.
+/// Storage and management of vocabulary entries (CRUD + JSON persistence).
+/// Same pattern as PromptsStore.
 @Observable
 final class VocabularyStore {
     private(set) var entries: [VocabularyEntry] = []
@@ -73,13 +73,13 @@ final class VocabularyStore {
 
     // MARK: - Validation helpers
 
-    /// Проверяет, не дублируется ли targetWord (excluding given id).
+    /// Checks whether targetWord is a duplicate (excluding given id).
     func isTargetWordUnique(_ targetWord: String, excludingId: UUID? = nil) -> Bool {
         let trimmed = targetWord.trimmingCharacters(in: .whitespacesAndNewlines)
         return !entries.contains(where: { $0.id != excludingId && $0.targetWord == trimmed })
     }
 
-    /// Проверяет, не используется ли альтернатива уже в другой записи.
+    /// Checks whether an alternative is already used in another entry.
     func conflictingEntry(for alternative: String, excludingId: UUID? = nil) -> VocabularyEntry? {
         let trimmed = alternative.trimmingCharacters(in: .whitespacesAndNewlines)
         return entries.first(where: { $0.id != excludingId && $0.alternatives.contains(trimmed) })

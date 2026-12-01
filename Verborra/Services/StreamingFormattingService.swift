@@ -84,7 +84,7 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
                 do {
                     let request = try self.buildRequest(messages: messages, model: model)
 
-                    // INFO — начало streaming запроса
+                    // INFO — streaming request start
                     self.log.info("Streaming Chat Completions request", metadata: [
                         "url": self.baseURL,
                         "method": "POST",
@@ -204,7 +204,7 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
         return RecordingError.networkUnavailable
     }
 
-    /// DEBUG — детали запроса
+    /// DEBUG — request details
     private func logRequestDetails(_ request: URLRequest, messages: [(role: String, content: String)], model: LLMModel) {
         log.debug("Streaming request details", metadata: [
             "headers": SensitiveMasker.maskHeaders(request.allHTTPHeaderFields ?? [:]).description,

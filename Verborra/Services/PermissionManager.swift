@@ -51,7 +51,7 @@ final class PermissionManager: PermissionChecking {
         @unknown default:
             microphoneStatus = .notDetermined
         }
-        // T043: Логирование при изменении статуса
+        // T043: Log when the status changes
         if microphoneStatus != previousStatus {
             log.info("Microphone status changed", metadata: [
                 "from": "\(previousStatus)",
@@ -71,7 +71,7 @@ final class PermissionManager: PermissionChecking {
         } else {
             accessibilityStatus = .notDetermined
         }
-        // T043: Логирование при изменении статуса
+        // T043: Log when the status changes
         if accessibilityStatus != previousStatus {
             log.info("Accessibility status changed", metadata: [
                 "from": "\(previousStatus)",

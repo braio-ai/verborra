@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - LogEntry (T004)
 
-/// Одна запись лога. Сериализуется в JSONL (FR-009, FR-019).
+/// One log entry. Serialized to JSONL (FR-009, FR-019).
 struct LogEntry: Codable, Sendable {
     let timestamp: String
     let level: String
@@ -12,7 +12,7 @@ struct LogEntry: Codable, Sendable {
     let metadata: [String: String]?
     let error: ErrorContext?
 
-    /// Создаёт LogEntry с текущим временем в ISO 8601 с миллисекундами и часовым поясом (FR-018).
+    /// Creates a LogEntry with the current time in ISO 8601 with milliseconds and time zone (FR-018).
     init(
         level: LogLevel,
         category: LogCategory,
@@ -30,8 +30,8 @@ struct LogEntry: Codable, Sendable {
         self.error = error
     }
 
-    /// Создаёт LogEntry с произвольной меткой уровня. Используется только для WARN,
-    /// которого нет среди пользовательских режимов LogLevel (spec 015, research R12).
+    /// Creates a LogEntry with an arbitrary level label. Used only for WARN,
+    /// which is not one of the user-facing LogLevel modes (spec 015, research R12).
     init(
         severityLabel: String,
         category: LogCategory,
@@ -57,7 +57,7 @@ struct LogEntry: Codable, Sendable {
 
 // MARK: - ErrorContext (T005)
 
-/// Контекст ошибки для самодостаточной диагностики (FR-010).
+/// Error context for self-contained diagnostics (FR-010).
 struct ErrorContext: Codable, Sendable {
     let description: String
     let method: String
@@ -69,7 +69,7 @@ struct ErrorContext: Codable, Sendable {
 
 // MARK: - AppState (T006)
 
-/// Снимок состояния приложения на момент ошибки.
+/// A snapshot of the app state at the time of the error.
 struct AppState: Codable, Sendable {
     let activeDevice: String?
     let recordingStatus: String
@@ -79,7 +79,7 @@ struct AppState: Codable, Sendable {
 
 // MARK: - Breadcrumb (T007)
 
-/// Один шаг в цепочке действий (элемент ring buffer, capacity 20).
+/// One step in the chain of actions (a ring buffer element, capacity 20).
 struct Breadcrumb: Codable, Sendable {
     let timestamp: String
     let label: String

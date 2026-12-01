@@ -2,8 +2,8 @@ import Foundation
 
 // MARK: - LogLevel
 
-/// Режим логирования приложения (FR-001).
-/// OFF — отключено, ERROR — только ошибки, INFO — ошибки + ключевые события, DEBUG — всё.
+/// The app's logging mode (FR-001).
+/// OFF: disabled, ERROR: errors only, INFO: errors + key events, DEBUG: everything.
 enum LogLevel: Int, Codable, CaseIterable, Comparable, Sendable {
     case off = 0
     case error = 1
@@ -14,8 +14,8 @@ enum LogLevel: Int, Codable, CaseIterable, Comparable, Sendable {
         lhs.rawValue < rhs.rawValue
     }
 
-    /// Проверяет, должно ли сообщение данного уровня быть записано при текущем активном уровне.
-    /// Например, `.error.shouldLog(at: .info)` → true (ERROR пишется при INFO).
+    /// Checks whether a message of this level should be written at the current active level.
+    /// For example, `.error.shouldLog(at: .info)` → true (ERROR is written at INFO).
     func shouldLog(at activeLevel: LogLevel) -> Bool {
         guard activeLevel != .off else { return false }
         return self <= activeLevel

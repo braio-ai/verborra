@@ -2,8 +2,8 @@ import Foundation
 
 // MARK: - BluetoothLogThrottle (T065)
 
-/// Throttling Bluetooth-событий: 100 мс per-device.
-/// Каждое устройство throttle-ится независимо.
+/// Throttling of Bluetooth events: 100 ms per device.
+/// Each device is throttled independently.
 final class BluetoothLogThrottle: @unchecked Sendable {
     static let shared = BluetoothLogThrottle()
 
@@ -13,8 +13,8 @@ final class BluetoothLogThrottle: @unchecked Sendable {
 
     private init() {}
 
-    /// Проверяет, можно ли логировать событие для устройства.
-    /// Возвращает `true` если прошло >= 100 мс с последнего события для этого deviceID.
+    /// Checks whether an event for the device may be logged.
+    /// Returns `true` if >= 100 ms passed since the last event for this deviceID.
     func shouldLog(deviceID: String) -> Bool {
         let now = DispatchTime.now()
         lock.lock()
@@ -28,7 +28,7 @@ final class BluetoothLogThrottle: @unchecked Sendable {
         return true
     }
 
-    /// Сбрасывает состояние (для тестирования).
+    /// Resets the state (for testing).
     func reset() {
         lock.lock()
         lastEventTimes.removeAll()

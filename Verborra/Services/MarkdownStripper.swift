@@ -6,7 +6,7 @@ import Markdown
 struct MarkdownStripper {
     private static let log = DiagnosticLogger.logger(for: .system)
 
-    /// Извлекает plain text из Markdown, удаляя всю разметку
+    /// Extracts plain text from Markdown, removing all markup
     static func stripMarkdown(_ text: String) -> String {
         log.debug("stripMarkdown", metadata: [
             "inputLength": "\(text.count) chars"

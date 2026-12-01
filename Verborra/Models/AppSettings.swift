@@ -176,8 +176,8 @@ final class AppSettings {
         }
     }
 
-    /// Намерение пользователя запускаться при входе (spec 015, US1). `nil` — пользователь ещё
-    /// не выбирал; вызывающий код трактует это как «включено». Реальное состояние — в `LoginItemService`.
+    /// The user's intent to launch at login (spec 015, US1). `nil` means the user has not
+    /// chosen yet; callers treat it as "on". The real state lives in `LoginItemService`.
     var launchAtLoginIntent: Bool? {
         get {
             access(keyPath: \.launchAtLoginIntent)

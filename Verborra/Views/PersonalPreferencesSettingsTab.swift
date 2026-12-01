@@ -2,8 +2,8 @@ import SwiftUI
 
 // MARK: - PersonalPreferencesSettingsTab (012-vocabularies)
 
-/// Вкладка Personal Preferences: заголовок, описание, авто-растущее текстовое поле
-/// с placeholder, debounce-сохранение 0.5с + сохранение при onDisappear.
+/// The Personal Preferences tab: title, description, an auto-growing text field
+/// with a placeholder, debounced save after 0.5 s + save on onDisappear.
 struct PersonalPreferencesSettingsTab: View {
     let viewModel: SettingsViewModel
     @Environment(LocalizationManager.self) private var l10n

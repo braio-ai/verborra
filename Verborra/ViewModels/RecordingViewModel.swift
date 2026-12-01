@@ -189,7 +189,7 @@ final class RecordingViewModel {
             self.state = .error(.deviceUnavailable)
         }
 
-        // T036: Регистрируем как провайдер состояния для ERROR-контекста
+        // T036: Register as the app state provider for the ERROR context
         DiagnosticLogger.appStateProvider = self
         DiagnosticLogger.isRecordingActiveProvider = { [weak self] in
             guard let self else { return false }
@@ -530,7 +530,7 @@ final class RecordingViewModel {
     }
 
     func showOverlay() {
-        // T031: beginFlow при открытии overlay
+        // T031: beginFlow when the overlay opens
         if let oldFlow = currentFlowId {
             _ = FlowTracker.shared.endFlow(oldFlow)
         }
@@ -1029,7 +1029,7 @@ final class RecordingViewModel {
     }
 
     func dismissOverlay() {
-        // T031: endFlow при закрытии overlay
+        // T031: endFlow when the overlay closes
         if let flowId = currentFlowId {
             _ = FlowTracker.shared.endFlow(flowId)
             currentFlowId = nil

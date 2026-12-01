@@ -2,9 +2,9 @@ import Foundation
 
 // MARK: - ModelSelectionMigrator (spec 015, T030)
 
-/// Переводит пользователей с удалённых моделей на новые значения по умолчанию (FR-037).
-/// Молча, без UI (FR-038) — только запись в лог. Идемпотентен: повторный запуск ничего не меняет.
-/// Вызывается один раз за запуск, до того как кто-либо прочитал настройки моделей.
+/// Moves users off removed models to the new default values (FR-037).
+/// Silent, no UI (FR-038): only a log entry. Idempotent: running it again changes nothing.
+/// Called once per launch, before anything reads the model settings.
 enum ModelSelectionMigrator {
     enum Kind: String, Equatable {
         case stt
@@ -12,10 +12,10 @@ enum ModelSelectionMigrator {
     }
 
     enum Reason: String, Equatable {
-        /// Сохранено значение, которого больше нет (удалённая или неизвестная модель).
+        /// A stored value that no longer exists (a removed or unknown model).
         case removed
-        /// Значение не сохранено, но пользователь уже проходил онбординг —
-        /// он неявно пользовался прежним значением по умолчанию.
+        /// Nothing stored, but the user has already finished onboarding:
+        /// they implicitly used the old default value.
         case inheritedDefault
     }
 

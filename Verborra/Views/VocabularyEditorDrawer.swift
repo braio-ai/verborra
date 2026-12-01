@@ -2,9 +2,9 @@ import SwiftUI
 
 // MARK: - VocabularyEditorDrawer (012-vocabularies)
 
-/// Боковой drawer для создания/редактирования записи словаря.
-/// - Режим создания: пустые поля, кнопка Add
-/// - Режим редактирования: предзаполненные поля, кнопки «Применить» и «Удалить»
+/// Side drawer for creating and editing a vocabulary entry.
+/// - Create mode: empty fields, the Add button
+/// - Edit mode: prefilled fields, the "Apply" and "Delete" buttons
 struct VocabularyEditorDrawer: View {
     let vocabularyStore: VocabularyStore
     let existingEntry: VocabularyEntry?
