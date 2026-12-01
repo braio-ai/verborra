@@ -132,10 +132,10 @@ struct OverlayNotice: Equatable {
         case .deviceNotResponding:
             return Spec("mic.slash", text("error.deviceNotResponding"), nil, .retry)
         case .fileSizeLimitReached:
-            // No retry: it would send the same file; Start below begins a new recording.
-            return Spec("exclamationmark.circle", text("overlay.notice.tooLarge.title"), text("overlay.notice.tooLarge.hint"), nil)
+            // Issue #28: Retry drops the kept audio and starts a new recording (it never resends the file).
+            return Spec("exclamationmark.circle", text("overlay.notice.tooLarge.title"), text("overlay.notice.tooLarge.hint"), .retry)
         case .recordingTooLong:
-            return Spec("exclamationmark.circle", text("error.recordingTooLong"), nil, nil)
+            return Spec("exclamationmark.circle", text("error.recordingTooLong"), nil, .retry)
         case .notRecording:
             return Spec("exclamationmark.circle", text("error.notRecording"), nil, .retry)
         case .accessibilityNotGranted:
@@ -193,10 +193,9 @@ enum OverlayStatus: Equatable {
 
 /// The tinted button of the bottom row (plan "Match table").
 enum OverlayPrimaryAction: Equatable {
-    /// Ready or a notice: Start, disabled without an API key or while Bluetooth switches.
-    case start(enabled: Bool)
-    case done
-    case cancelStart
+    /// Issue #28: the window always records, so before processing Done is the only action; it works only while recording.
+    case done(enabled: Bool)
+    /// Drops the recording and starts a new one.
     case cancelProcessing
     /// Chat: voice input into the field; disabled while a reply streams.
     case continueRecording(enabled: Bool)
@@ -204,13 +203,10 @@ enum OverlayPrimaryAction: Equatable {
     /// Chat: voice input is being transcribed.
     case busy
 
-    // swiftlint:disable:next function_parameter_count - one input per fact the button depends on
     static func resolve(
         phase: WindowPhase,
         state: RecordingState,
         input: InputRecordingState,
-        hasApiKey: Bool,
-        isBluetoothSwitching: Bool,
         isAssistantStreaming: Bool
     ) -> OverlayPrimaryAction {
         if phase == .postProcessing {
@@ -221,9 +217,8 @@ enum OverlayPrimaryAction: Equatable {
             }
         }
         switch state {
-        case .idle, .error: return .start(enabled: hasApiKey && !isBluetoothSwitching)
-        case .starting: return .cancelStart
-        case .recording: return .done
+        case .idle, .starting, .error: return .done(enabled: false)
+        case .recording: return .done(enabled: true)
         case .transcribing, .formatting: return .cancelProcessing
         }
     }

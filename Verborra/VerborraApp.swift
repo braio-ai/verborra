@@ -109,6 +109,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // spec 015 (US3): the old in-window recording key is gone
         UserDefaults.standard.removeObject(forKey: "recordingKeyCode")
         UserDefaults.standard.removeObject(forKey: "recordingModifiers")
+        // Issue #28: the window always records when it opens
+        AppSettings.removeRetiredAutoRecord()
 
         // spec 015 (US7): move users off removed models before anything reads the model settings
         ModelSelectionMigrator.run()

@@ -4,7 +4,7 @@ import Foundation
 
 /// Why the recording is starting: a fresh start, or a microphone switch during recording.
 enum StartKind: Equatable {
-    /// Hotkey, Start button, Retry, auto-record.
+    /// Opening the window, Retry, or Cancel while processing (issue #28).
     case initial
     /// Microphone switch during recording; display name of the target microphone.
     case switching(to: String)

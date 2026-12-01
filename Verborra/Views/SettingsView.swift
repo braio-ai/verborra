@@ -140,8 +140,6 @@ struct GeneralSettingsTab: View {
                         Text(duration.displayName).tag(duration)
                     }
                 }
-
-                Toggle(l10n.string("settings.general.autoRecord"), isOn: $viewModel.settings.autoRecord)
             }
 
             recordingWindowSection

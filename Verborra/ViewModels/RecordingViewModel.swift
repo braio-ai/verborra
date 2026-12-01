@@ -307,7 +307,7 @@ final class RecordingViewModel {
     }
 
     /// Number keys work in the pre-recording phase while idle, recording or showing an error, the same
-    /// states in which the bottom-bar menus are enabled (AS 4.7). Auto-record users are always recording here.
+    /// states in which the bottom-bar menus are enabled (AS 4.7). The window always records, so this is mostly recording.
     private var canCycleSelections: Bool {
         guard windowPhase == .preProcessing else { return false }
         switch state {
@@ -602,10 +602,8 @@ final class RecordingViewModel {
             self?.handleKeyDown(event) ?? false
         }
 
-        // Auto-record if enabled
-        if settings.autoRecord {
-            startRecording()
-        }
+        // Issue #28: opening the window always records
+        startRecording()
     }
 
     func startRecording() {
@@ -1135,6 +1133,16 @@ final class RecordingViewModel {
         logUserAction.info("Processing cancelled", metadata: ["stage": stage])
     }
 
+    /// Cancel while transcribing or formatting (issue #28, R5): drops the recording and starts a new one at once.
+    func cancelProcessingAndRestart() {
+        switch state {
+        case .transcribing, .formatting: break
+        default: return
+        }
+        cancelProcessing()
+        startRecording(origin: .restart)
+    }
+
     /// The notice's OK (issue #5). In the chat it also frees voice input left at `.recording` by a device error:
     /// `onDeviceError` stops the input timers but does not reset the state.
     func clearError() {
@@ -1226,6 +1234,10 @@ final class RecordingViewModel {
 
     // swiftlint:disable:next cyclomatic_complexity - dictation pipeline, pre-existing; issue #5 adds only cancellation checks
     func retryFromError() {
+        // Issue #28 (A4): a too large or too long recording is not sent again; Retry records anew.
+        if state == .error(.fileSizeLimitReached) || state == .error(.recordingTooLong) {
+            savedAudioData = nil
+        }
         if let audioData = savedAudioData {
             state = .transcribing
             pipelineTask = Task { @MainActor in
@@ -1336,7 +1348,9 @@ final class RecordingViewModel {
         case .idle:
             startRecording()
         case .starting:
+            // Issue #28 (Q5): with no Start to return to, the shortcut cancels and closes, like Esc.
             cancelStart(trigger: "hotkey")
+            dismissOverlay()
         case .recording:
             stopRecording()
         case .error:
