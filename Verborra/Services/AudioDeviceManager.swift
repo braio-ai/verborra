@@ -101,7 +101,7 @@ final class AudioDeviceManager {
             "oldDeviceID": oldDevice?.uid ?? "none",
             "oldDeviceName": oldDevice?.name ?? "none",
             "newDeviceID": target.uid.isEmpty ? "system-default" : target.uid,
-            "newDeviceName": target.name,
+            "newDeviceName": target.name
         ])
 
         // Cancel any in-progress BT preparation
@@ -130,7 +130,7 @@ final class AudioDeviceManager {
             "oldDeviceID": oldDevice?.uid ?? "none",
             "oldDeviceName": oldDevice?.name ?? "none",
             "newDeviceID": target.uid.isEmpty ? "system-default" : target.uid,
-            "newDeviceName": target.name,
+            "newDeviceName": target.name
         ])
 
         // Cancel any in-progress BT preparation
@@ -250,7 +250,7 @@ final class AudioDeviceManager {
                     "oldDeviceID": uid,
                     "oldDeviceName": oldName,
                     "newDeviceID": "system-default",
-                    "newDeviceName": "System Default",
+                    "newDeviceName": "System Default"
                 ])
                 selectedDevice = devices.first
                 onDeviceDisconnected?()

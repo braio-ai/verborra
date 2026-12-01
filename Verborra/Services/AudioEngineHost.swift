@@ -471,7 +471,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
                 warmTimings.usedWarmEngine = true
                 do {
                     return try startEngine(
-                        warm.engine, device: warm.device, format: format, timings: warmTimings,
+                        CreatedEngine(engine: warm.engine, device: warm.device, format: format), timings: warmTimings,
                         generation: generation, onBuffer: onBuffer
                     )
                 } catch let failure as AudioSetupFailure {
@@ -494,21 +494,17 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
                 throw AudioSetupFailure(error: .formatMismatch(node: timings.nodeSampleRate, hardware: timings.hwSampleRate), timings: timings)
             }
         }
-        return try startEngine(
-            created.engine, device: created.device, format: created.format, timings: timings,
-            generation: generation, onBuffer: onBuffer
-        )
+        return try startEngine(created, timings: timings, generation: generation, onBuffer: onBuffer)
     }
 
     /// Steps 4–6: tap in the node's own format, prepare, start; then the engine becomes current.
     private func startEngine(
-        _ engine: AVAudioEngine,
-        device resolved: AudioDeviceID,
-        format: AVAudioFormat,
+        _ created: CreatedEngine,
         timings startTimings: AudioSetupTimings,
         generation: UInt64,
         onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
     ) throws -> AudioHostStartResult {
+        let (engine, resolved, format) = (created.engine, created.device, created.format)
         var timings = startTimings
 
         // 4: tap in the node's own format
@@ -581,7 +577,8 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         guard format.channelCount > 0, format.sampleRate > 0, format.sampleRate == hwRate else { return nil }
         timings.reusedTriggerEngine = true
         return try startEngine(
-            engine, device: trigger.device, format: format, timings: timings, generation: generation, onBuffer: onBuffer
+            CreatedEngine(engine: engine, device: trigger.device, format: format), timings: timings,
+            generation: generation, onBuffer: onBuffer
         )
     }
 
