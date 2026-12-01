@@ -1,4 +1,5 @@
 import Foundation
+import Markdown
 
 // MARK: - ChangelogSection (issue #19)
 
@@ -95,5 +96,89 @@ enum WhatsNewPolicy {
     private static func compare(_ lhs: String, _ rhs: String) -> ComparisonResult {
         func core(_ version: String) -> String { String(version.prefix { $0 != "-" }) }
         return core(lhs).compare(core(rhs), options: .numeric)
+    }
+}
+
+// MARK: - ReleaseNotes
+
+/// A block of release notes for native SwiftUI text; no Markdown marker survives (issue #19).
+enum ReleaseNotesBlock: Equatable {
+    case heading(level: Int, text: AttributedString)
+    case paragraph(AttributedString)
+    case listItem(marker: String, text: AttributedString)
+}
+
+/// Turns release notes Markdown into blocks; tables, quotes and images become plain text.
+enum ReleaseNotes {
+    static func blocks(from markdown: String) -> [ReleaseNotesBlock] {
+        Document(parsing: markdown).blockChildren.flatMap(blocks(of:))
+    }
+
+    private static func blocks(of block: BlockMarkup) -> [ReleaseNotesBlock] {
+        switch block {
+        case let heading as Heading:
+            return [.heading(level: heading.level, text: inlineText(heading))]
+        case let paragraph as Paragraph:
+            return [.paragraph(inlineText(paragraph))]
+        case let list as UnorderedList:
+            return list.listItems.flatMap { listItem($0, marker: "•") }
+        case let list as OrderedList:
+            return list.listItems.enumerated().flatMap { index, item in
+                listItem(item, marker: "\(Int(list.startIndex) + index).")
+            }
+        case let code as CodeBlock:
+            var text = AttributedString(code.code.trimmingCharacters(in: .newlines))
+            text.inlinePresentationIntent = .code
+            return [.paragraph(text)]
+        default:
+            let text = plainText(block).trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.isEmpty ? [] : [.paragraph(AttributedString(text))]
+        }
+    }
+
+    /// The item's paragraphs as one line, then the items of any nested list.
+    private static func listItem(_ item: ListItem, marker: String) -> [ReleaseNotesBlock] {
+        var text = AttributedString()
+        var nested: [ReleaseNotesBlock] = []
+        for child in item.blockChildren {
+            if let paragraph = child as? Paragraph {
+                if !text.characters.isEmpty { text += AttributedString(" ") }
+                text += inlineText(paragraph)
+            } else {
+                nested += blocks(of: child)
+            }
+        }
+        return [.listItem(marker: marker, text: text)] + nested
+    }
+
+    private static func inlineText(_ markup: Markup) -> AttributedString {
+        markup.children.reduce(into: AttributedString()) { $0 += inline($1, intent: [], link: nil) }
+    }
+
+    private static func inline(_ markup: Markup, intent: InlinePresentationIntent, link: URL?) -> AttributedString {
+        func styled(_ string: String, _ intent: InlinePresentationIntent) -> AttributedString {
+            var text = AttributedString(string)
+            if !intent.isEmpty { text.inlinePresentationIntent = intent }
+            text.link = link
+            return text
+        }
+        func children(_ intent: InlinePresentationIntent, link: URL?) -> AttributedString {
+            markup.children.reduce(into: AttributedString()) { $0 += inline($1, intent: intent, link: link) }
+        }
+        switch markup {
+        case let text as Markdown.Text: return styled(text.string, intent)
+        case is Strong: return children(intent.union(.stronglyEmphasized), link: link)
+        case is Emphasis: return children(intent.union(.emphasized), link: link)
+        case let code as InlineCode: return styled(code.code, intent.union(.code))
+        case let target as Markdown.Link: return children(intent, link: target.destination.flatMap(URL.init(string:)))
+        case is SoftBreak: return styled(" ", intent)
+        case is LineBreak: return styled("\n", intent)
+        default: return markup.childCount > 0 ? children(intent, link: link) : styled(plainText(markup), intent)
+        }
+    }
+
+    private static func plainText(_ markup: Markup) -> String {
+        if let convertible = markup as? PlainTextConvertibleMarkup { return convertible.plainText }
+        return markup.children.map(plainText).joined(separator: " ")
     }
 }

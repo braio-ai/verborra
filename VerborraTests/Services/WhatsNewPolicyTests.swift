@@ -115,4 +115,29 @@ final class WhatsNewPolicyTests: XCTestCase {
         XCTAssertFalse(found.contains("Unreleased"))
         XCTAssertFalse(WhatsNewPolicy.currentVersion().isEmpty)
     }
+
+    // MARK: Native rendering (A6)
+
+    func testBlocks_headingsListsBoldCode() throws {
+        let blocks = ReleaseNotes.blocks(
+            from: "### Added\n\n- **Bold** and `code`\n\nPlain *text* [link](https://example.com)"
+        )
+        XCTAssertEqual(blocks.count, 3)
+        guard case .heading(let level, let heading) = blocks[0],
+              case .listItem(let marker, let item) = blocks[1],
+              case .paragraph(let paragraph) = blocks[2] else {
+            return XCTFail("unexpected blocks: \(blocks)")
+        }
+        XCTAssertEqual(level, 3)
+        XCTAssertEqual(String(heading.characters), "Added")
+        XCTAssertEqual(marker, "•")
+        XCTAssertEqual(String(item.characters), "Bold and code")
+        XCTAssertEqual(String(paragraph.characters), "Plain text link")
+
+        let intents = item.runs.compactMap(\.inlinePresentationIntent)
+        XCTAssertTrue(intents.contains(.stronglyEmphasized))
+        XCTAssertTrue(intents.contains(.code))
+        XCTAssertTrue(paragraph.runs.compactMap(\.inlinePresentationIntent).contains(.emphasized))
+        XCTAssertTrue(paragraph.runs.contains { $0.link == URL(string: "https://example.com") })
+    }
 }
