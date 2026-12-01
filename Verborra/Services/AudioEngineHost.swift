@@ -69,6 +69,8 @@ struct AudioSetupTimings: Sendable {
     var installTapMs: Double = 0
     var prepareMs: Double = 0
     var startMs: Double = 0
+    /// `clock_gettime_nsec_np(CLOCK_UPTIME_RAW)` just before `engine.start()` (issue #28).
+    var engineStartUptimeNs: UInt64 = 0
     /// Filled by the facade; `nil` if the attempt failed before the first-buffer wait.
     var firstBufferMs: Double?
     var nodeSampleRate: Double = 0
@@ -90,6 +92,7 @@ struct AudioHostStartResult: @unchecked Sendable {
     let nodeFormat: AVAudioFormat
     let resolvedDevice: AudioDeviceID
     let deviceName: String?
+    var isBluetooth = false
 }
 
 // MARK: - AudioSetupStep
@@ -149,6 +152,18 @@ enum CoreAudioQuery {
             return nil
         }
         return cfString as String
+    }
+
+    static func isBluetooth(_ deviceID: AudioDeviceID) -> Bool {
+        var transport: UInt32 = 0
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyTransportType,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(deviceID, &address, 0, nil, &size, &transport) == noErr else { return false }
+        return transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE
     }
 
     static func hasInputStreams(_ deviceID: AudioDeviceID) -> Bool {
@@ -314,6 +329,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         // 6: start
         setStep(.start)
         clock = ContinuousClock.now
+        timings.engineStartUptimeNs = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         var startError: Error?
         if let exception = VBRTryCatch({
             do { try engine.start() } catch { startError = error }
@@ -329,7 +345,10 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
 
         engineBox.withLock { $0 = engine }
         engineGeneration = generation
-        return AudioHostStartResult(timings: timings, nodeFormat: format, resolvedDevice: resolved, deviceName: CoreAudioQuery.name(resolved))
+        return AudioHostStartResult(
+            timings: timings, nodeFormat: format, resolvedDevice: resolved,
+            deviceName: CoreAudioQuery.name(resolved), isBluetooth: CoreAudioQuery.isBluetooth(resolved)
+        )
     }
 
     /// Result of steps 1–3.

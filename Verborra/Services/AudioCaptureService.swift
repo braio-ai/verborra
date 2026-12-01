@@ -25,6 +25,16 @@ struct StartTimeouts: Equatable, Sendable {
     var bluetooth: Duration = .seconds(5)
 }
 
+// MARK: - StartInfo (issue #28)
+
+/// What the last successful start did, for the `Recording ready` and `First audio buffer` log events.
+struct StartInfo: Equatable, Sendable {
+    var usedWarmEngine = false
+    var isBluetooth = false
+    /// `clock_gettime_nsec_np(CLOCK_UPTIME_RAW)` just before `engine.start()`.
+    var engineStartUptimeNs: UInt64 = 0
+}
+
 // MARK: - AudioCaptureServiceProtocol
 
 @MainActor
@@ -36,6 +46,9 @@ protocol AudioCaptureServiceProtocol: AnyObject {
     var audioSaveSettings: (enabled: Bool, folderBookmark: Data?)? { get set }
     /// Milliseconds the last attempt spent on the Bluetooth mode switch (0 if none). For event E13.
     var lastBluetoothSwitchMs: Double { get }
+    /// Uptime (`CLOCK_UPTIME_RAW`, ns) of the first buffer of the current start; nil until it arrives.
+    var firstBufferUptimeNs: UInt64? { get }
+    var lastStart: StartInfo { get }
     /// One start attempt (spec 015): no retries, never changes the device. Throws `AudioSetupError`
     /// for engine failures, `RecordingError` for permission problems.
     func startRecording(
@@ -86,6 +99,13 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     /// While the engine restarts after a device format change, "engine not running" isn't a disconnect.
     private var isRestartingAfterFormatChange = false
     private(set) var lastBluetoothSwitchMs: Double = 0
+    private(set) var lastStart = StartInfo()
+    /// 0 until the tap sees the first buffer of the current start; set once there with `compareExchange`.
+    private nonisolated let _firstBufferUptimeNs = ManagedAtomic<UInt64>(0)
+    var firstBufferUptimeNs: UInt64? {
+        let value = _firstBufferUptimeNs.load(ordering: .relaxed)
+        return value == 0 ? nil : value
+    }
     private var maxDurationSeconds: TimeInterval = MaxRecordingDuration.default.timeInterval
     private static let maxFileSize = 25 * 1024 * 1024  // 25 MB
     private var recordingStartTime: Date?
@@ -202,6 +222,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         currentDeviceName = Self.displayName(forDeviceID: deviceID, resolver: CoreAudioQuery.name)
         currentDeviceIDForRecording = deviceID
         lastBluetoothSwitchMs = 0
+        lastStart = StartInfo()
         MainThreadWatchdog.setDevice(name: currentDeviceName, id: deviceID)
         logAudio.info("startRecording", metadata: [
             "deviceID": deviceID ?? "default",
@@ -235,6 +256,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         activeGeneration.store(gen, ordering: .releasing)
 
         // Reset buffers and atomics
+        _firstBufferUptimeNs.store(0, ordering: .relaxed)
         ringBuffer.reset()
         accumulatedBuffers.removeAll()
         _atomicAudioLevel.store(0, ordering: .relaxed)
@@ -264,6 +286,11 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             let result = try await startHost(deviceID: audioDeviceID, generation: gen, setupTimeout: timeouts.setup)
             timings = result.timings
             try checkGeneration(gen)
+            lastStart = StartInfo(
+                usedWarmEngine: false,
+                isBluetooth: result.isBluetooth,
+                engineStartUptimeNs: result.timings.engineStartUptimeNs
+            )
 
             currentDeviceName = result.deviceName ?? currentDeviceName
             MainThreadWatchdog.setDevice(name: currentDeviceName, id: deviceID)
@@ -637,6 +664,12 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     /// Audio tap callback — executes on real-time audio thread.
     /// Only lock-free operations allowed.
     private nonisolated func handleAudioBuffer(_ buffer: AVAudioPCMBuffer, time: AVAudioTime) {
+        // Issue #28: the first buffer's time, once per start; one compare-exchange, no lock, no allocation.
+        if _firstBufferUptimeNs.load(ordering: .relaxed) == 0 {
+            _ = _firstBufferUptimeNs.compareExchange(
+                expected: 0, desired: clock_gettime_nsec_np(CLOCK_UPTIME_RAW), ordering: .relaxed
+            )
+        }
         guard _isRecording.load(ordering: .acquiring) else { return }
 
         // Calculate audio level (RMS)

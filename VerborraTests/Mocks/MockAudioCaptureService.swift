@@ -18,6 +18,8 @@ final class MockAudioCaptureService: AudioCaptureServiceProtocol {
     var onDeviceError: (@Sendable @MainActor (_ deviceName: String?, _ reason: DeviceErrorReason) -> Void)?
     var audioSaveSettings: (enabled: Bool, folderBookmark: Data?)?
     var lastBluetoothSwitchMs: Double = 0
+    var firstBufferUptimeNs: UInt64?
+    var lastStart = StartInfo()
 
     var startRecordingCalled = false
     var stopRecordingCalled = false
