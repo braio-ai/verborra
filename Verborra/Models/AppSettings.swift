@@ -196,6 +196,25 @@ final class AppSettings {
 
     private static let launchAtLoginKey = "launchAtLogin"
 
+    private static let languageDefaultsMigratedKey = "languageDefaultsMigrated"
+
+    /// Issue #12: the language defaults moved from Russian to English. Users who finished
+    /// onboarding before that keep Russian for each language they never chose. Runs once.
+    @discardableResult
+    static func pinLegacyLanguages(defaults: UserDefaults = .standard) -> Bool {
+        guard !defaults.bool(forKey: languageDefaultsMigratedKey) else { return false }
+        defaults.set(true, forKey: languageDefaultsMigratedKey)
+        guard defaults.object(forKey: ModelSelectionMigrator.onboardingCompletedKey) != nil else { return false }
+
+        var pinned = false
+        for key in ["globalTextLanguage", "globalVoiceLanguage"]
+        where SupportedLanguage(rawValue: defaults.string(forKey: key) ?? "") == nil {
+            defaults.set(SupportedLanguage.ru.rawValue, forKey: key)
+            pinned = true
+        }
+        return pinned
+    }
+
     @ObservationIgnored
     @AppStorage("globalVoiceLanguage")
     private var globalVoiceLanguageRawValue: String = ""

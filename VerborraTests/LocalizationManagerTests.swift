@@ -164,4 +164,51 @@ final class LocalizationManagerTests: XCTestCase {
     func testGlobalVoiceLanguage_fallsBackToEnglish_keepsStoredValue() {
         assertFallsBackToEnglish(key: "globalVoiceLanguage") { $0.globalVoiceLanguage }
     }
+
+    private func makeSuite() -> UserDefaults {
+        let name = "LocalizationManagerTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
+        return defaults
+    }
+
+    func testPinLegacyTextLanguage_pinsRussianOnceForExistingUser() {
+        let defaults = makeSuite()
+        defaults.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+
+        XCTAssertTrue(AppSettings.pinLegacyLanguages(defaults: defaults))
+        XCTAssertEqual(defaults.string(forKey: "globalTextLanguage"), "ru")
+        XCTAssertEqual(defaults.string(forKey: "globalVoiceLanguage"), "ru")
+        XCTAssertFalse(AppSettings.pinLegacyLanguages(defaults: defaults))
+
+        let invalid = makeSuite()
+        invalid.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+        invalid.set("xx", forKey: "globalTextLanguage")
+        XCTAssertTrue(AppSettings.pinLegacyLanguages(defaults: invalid))
+        XCTAssertEqual(invalid.string(forKey: "globalTextLanguage"), "ru")
+    }
+
+    func testPinLegacyTextLanguage_leavesNewUserAndStoredChoice() {
+        let newUser = makeSuite()
+        XCTAssertFalse(AppSettings.pinLegacyLanguages(defaults: newUser))
+        newUser.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+        XCTAssertFalse(AppSettings.pinLegacyLanguages(defaults: newUser))
+        XCTAssertNil(newUser.string(forKey: "globalTextLanguage"))
+        XCTAssertNil(newUser.string(forKey: "globalVoiceLanguage"))
+
+        let chosen = makeSuite()
+        chosen.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+        chosen.set("fr", forKey: "globalTextLanguage")
+        chosen.set("fr", forKey: "globalVoiceLanguage")
+        XCTAssertFalse(AppSettings.pinLegacyLanguages(defaults: chosen))
+        XCTAssertEqual(chosen.string(forKey: "globalTextLanguage"), "fr")
+        XCTAssertEqual(chosen.string(forKey: "globalVoiceLanguage"), "fr")
+
+        let textOnly = makeSuite()
+        textOnly.set(true, forKey: ModelSelectionMigrator.onboardingCompletedKey)
+        textOnly.set("fr", forKey: "globalTextLanguage")
+        XCTAssertTrue(AppSettings.pinLegacyLanguages(defaults: textOnly))
+        XCTAssertEqual(textOnly.string(forKey: "globalTextLanguage"), "fr")
+        XCTAssertEqual(textOnly.string(forKey: "globalVoiceLanguage"), "ru")
+    }
 }
