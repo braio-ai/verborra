@@ -222,7 +222,8 @@ struct OverlayContentView: View {
                 viewModel: viewModel,
                 hasAccessibility: permissionManager.accessibilityStatus == .granted
             )
-            .frame(height: OverlayLayout.compactSize.height - 64.5)
+            // Board 3.2: 8 + 28 + 10.
+            .frame(height: 46)
         }
         .onChange(of: chatStatus) { _, status in
             if case .notice = status, let text = status.announcement {

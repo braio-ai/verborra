@@ -34,6 +34,9 @@ struct InputFieldView: View {
     var body: some View {
         let palette = OverlayPalette(colorScheme)
         let shape = RoundedRectangle(cornerRadius: 21, style: .continuous)
+        let dark = colorScheme == .dark
+        // Board 3.2: a fixed blue, not the system accent; a 1 pt ring inside and a 3 pt halo outside.
+        let focus = Color(hex: dark ? 0x0A84FF : 0x0A64D8)
         HStack(alignment: .bottom, spacing: 4) {
             if isRecording {
                 HStack(spacing: 8) {
@@ -81,9 +84,9 @@ struct InputFieldView: View {
         .frame(minHeight: 42)
         .background(palette.input, in: shape)
         .overlay(
-            shape.strokeBorder(isFocused ? Color.accentColor.opacity(0.9) : palette.inputEdge,
-                               lineWidth: isFocused ? 1 : 0.5)
+            shape.strokeBorder(isFocused ? focus.opacity(0.9) : palette.inputEdge, lineWidth: isFocused ? 1 : 0.5)
         )
+        .background(shape.inset(by: -1.5).stroke(focus.opacity(isFocused ? (dark ? 0.28 : 0.20) : 0), lineWidth: 3))
         .animation(.easeOut(duration: 0.15), value: isFocused)
         .padding(.horizontal, 12)
         .padding(.top, 2)

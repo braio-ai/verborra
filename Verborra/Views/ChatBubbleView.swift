@@ -78,6 +78,8 @@ struct ChatBubbleView: View {
                     .foregroundStyle(palette.secondaryText)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
+                    // CSS line-height 1.45 adds half-leading above and below the text.
+                    .padding(.vertical, 1.6)
                     .padding(.leading, 34)
                     .padding(.trailing, 14)
                     .padding(.bottom, 12)
@@ -109,6 +111,8 @@ struct ChatBubbleView: View {
                     .foregroundStyle(palette.text)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
+                    // CSS line-height 1.45 adds half-leading above and below the text.
+                    .padding(.vertical, 2)
                     .padding(.trailing, 8)
 
                 if message.isStreaming {
