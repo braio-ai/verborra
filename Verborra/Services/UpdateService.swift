@@ -40,6 +40,13 @@ enum UpdatePolicy {
         guard let lastShown else { return true }
         return now.timeIntervalSince(lastShown) >= interval
     }
+
+    /// Sparkle ends every check that finds nothing with `SUNoUpdateError`, and a cancelled install with
+    /// `SUInstallationCanceledError`; both are routine, not failures (rule `logging/levels`).
+    static func isRoutineAbort(_ error: NSError) -> Bool {
+        error.domain == SUSparkleErrorDomain
+            && [SUError.noUpdateError.rawValue, SUError.installationCanceledError.rawValue].contains(Int32(error.code))
+    }
 }
 
 // MARK: - UpdateServiceProtocol
@@ -176,6 +183,10 @@ final class UpdateService: NSObject, UpdateServiceProtocol, SPUUpdaterDelegate, 
         let nsError = error as NSError
         if nsError.domain == Self.errorDomain {
             log.info("Update stopped", metadata: ["reason": nsError.localizedDescription])
+        } else if UpdatePolicy.isRoutineAbort(nsError) {
+            log.info("Update check ended", metadata: [
+                "code": String(nsError.code), "description": nsError.localizedDescription
+            ])
         } else {
             log.error("Update aborted", parameters: [
                 "domain": nsError.domain, "code": String(nsError.code), "description": nsError.localizedDescription

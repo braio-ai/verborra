@@ -54,6 +54,13 @@ final class UpdateServiceTests: XCTestCase {
         XCTAssertTrue(UpdatePolicy.shouldStartUpdater(isDebugBuild: false, publicKey: "key"))
     }
 
+    func testIsRoutineAbort() {
+        XCTAssertTrue(UpdatePolicy.isRoutineAbort(NSError(domain: SUSparkleErrorDomain, code: 1001)))
+        XCTAssertTrue(UpdatePolicy.isRoutineAbort(NSError(domain: SUSparkleErrorDomain, code: 4007)))
+        XCTAssertFalse(UpdatePolicy.isRoutineAbort(NSError(domain: SUSparkleErrorDomain, code: 2001)))
+        XCTAssertFalse(UpdatePolicy.isRoutineAbort(NSError(domain: "other", code: 1001)))
+    }
+
     func testCanUpdateInPlace() throws {
         let parent = FileManager.default.temporaryDirectory
             .appendingPathComponent("UpdateServiceTests-\(UUID().uuidString)")
