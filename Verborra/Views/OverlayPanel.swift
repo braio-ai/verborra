@@ -140,7 +140,7 @@ final class OverlayManager {
 
     /// Takes no clicks and no keys from the start of the hide, orders out after the hide motion, then calls
     /// `completion`. Synchronous when nothing is shown; a second call during the hide does nothing.
-    func dismiss(completion: @escaping () -> Void = {}) {
+    func dismiss(reduceMotion: Bool = false, completion: @escaping () -> Void = {}) {
         guard let panel, let token = presence.beginHide() else {
             if presence.phase == .hidden { completion() }
             return
@@ -150,8 +150,8 @@ final class OverlayManager {
         panel.dropsMouseEvents = true
         isShown = false
 
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        let delay = OverlayMotion.resolve(reduceMotion: reduceMotion).hideDuration
+        let systemReducesMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let delay = OverlayMotion.resolve(reduceMotion: systemReducesMotion, appSetting: reduceMotion).hideDuration
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self, self.presence.finishHide(token) else { return }
             panel.removeContent()

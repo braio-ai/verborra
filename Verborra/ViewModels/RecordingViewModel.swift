@@ -1047,7 +1047,7 @@ final class RecordingViewModel {
         targetAppTracker.stopTracking()
         savedAudioData = nil
         // The window keeps showing this session during the hide motion; the history goes when it is ordered out.
-        overlayManager.dismiss { [weak self] in
+        overlayManager.dismiss(reduceMotion: settings.overlayReduceMotion) { [weak self] in
             guard let self else { return }
             state = .idle
             windowPhase = .preProcessing

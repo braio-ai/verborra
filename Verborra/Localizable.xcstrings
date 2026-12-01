@@ -950,6 +950,40 @@
         }
       }
     },
+    "settings.general.reduceMotion" : {
+      "comment" : "Settings › General toggle: show and hide the floating window without the pop and flying buttons.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduce motion"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уменьшить движение"
+          }
+        }
+      }
+    },
+    "settings.general.reduceMotion.caption" : {
+      "comment" : "Caption under the Reduce motion toggle in Settings › General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The window opens and closes with a short fade, without bounce."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно открывается и закрывается коротким затуханием, без пружин."
+          }
+        }
+      }
+    },
     "settings.general.recordingWindow" : {
       "comment" : "Settings › General section title for the floating recording window.",
       "localizations" : {

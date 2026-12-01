@@ -240,6 +240,18 @@ struct GeneralSettingsTab: View {
                     .disabled(viewModel.settings.overlayGlassOpacity == AppSettings.defaultOverlayGlassOpacity)
                 }
             }
+
+            Toggle(isOn: Binding(
+                get: { viewModel.settings.overlayReduceMotion },
+                set: { newValue in
+                    let old = viewModel.settings.overlayReduceMotion
+                    viewModel.settings.overlayReduceMotion = newValue
+                    log.info("Reduce motion changed", metadata: ["old": "\(old)", "new": "\(newValue)"])
+                }
+            )) {
+                Text(l10n.string("settings.general.reduceMotion"))
+                Text(l10n.string("settings.general.reduceMotion.caption"))
+            }
         }
     }
 

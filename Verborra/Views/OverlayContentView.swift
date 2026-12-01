@@ -17,7 +17,9 @@ struct OverlayContentView: View {
     /// False once the compact content has left for the chat (board 2.4).
     @State private var compactMounted = true
 
-    private var motion: OverlayMotion { .resolve(reduceMotion: reduceMotion) }
+    private var motion: OverlayMotion {
+        .resolve(reduceMotion: reduceMotion, appSetting: viewModel.settings.overlayReduceMotion)
+    }
     private var phase: WindowPhase { viewModel.windowPhase }
 
     private var shellSize: CGSize {

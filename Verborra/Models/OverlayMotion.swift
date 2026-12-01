@@ -210,7 +210,17 @@ struct OverlayMotion: Equatable {
         return motion
     }()
 
-    static func resolve(reduceMotion: Bool) -> OverlayMotion {
-        reduceMotion ? .reduced : .standard
+    /// The app's own Reduce Motion setting: no pop, jelly, travel or blur, but the waveform and the loops keep their
+    /// full motion because they show that recording and processing are alive.
+    static let calm: OverlayMotion = {
+        var motion = OverlayMotion.reduced
+        motion.waveformAmplitude = OverlayMotion.standard.waveformAmplitude
+        motion.loops = OverlayMotion.standard.loops
+        return motion
+    }()
+
+    /// The system's Reduce Motion wins over the app setting.
+    static func resolve(reduceMotion: Bool, appSetting: Bool = false) -> OverlayMotion {
+        reduceMotion ? .reduced : appSetting ? .calm : .standard
     }
 }

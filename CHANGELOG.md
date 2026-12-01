@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Cancel** while your recording is being processed stops it and takes the window back to the start.
 - **Settings › General › Glass transparency** sets how see-through the recording window is.
+- **Settings › General › Reduce motion**, on by default, opens and closes the recording window with a short fade instead of the bounce.
 - Problems in the chat, such as pasting without Accessibility access, now show in the window with a button to fix them.
 
 ### Changed

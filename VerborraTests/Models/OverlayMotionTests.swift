@@ -177,6 +177,20 @@ final class OverlayMotionTests: XCTestCase {
         )
     }
 
+    /// The app setting removes the pop, jelly and travel but keeps the waveform and loops; the system setting wins.
+    func testAppSettingGivesCalmMotion() {
+        let calm = OverlayMotion.resolve(reduceMotion: false, appSetting: true)
+        XCTAssertEqual(calm, .calm)
+        XCTAssertTrue(calm.isReduced)
+        XCTAssertEqual(calm.appear, OverlayMotion.reduced.appear)
+        XCTAssertEqual(calm.morph, OverlayMotion.reduced.morph)
+        XCTAssertEqual(calm.hideDuration, OverlayMotion.reduced.hideDuration)
+        XCTAssertEqual(calm.waveformAmplitude, OverlayMotion.standard.waveformAmplitude)
+        XCTAssertEqual(calm.loops, OverlayMotion.standard.loops)
+        XCTAssertEqual(OverlayMotion.resolve(reduceMotion: true, appSetting: true), .reduced)
+        XCTAssertEqual(OverlayMotion.resolve(reduceMotion: false, appSetting: false), .standard)
+    }
+
     func testResolve() {
         XCTAssertEqual(OverlayMotion.resolve(reduceMotion: false), .standard)
         XCTAssertEqual(OverlayMotion.resolve(reduceMotion: true), .reduced)
