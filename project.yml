@@ -25,6 +25,10 @@ packages:
   swift-atomics:
     url: https://github.com/apple/swift-atomics.git
     from: "1.3.0"
+  # Exact pin: Package.resolved is git-ignored, and the updater must not change without review (ADR-0005).
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
 
 targets:
   Verborra:
@@ -52,6 +56,8 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: VerborraAppIcon
         INFOPLIST_KEY_CFBundleDisplayName: Verborra
         SWIFT_OBJC_BRIDGING_HEADER: Verborra/Verborra-Bridging-Header.h
+        # EdDSA public key for Sparkle updates (ADR-0005); every released build trusts it.
+        SPARKLE_PUBLIC_ED_KEY: "h9+hZTtzCsfQaDg+J26++37Ktno+2b2wTeogfrRIfDY="
       configs:
         # Development signing injects get-task-allow; a Release build must not carry it (ADR-0004).
         Release:
@@ -63,6 +69,8 @@ targets:
         product: KeyboardShortcuts
       - package: swift-atomics
         product: Atomics
+      - package: Sparkle
+        product: Sparkle
 
   VerborraTests:
     type: bundle.unit-test

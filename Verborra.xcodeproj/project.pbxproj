@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		029F8AA6A9847BA2285C6479 /* RecordingViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6CB4DB54CFA9B01C794C0AB /* RecordingViewModelTests.swift */; };
+		02CB0FD17D3AE3AF49E13632 /* UpdateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 987103D2BBA43A0B4EBF9883 /* UpdateServiceTests.swift */; };
 		0D9C268CA2DA6AF05BFE126A /* MarkdownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CC2D759E411B9ACB085C529 /* MarkdownTextView.swift */; };
 		0E41F9C5290D51D772B92106 /* AudioDeviceProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD38DC7F5BB8B8CB52433D91 /* AudioDeviceProviding.swift */; };
 		10E8427991F30D793FA1A80E /* APIKeyValidationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4E30B4391AFCF74C8D33F9 /* APIKeyValidationService.swift */; };
@@ -38,6 +39,7 @@
 		4850A7BAAE60FACBFD71B0D1 /* TranscriptionResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13787D9040762FAFBA3A24F8 /* TranscriptionResult.swift */; };
 		4CDA69C809C4D8C47A051A36 /* VocabulariesSettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76CA472C0B300E22FEB7693 /* VocabulariesSettingsTab.swift */; };
 		4DE5DC3CAAECA1A62DCD8C73 /* SystemPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8628FAE5765CAFF120775D /* SystemPrompt.swift */; };
+		513D040BFA02B9D3694BB1B3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 0AAB0FFEC40A27C7E784DB2E /* Sparkle */; };
 		5427CAE81D119F35B747A80A /* PromptsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF192A7036444B7450A5FCE /* PromptsStore.swift */; };
 		55728D6D006598AC980EA834 /* GlobalShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A5B0094C843BD7E3437A66C /* GlobalShortcutTests.swift */; };
 		579221F41D460304072B3AF6 /* StreamingFormattingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B09C2E5170CD701556C6A904 /* StreamingFormattingService.swift */; };
@@ -266,6 +268,7 @@
 		90218EA4CD0EB7DCE9B13CEC /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		957CB8CF0AE46EEE6B505A08 /* ProcessingRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingRouter.swift; sourceTree = "<group>"; };
 		96D27EA323CB67F66C684CFE /* STTModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = STTModel.swift; sourceTree = "<group>"; };
+		987103D2BBA43A0B4EBF9883 /* UpdateServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateServiceTests.swift; sourceTree = "<group>"; };
 		997D4D034B29E3CFF71EFAD8 /* AudioDeviceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDeviceManager.swift; sourceTree = "<group>"; };
 		9DF192A7036444B7450A5FCE /* PromptsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptsStore.swift; sourceTree = "<group>"; };
 		9F4828F5670FE3DF7907DC62 /* AudioFileWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioFileWriter.swift; sourceTree = "<group>"; };
@@ -327,6 +330,7 @@
 				6C28877B06819CF58C47DB0F /* Markdown in Frameworks */,
 				5B4CB6496310973DE093D425 /* KeyboardShortcuts in Frameworks */,
 				73B95AE98D67D4FBE6CD4462 /* Atomics in Frameworks */,
+				513D040BFA02B9D3694BB1B3 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -492,6 +496,7 @@
 				1093506056F189C49E920AC1 /* StreamingFormattingServiceTests.swift */,
 				4B0471652728A1C949BF4055 /* TargetAppTrackerTests.swift */,
 				675A4C915BA3D1A19B410E7A /* TranscriptionServiceTests.swift */,
+				987103D2BBA43A0B4EBF9883 /* UpdateServiceTests.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -655,6 +660,7 @@
 				B07F20B99E5354C4B63E0D49 /* Markdown */,
 				3AF8430E18A66052ADD50771 /* KeyboardShortcuts */,
 				7614ED1748DEE4EBB823009F /* Atomics */,
+				0AAB0FFEC40A27C7E784DB2E /* Sparkle */,
 			);
 			productName = Verborra;
 			productReference = A78DA76DC77161F575623010 /* Verborra.app */;
@@ -691,6 +697,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				9B391A38945456684550A53E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				C57BB9963C08E926943B59D3 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				9F0560796373DDF052AE4C8A /* XCRemoteSwiftPackageReference "swift-atomics" */,
 				3F7AEB495DA873749D9990C1 /* XCRemoteSwiftPackageReference "swift-markdown" */,
 			);
@@ -871,6 +878,7 @@
 				FE646227A1E1EE3773484E64 /* TokenEstimatorTests.swift in Sources */,
 				9F109EAF62F45A9E09F4F73D /* TranscriptionServiceTests.swift in Sources */,
 				C4EF92475C218D8218F4E5DD /* TranslateToTargetInstructionTests.swift in Sources */,
+				02CB0FD17D3AE3AF49E13632 /* UpdateServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1055,6 +1063,7 @@
 				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra;
 				SDKROOT = macosx;
+				SPARKLE_PUBLIC_ED_KEY = "h9+hZTtzCsfQaDg+J26++37Ktno+2b2wTeogfrRIfDY=";
 				SWIFT_OBJC_BRIDGING_HEADER = "Verborra/Verborra-Bridging-Header.h";
 				SWIFT_VERSION = 5.9;
 			};
@@ -1102,6 +1111,7 @@
 				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra;
 				SDKROOT = macosx;
+				SPARKLE_PUBLIC_ED_KEY = "h9+hZTtzCsfQaDg+J26++37Ktno+2b2wTeogfrRIfDY=";
 				SWIFT_OBJC_BRIDGING_HEADER = "Verborra/Verborra-Bridging-Header.h";
 				SWIFT_VERSION = 5.9;
 			};
@@ -1164,9 +1174,22 @@
 				minimumVersion = 1.3.0;
 			};
 		};
+		C57BB9963C08E926943B59D3 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0AAB0FFEC40A27C7E784DB2E /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C57BB9963C08E926943B59D3 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
 		3AF8430E18A66052ADD50771 /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 9B391A38945456684550A53E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
