@@ -41,7 +41,7 @@ struct ChatView: View {
     }
 
     @ViewBuilder
-    private func row(for message: ChatMessage) -> some View {
+    func row(for message: ChatMessage) -> some View {
         let bubble = ChatBubbleView(
             message: message,
             isLastAssistant: isLastAssistantMessage(message),
@@ -59,21 +59,15 @@ struct ChatView: View {
                 .frame(width: UIConstants.bubbleMaxWidth)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         case .user:
-            bubble
-                .frame(minWidth: UIConstants.bubbleMinWidth, maxWidth: UIConstants.bubbleMaxWidth, alignment: .trailing)
-                .fixedSize(horizontal: true, vertical: false)
+            BubbleWidth(minWidth: UIConstants.bubbleMinWidth, maxWidth: UIConstants.bubbleMaxWidth) { bubble }
                 .frame(maxWidth: .infinity, alignment: .trailing)
         case .assistant:
             // The AI-writing bubble keeps its own small width.
             let isWriting = message.isStreaming && message.content.isEmpty
-            bubble
-                .frame(
-                    minWidth: isWriting ? nil : UIConstants.bubbleMinWidth,
-                    maxWidth: UIConstants.bubbleMaxWidth,
-                    alignment: .leading
-                )
-                .fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            BubbleWidth(minWidth: isWriting ? 0 : UIConstants.bubbleMinWidth, maxWidth: UIConstants.bubbleMaxWidth) {
+                bubble
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -82,10 +76,30 @@ struct ChatView: View {
         return messages.last(where: { $0.role == .assistant })?.id == message.id
     }
 
-    private enum UIConstants {
+    enum UIConstants {
         static let listPadding: CGFloat = 12
         /// 84 % of the list width inside the 520 pt chat.
         static let bubbleMaxWidth: CGFloat = (OverlayLayout.chatSize.width - 2 * listPadding) * 0.84
         static let bubbleMinWidth: CGFloat = 200
+    }
+}
+
+/// Sizes a bubble to its text: the unwrapped width clamped to `minWidth`…`maxWidth` (and the offered width), then
+/// the height of the text wrapped at that width, so the row is exactly as tall as the bubble it draws.
+private struct BubbleWidth: Layout {
+    let minWidth: CGFloat
+    let maxWidth: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let bubble = subviews.first else { return .zero }
+        let limit = min(maxWidth, proposal.width ?? maxWidth)
+        let width = min(max(bubble.sizeThatFits(.unspecified).width, minWidth), limit)
+        return CGSize(width: width, height: bubble.sizeThatFits(ProposedViewSize(width: width, height: nil)).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height)
+        )
     }
 }
