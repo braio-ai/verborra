@@ -1,5 +1,5 @@
 ---
-description: Localization mechanism, interface languages, string lookup and fallback
+description: Localization mechanism, interface languages, English defaults, string lookup and fallback
 paths: ["Verborra/**"]
 ---
 
@@ -40,3 +40,13 @@ Enforced: VerborraTests/Models/TranslateToTargetInstructionTests.swift
 ### Rule: every language has a name in each interface language
 When a new language is added, its name must be defined for both interface languages (Russian and English).
 Why: docs/speckit_archive/specs/011-language-ui-rework/spec.md:151
+
+### Rule: English is the default interface, response and speech language
+With nothing stored, the interface is English unless Russian comes before English in the system's preferred languages, and the response and speech languages are English (also for an invalid stored value); a stored choice is never overwritten, and `AppSettings.pinLegacyLanguages` keeps Russian once for users from before the change.
+Why: issue #12
+Enforced: VerborraTests/LocalizationManagerTests.swift
+
+### Rule: source strings and code comments are English
+`Info.plist` values, the `en` entries of both String Catalogs, comments and doc comments are English, and every source string has a Russian translation; Cyrillic stays only as data: system prompt translations, language names, the legacy prompt name in the `PromptsStore` migration, `ru` catalog entries and test fixtures.
+Why: issue #12
+Enforced: VerborraTests/LocalizationManagerTests.swift
