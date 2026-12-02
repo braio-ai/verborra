@@ -763,23 +763,6 @@
         }
       }
     },
-    "overlay.tip.cancelStart" : {
-      "comment" : "Tooltip of Cancel while the microphone starts.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel start"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отменить запуск"
-          }
-        }
-      }
-    },
     "overlay.tip.continue" : {
       "comment" : "Tooltip of the Continue button in the chat.",
       "localizations" : {
@@ -861,23 +844,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нужен доступ Accessibility"
-          }
-        }
-      }
-    },
-    "overlay.tip.start" : {
-      "comment" : "Tooltip of the Start button.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start recording"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Начать запись"
           }
         }
       }
@@ -1256,23 +1222,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Используемый промпт"
-          }
-        }
-      }
-    },
-    "controlbar.start" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Старт"
           }
         }
       }
@@ -2726,23 +2675,6 @@
         }
       }
     },
-    "recording.switching" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switching to %@…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Переключение на %@…"
-          }
-        }
-      }
-    },
     "recording.transcribing" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3215,23 +3147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверять обновления автоматически"
-          }
-        }
-      }
-    },
-    "settings.general.autoRecord" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auto-record on open"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Автозапись при открытии"
           }
         }
       }

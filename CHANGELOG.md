@@ -9,13 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Cancel** while your recording is being processed stops it and takes the window back to the start.
+- **Cancel** while your recording is being processed stops it and starts a new recording right away.
 - **Settings › General › Glass transparency** sets how see-through the recording window is.
 - **Settings › General › Reduce motion** opens and closes the recording window with a short fade instead of the bounce.
 - Problems in the chat, such as pasting without Accessibility access, now show in the window with a button to fix them.
 
 ### Changed
 
+- Recording starts the moment the window opens, and the microphone starts much faster: you can speak right after the shortcut.
+- The sound wave stays grey while a microphone connects and turns live when recording begins.
+- The sound wave in the recording window is taller and moves more with a quiet voice.
+- The recording timer is a softer grey-black instead of full black.
 - The recording window has a new look: a see-through glass panel that pops open, changes values with a soft bounce and grows upward into the chat.
 - Buttons in the recording window no longer carry shortcut badges. Point at a button to see its shortcut.
 - The microphone, language and prompt menus in the recording window are glass menus that match the window. Choose with the pointer, or with the arrow keys and Return.
@@ -25,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Settings › About** and the welcome screen show the Verborra app icon.
 - New installs give you text and recognize speech in English by default. If you already use Verborra, your languages stay as they were.
 - The macOS microphone access prompt is in English, or in Russian on a Russian system.
+
+### Removed
+
+- **Start** in the recording window, and the setting that made the window wait for it. The window always records when it opens.
 
 ## [1.6.0] - 2026-12-01
 

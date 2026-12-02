@@ -13,10 +13,6 @@ final class AppSettings {
     static let apiKeyKeychainKey = "openai-api-key"
 
     @ObservationIgnored
-    @AppStorage("autoRecord")
-    var autoRecord: Bool = true
-
-    @ObservationIgnored
     @AppStorage("maxRecordingDurationRawValue")
     private var maxRecordingDurationRawValue: Int = MaxRecordingDuration.default.rawValue
 
@@ -197,6 +193,11 @@ final class AppSettings {
     private static let launchAtLoginKey = "launchAtLogin"
 
     private static let languageDefaultsMigratedKey = "languageDefaultsMigrated"
+
+    /// Issue #28: the window always records when it opens; the stored "record on open" choice is deleted.
+    static func removeRetiredAutoRecord(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: "autoRecord")
+    }
 
     /// Issue #12: the language defaults moved from Russian to English. Users who finished
     /// onboarding before that keep Russian for each language they never chose. Runs once.

@@ -88,6 +88,24 @@ final class RecordingViewModel {
     private let logAudio = DiagnosticLogger.logger(for: .audio)
     private var savedAudioData: Data?
 
+    /// Issue #28: where a start came from, for the start-time log events (A5).
+    private enum StartOrigin: String {
+        case hotkey, retry, `switch`, restart
+    }
+
+    /// The `First audio buffer` event of the current start, waiting for its buffer.
+    private struct FirstBufferLog {
+        let shortcutNs: UInt64?
+        let engineStartNs: UInt64
+        let metadata: [String: String]
+    }
+
+    /// Uptime (`CLOCK_UPTIME_RAW`, ns) of the last shortcut press; the next start uses it once.
+    private var shortcutUptimeNs: UInt64?
+    /// The window is presented one main-actor turn after `showOverlay()`; a shortcut in that gap is ignored.
+    private var isPresentPending = false
+    private var firstBufferLog: FirstBufferLog?
+
     // MARK: - Logging (T031, T036)
     private let logUserAction = DiagnosticLogger.logger(for: .userAction)
     /// API-category logger used for prompt-assembly diagnostics, sitting
@@ -179,6 +197,10 @@ final class RecordingViewModel {
                     }
                 }
             }
+        }
+
+        self.audioDeviceManager.onInputConfigurationChanged = { [weak self] in
+            self?.prewarmMicrophone()
         }
 
         self.audioDeviceManager.onBluetoothSwitchComplete = { _ in
@@ -291,7 +313,7 @@ final class RecordingViewModel {
     }
 
     /// Number keys work in the pre-recording phase while idle, recording or showing an error, the same
-    /// states in which the bottom-bar menus are enabled (AS 4.7). Auto-record users are always recording here.
+    /// states in which the bottom-bar menus are enabled (AS 4.7). The window always records, so this is mostly recording.
     private var canCycleSelections: Bool {
         guard windowPhase == .preProcessing else { return false }
         switch state {
@@ -332,11 +354,11 @@ final class RecordingViewModel {
             stopTimers()
             audioCaptureService.resetRecording()
             switchFromName = previousName
-            beginStart(kind: .switching(to: newName))
+            beginStart(kind: .switching(to: newName), origin: .switch)
         case .error(.recordingStartFailed) where lastStartKind != .initial:
             // FR-053: after a failed switch, picking a microphone starts recording on it
             switchFromName = previousName
-            beginStart(kind: .switching(to: newName))
+            beginStart(kind: .switching(to: newName), origin: .switch)
         default:
             break
         }
@@ -522,16 +544,19 @@ final class RecordingViewModel {
     // MARK: - Actions
 
     func toggleOverlay() {
+        // R11: the same moment as the `Hotkey triggered` log line; one clock with the engine and buffer times.
+        shortcutUptimeNs = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         guard settings.isOnboardingCompleted else { return }
         if overlayManager.isVisible {
             // Overlay visible — handle as recording key, not dismiss
             handleRecordingKey()
-        } else {
+        } else if !isPresentPending {
             showOverlay()
         }
     }
 
     func showOverlay() {
+        let shortcutNs = shortcutUptimeNs
         // T031: beginFlow when the overlay opens
         if let oldFlow = currentFlowId {
             _ = FlowTracker.shared.endFlow(oldFlow)
@@ -576,19 +601,29 @@ final class RecordingViewModel {
         targetAppTracker.startTracking()
         MainThreadWatchdog.setStage("overlayShown")
 
-        let contentView = OverlayContentView(viewModel: self)
-        overlayManager.show(with: contentView)
-        overlayManager.installKeyMonitor { [weak self] event in
-            self?.handleKeyDown(event) ?? false
-        }
+        // Issue #28 (A6, R14): capture is requested first; showing the window blocks main for 56–214 ms.
+        startRecording()
 
-        // Auto-record if enabled
-        if settings.autoRecord {
-            startRecording()
+        let flowId = currentFlowId
+        isPresentPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            isPresentPending = false
+            // Closed in the gap: show nothing.
+            guard flowId != nil, currentFlowId == flowId else { return }
+            overlayManager.show(with: OverlayContentView(viewModel: self))
+            logAudio.info("Overlay shown", metadata: ["hotkeyToWindowMs": shortcutNs.map { Self.ms(fromUptime: $0) } ?? ""])
+            overlayManager.installKeyMonitor { [weak self] event in
+                self?.handleKeyDown(event) ?? false
+            }
         }
     }
 
     func startRecording() {
+        startRecording(origin: .hotkey)
+    }
+
+    private func startRecording(origin: StartOrigin) {
         if !settings.hasApiKey {
             state = .error(.apiKeyNotConfigured)
             return
@@ -604,15 +639,18 @@ final class RecordingViewModel {
             )
         }
 
-        beginStart(kind: .initial)
+        beginStart(kind: .initial, origin: origin)
     }
 
     /// spec 015 (US2, US9): `.starting` → up to two attempts on the same device → `.recording` or `.error`.
     /// `.initial`: the 5 s budget starts after the Bluetooth mode switch, which has its own 5 s (FR-007).
     /// `.switching`: one 5 s budget from the request, Bluetooth step included (FR-049).
-    private func beginStart(kind: StartKind) {
+    private func beginStart(kind: StartKind, origin: StartOrigin) {
         startTask?.cancel()
         let requestedAt = ContinuousClock.now
+        let shortcutNs = origin == .hotkey ? shortcutUptimeNs : nil
+        shortcutUptimeNs = nil
+        firstBufferLog = nil
         startBeganAt = requestedAt
         startKind = kind
         preparedBluetoothDevice = nil
@@ -661,13 +699,24 @@ final class RecordingViewModel {
                     state = .recording(duration: 0, remaining: maxSeconds)
                     startTimers()
                     let deviceSwitchMs = (btSwitchMs ?? 0) + audioCaptureService.lastBluetoothSwitchMs
-                    logAudio.info("Recording ready", metadata: [
-                        "hotkeyToReadyMs": "\(Int(max(0, Self.ms(since: requestedAt) - deviceSwitchMs)))",
+                    let info = audioCaptureService.lastStart
+                    let common = [
+                        "origin": origin.rawValue,
+                        "selection": selectedDevice?.isSystemDefaultEntry == false ? "chosen" : "default",
+                        "bluetooth": "\(info.isBluetooth)",
+                        "warm": "\(info.usedWarmEngine)"
+                    ]
+                    logAudio.info("Recording ready", metadata: common.merging([
+                        "hotkeyToRecordingMs": shortcutNs.map { Self.ms(fromUptime: $0) } ?? "",
+                        "startToRecordingMs": "\(Int(Self.ms(since: requestedAt)))",
                         "btSwitchMs": "\(Int(deviceSwitchMs))",
                         "attempts": "\(attempt)",
                         "deviceName": deviceName,
                         "deviceID": captureDeviceID ?? "default"
-                    ])
+                    ]) { first, _ in first })
+                    firstBufferLog = FirstBufferLog(
+                        shortcutNs: shortcutNs, engineStartNs: info.engineStartUptimeNs, metadata: common
+                    )
                     return
                 } catch {
                     guard !Task.isCancelled else { return }
@@ -779,6 +828,22 @@ final class RecordingViewModel {
     private static func ms(since start: ContinuousClock.Instant) -> Double {
         let elapsed = ContinuousClock.now - start
         return Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15
+    }
+
+    /// Whole milliseconds between two `CLOCK_UPTIME_RAW` stamps (ns); empty if they are out of order.
+    private static func ms(fromUptime start: UInt64, to end: UInt64 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)) -> String {
+        guard start > 0, end >= start else { return "" }
+        return "\((end - start) / 1_000_000)"
+    }
+
+    /// Issue #28 (A5): once per start, when the capture reports its first buffer.
+    private func logFirstBufferIfReady() {
+        guard let log = firstBufferLog, let bufferNs = audioCaptureService.firstBufferUptimeNs else { return }
+        firstBufferLog = nil
+        var metadata = log.metadata
+        metadata["hotkeyToFirstBufferMs"] = log.shortcutNs.map { Self.ms(fromUptime: $0, to: bufferNs) } ?? ""
+        metadata["engineStartToFirstBufferMs"] = Self.ms(fromUptime: log.engineStartNs, to: bufferNs)
+        logAudio.info("First audio buffer", metadata: metadata)
     }
 
     // swiftlint:disable:next cyclomatic_complexity - dictation pipeline, pre-existing (013/014); refactor out of scope for 015
@@ -1081,6 +1146,21 @@ final class RecordingViewModel {
         logUserAction.info("Processing cancelled", metadata: ["stage": stage])
     }
 
+    /// Issue #28 (ADR-0006): asks the capture to build the next engine ahead for the Settings microphone.
+    func prewarmMicrophone() {
+        audioCaptureService.prewarm(deviceID: resolveDeviceIDForCapture(uid: settings.selectedAudioDeviceUID))
+    }
+
+    /// Cancel while transcribing or formatting (issue #28, R5): drops the recording and starts a new one at once.
+    func cancelProcessingAndRestart() {
+        switch state {
+        case .transcribing, .formatting: break
+        default: return
+        }
+        cancelProcessing()
+        startRecording(origin: .restart)
+    }
+
     /// The notice's OK (issue #5). In the chat it also frees voice input left at `.recording` by a device error:
     /// `onDeviceError` stops the input timers but does not reset the state.
     func clearError() {
@@ -1172,6 +1252,10 @@ final class RecordingViewModel {
 
     // swiftlint:disable:next cyclomatic_complexity - dictation pipeline, pre-existing; issue #5 adds only cancellation checks
     func retryFromError() {
+        // Issue #28 (A4): a too large or too long recording is not sent again; Retry records anew.
+        if state == .error(.fileSizeLimitReached) || state == .error(.recordingTooLong) {
+            savedAudioData = nil
+        }
         if let audioData = savedAudioData {
             state = .transcribing
             pipelineTask = Task { @MainActor in
@@ -1258,7 +1342,7 @@ final class RecordingViewModel {
                 }
             }
         } else {
-            startRecording()
+            startRecording(origin: .retry)
         }
     }
 
@@ -1282,7 +1366,9 @@ final class RecordingViewModel {
         case .idle:
             startRecording()
         case .starting:
+            // Issue #28 (Q5): with no Start to return to, the shortcut cancels and closes, like Esc.
             cancelStart(trigger: "hotkey")
+            dismissOverlay()
         case .recording:
             stopRecording()
         case .error:
@@ -1316,6 +1402,7 @@ final class RecordingViewModel {
                 guard let self else { return }
                 self.audioCaptureService.updateLevelsFromAtomic()
                 self.audioLevel = self.audioCaptureService.audioLevel
+                self.logFirstBufferIfReady()
             }
         }
     }

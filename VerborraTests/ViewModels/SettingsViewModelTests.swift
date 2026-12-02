@@ -53,10 +53,6 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertEqual(mockKeychain.storage["openai-api-key"], "sk-test-key-12345678901234567890")
     }
 
-    func testDefaultSettings() {
-        XCTAssertTrue(viewModel.settings.autoRecord)
-    }
-
     func testAddPrompt() {
         let initialCount = viewModel.promptsStore.prompts.count
         viewModel.addPrompt()

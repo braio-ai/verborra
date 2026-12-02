@@ -69,14 +69,22 @@ struct AudioSetupTimings: Sendable {
     var installTapMs: Double = 0
     var prepareMs: Double = 0
     var startMs: Double = 0
-    /// Filled by the facade; `nil` if the attempt failed before the first-buffer wait.
-    var firstBufferMs: Double?
+    /// `clock_gettime_nsec_np(CLOCK_UPTIME_RAW)` just before `engine.start()` (issue #28).
+    var engineStartUptimeNs: UInt64 = 0
     var nodeSampleRate: Double = 0
     var hwSampleRate: Double = 0
     var channels: UInt32 = 0
     var recreatedForStaleNode = false
     /// The input node's client format was set to the device's rate after choosing the device.
     var alignedClientFormat = false
+    /// Issue #28: the start recorded on the engine built ahead.
+    var usedWarmEngine = false
+    /// Why an engine built ahead was not used: empty, `stale` (a check failed) or `startFailed`.
+    var warmFallback = ""
+    /// Step and reason of the exception or start error on the engine built ahead; empty otherwise.
+    var warmFailure = ""
+    /// A Bluetooth start recorded on its trigger engine.
+    var reusedTriggerEngine = false
 }
 
 /// A failure from the host, with the timings collected up to that point.
@@ -90,6 +98,47 @@ struct AudioHostStartResult: @unchecked Sendable {
     let nodeFormat: AVAudioFormat
     let resolvedDevice: AudioDeviceID
     let deviceName: String?
+    var isBluetooth = false
+}
+
+// MARK: - Engine built ahead (issue #28, ADR-0006)
+
+/// Why no engine was built ahead.
+enum WarmSkipReason: String, Sendable {
+    case bluetooth, noInputDevice, noPermission, engineActive, disabled
+}
+
+/// Result of `AudioEngineHosting.prewarm`.
+enum WarmOutcome: Equatable, Sendable {
+    case built(ms: Double)
+    /// An engine built ahead for the same device and default input, with no configuration change, is kept.
+    case kept
+    case skipped(WarmSkipReason)
+    /// Step and reason of the failure.
+    case failed(String)
+    /// This app's input started running during the build; building ahead stays off until relaunch.
+    case openedInput
+}
+
+/// What a start checks before it records on the engine built ahead. Every field but `builtFor` and
+/// `deviceAtBuild` is read at the start, never cached from the build.
+struct WarmFacts: Equatable, Sendable {
+    /// The device the start asks for (nil = system default).
+    var requested: AudioDeviceID?
+    /// The device the engine was built for (nil = system default).
+    var builtFor: AudioDeviceID?
+    /// The system default input when the engine was built.
+    var deviceAtBuild: AudioDeviceID
+    /// The system default input now.
+    var deviceNow: AudioDeviceID?
+    /// The built-ahead engine's `inputNode.outputFormat(forBus: 0)` rate, read now.
+    var nodeRate: Double
+    /// `kAudioDevicePropertyNominalSampleRate`, read now.
+    var hardwareRate: Double
+    /// `AVAudioEngineConfigurationChange` was posted for the engine since it was built.
+    var configurationChanged: Bool
+    /// The Mac slept since the build (the wake state changed).
+    var sleptSinceBuild = false
 }
 
 // MARK: - AudioSetupStep
@@ -151,6 +200,65 @@ enum CoreAudioQuery {
         return cfString as String
     }
 
+    static func isBluetooth(_ deviceID: AudioDeviceID) -> Bool {
+        var transport: UInt32 = 0
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyTransportType,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(deviceID, &address, 0, nil, &size, &transport) == noErr else { return false }
+        return transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE
+    }
+
+    /// The system default input device; nil if there is none.
+    static func defaultInputDevice() -> AudioDeviceID? {
+        var deviceID = AudioDeviceID(kAudioObjectUnknown)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultInputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        let status = AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &deviceID)
+        guard status == noErr, deviceID != kAudioObjectUnknown else { return nil }
+        return deviceID
+    }
+
+    /// `kAudioDevicePropertyDeviceIsRunningSomewhere`: any process, input or output side, runs the device.
+    static func isRunningSomewhere(_ deviceID: AudioDeviceID) -> Bool {
+        var running: UInt32 = 0
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(deviceID, &address, 0, nil, &size, &running) == noErr else { return false }
+        return running != 0
+    }
+
+    /// `kAudioProcessPropertyIsRunningInput` of this process: what lights the orange microphone indicator.
+    static func isThisProcessRunningInput() -> Bool {
+        var pid = getpid()
+        var process = AudioObjectID(kAudioObjectUnknown)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyTranslatePIDToProcessObject,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        guard AudioObjectGetPropertyData(
+            AudioObjectID(kAudioObjectSystemObject), &address, UInt32(MemoryLayout<pid_t>.size), &pid, &size, &process
+        ) == noErr, process != kAudioObjectUnknown else { return false }
+        var running: UInt32 = 0
+        address.mSelector = kAudioProcessPropertyIsRunningInput
+        size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(process, &address, 0, nil, &size, &running) == noErr else { return false }
+        return running != 0
+    }
+
     static func hasInputStreams(_ deviceID: AudioDeviceID) -> Bool {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioDevicePropertyStreams,
@@ -178,6 +286,13 @@ protocol AudioEngineHosting: AnyObject, Sendable {
     /// Fire-and-forget teardown of `generation` (or whatever engine is current).
     func teardown(generation: UInt64?)
     func stop() async
+    /// Issue #28 (ADR-0006): builds the next engine ahead for `deviceID` (nil = system default) and keeps it
+    /// stopped, with no tap; the next matching `start` records on it.
+    func prewarm(deviceID: AudioDeviceID?) async -> WarmOutcome
+}
+
+extension AudioEngineHosting {
+    func prewarm(deviceID: AudioDeviceID?) async -> WarmOutcome { .skipped(.disabled) }
 }
 
 // MARK: - AudioEngineHost (spec 015, T050)
@@ -194,6 +309,31 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
 
     private let currentStepRaw = ManagedAtomic<Int>(AudioSetupStep.idle.rawValue)
 
+    /// An engine built ahead: created, device set, formats read, `prepare()`d; never started, no tap.
+    private final class WarmEngine {
+        let engine: AVAudioEngine
+        let builtFor: AudioDeviceID?
+        let device: AudioDeviceID
+        let deviceAtBuild: AudioDeviceID
+        let sleepOffsetAtBuild = AudioEngineHost.sleepOffsetNs()
+        let configurationChanged = ManagedAtomic<Bool>(false)
+        var observer: NSObjectProtocol?
+
+        init(engine: AVAudioEngine, builtFor: AudioDeviceID?, device: AudioDeviceID, deviceAtBuild: AudioDeviceID) {
+            self.engine = engine
+            self.builtFor = builtFor
+            self.device = device
+            self.deviceAtBuild = deviceAtBuild
+        }
+    }
+
+    /// Only touched on `queue`. `teardown` and `stop` never touch it.
+    private var warm: WarmEngine?
+    /// Generation and device of the Bluetooth trigger engine in `engineBox` (only touched on `queue`).
+    private var trigger: (generation: UInt64, device: AudioDeviceID)?
+    /// R3: set when a build turned this app's input on; nothing is built ahead until relaunch.
+    private static let warmDisabled = ManagedAtomic<Bool>(false)
+
     /// The step running right now (for timeout logging).
     var currentStep: AudioSetupStep {
         AudioSetupStep(rawValue: currentStepRaw.load(ordering: .relaxed)) ?? .idle
@@ -201,6 +341,57 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
 
     var isEngineRunning: Bool {
         engineBox.withLock { $0?.isRunning ?? false }
+    }
+
+    // MARK: Engine built ahead: decisions
+
+    /// A start records on the engine built ahead only if all five checks hold (ADR-0006): the same input, the same device, no configuration
+    /// change, no sleep since the build and a node rate equal to the hardware rate.
+    static func canUseWarm(_ facts: WarmFacts) -> Bool {
+        facts.requested == facts.builtFor
+            && facts.deviceNow == facts.deviceAtBuild
+            && !facts.configurationChanged
+            && !facts.sleptSinceBuild
+            && facts.nodeRate > 0
+            && facts.nodeRate == facts.hardwareRate
+    }
+
+    /// Why no engine may be built ahead now, in priority order; nil when one may.
+    static func prewarmSkip(isBluetooth: Bool, hasInput: Bool, engineActive: Bool, disabled: Bool) -> WarmSkipReason? {
+        if isBluetooth { return .bluetooth }
+        if !hasInput { return .noInputDevice }
+        if engineActive { return .engineActive }
+        if disabled { return .disabled }
+        return nil
+    }
+
+    /// The device whose transport decides the Bluetooth flag of a start: the one asked for, else the system
+    /// default input. For System Default the engine resolves to its private aggregate, never Bluetooth, so the
+    /// resolved device is only the last resort.
+    static func transportDevice(requested: AudioDeviceID?, defaultInput: AudioDeviceID?, resolved: AudioDeviceID) -> AudioDeviceID {
+        requested ?? defaultInput ?? resolved
+    }
+
+    /// Time spent asleep since boot: the monotonic clock runs during sleep, the uptime clock does not.
+    static func sleepOffsetNs() -> UInt64 {
+        clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) &- clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+    }
+
+    /// True when the time asleep grew by more than a second since the build. Signed, because the two clocks are
+    /// read one after the other and the offset of a Mac that never slept can be a few ns below zero.
+    static func slept(sleepOffsetAtBuild: UInt64, sleepOffsetNow: UInt64) -> Bool {
+        Int64(bitPattern: sleepOffsetNow &- sleepOffsetAtBuild) > 1_000_000_000
+    }
+
+    /// True when the build turned this app's input on (the orange indicator).
+    static func buildOpenedInput(runningBefore: Bool, runningAfter: Bool) -> Bool {
+        !runningBefore && runningAfter
+    }
+
+    // MARK: Engine built ahead
+
+    func prewarm(deviceID: AudioDeviceID?) async -> WarmOutcome {
+        (try? await runOnQueue { self.performPrewarm(deviceID: deviceID) }) ?? .failed("prewarm: queue")
     }
 
     // MARK: Start
@@ -211,7 +402,11 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
     ) async throws -> AudioHostStartResult {
         try await runOnQueue {
-            try self.performStart(deviceID: deviceID, generation: generation, onBuffer: onBuffer)
+            var result = try self.performStart(deviceID: deviceID, generation: generation, onBuffer: onBuffer)
+            result.isBluetooth = CoreAudioQuery.isBluetooth(Self.transportDevice(
+                requested: deviceID, defaultInput: CoreAudioQuery.defaultInputDevice(), resolved: result.resolvedDevice
+            ))
+            return result
         }
     }
 
@@ -236,6 +431,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
             }
             self.engineBox.withLock { $0 = engine }
             self.engineGeneration = generation
+            self.trigger = (generation, resolved)
             return resolved
         }
     }
@@ -275,9 +471,47 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
     ) throws -> AudioHostStartResult {
         defer { setStep(.idle) }
+        if let reused = try startOnTrigger(generation: generation, onBuffer: onBuffer) {
+            return reused
+        }
         discardEngine()
 
         var timings = AudioSetupTimings()
+        // Issue #28 (ADR-0006): record on the engine built ahead when every check holds; otherwise, or when
+        // its tap or start fails, build a fresh engine in the same attempt.
+        if let warm = takeWarm() {
+            setStep(.readFormats)
+            let clock = ContinuousClock.now
+            let format = warm.engine.inputNode.outputFormat(forBus: 0)
+            let facts = WarmFacts(
+                requested: deviceID, builtFor: warm.builtFor, deviceAtBuild: warm.deviceAtBuild,
+                deviceNow: CoreAudioQuery.defaultInputDevice(), nodeRate: format.sampleRate,
+                hardwareRate: CoreAudioQuery.nominalSampleRate(warm.device) ?? 0,
+                configurationChanged: warm.configurationChanged.load(ordering: .relaxed),
+                sleptSinceBuild: Self.slept(sleepOffsetAtBuild: warm.sleepOffsetAtBuild, sleepOffsetNow: Self.sleepOffsetNs())
+            )
+            if Self.canUseWarm(facts) {
+                var warmTimings = AudioSetupTimings()
+                warmTimings.readFormatsMs = Self.ms(since: clock)
+                warmTimings.nodeSampleRate = facts.nodeRate
+                warmTimings.hwSampleRate = facts.hardwareRate
+                warmTimings.channels = format.channelCount
+                warmTimings.usedWarmEngine = true
+                do {
+                    return try startEngine(
+                        CreatedEngine(engine: warm.engine, device: warm.device, format: format), timings: warmTimings,
+                        generation: generation, onBuffer: onBuffer
+                    )
+                } catch let failure as AudioSetupFailure {
+                    timings.warmFallback = "startFailed"
+                    timings.warmFailure = "\(failure.error.step): \(failure.error.reason)"
+                }
+            } else {
+                timings.warmFallback = "stale"
+            }
+            _ = VBRTryCatch { warm.engine.stop() }
+        }
+
         var created = try createEngine(deviceID: deviceID, timings: &timings)
 
         // 3a: a stale node format means the engine cached an old device rate — re-create once.
@@ -288,7 +522,18 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
                 throw AudioSetupFailure(error: .formatMismatch(node: timings.nodeSampleRate, hardware: timings.hwSampleRate), timings: timings)
             }
         }
+        return try startEngine(created, timings: timings, generation: generation, onBuffer: onBuffer)
+    }
+
+    /// Steps 4–6: tap in the node's own format, prepare, start; then the engine becomes current.
+    private func startEngine(
+        _ created: CreatedEngine,
+        timings startTimings: AudioSetupTimings,
+        generation: UInt64,
+        onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
+    ) throws -> AudioHostStartResult {
         let (engine, resolved, format) = (created.engine, created.device, created.format)
+        var timings = startTimings
 
         // 4: tap in the node's own format
         setStep(.installTap)
@@ -314,6 +559,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         // 6: start
         setStep(.start)
         clock = ContinuousClock.now
+        timings.engineStartUptimeNs = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         var startError: Error?
         if let exception = VBRTryCatch({
             do { try engine.start() } catch { startError = error }
@@ -329,7 +575,109 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
 
         engineBox.withLock { $0 = engine }
         engineGeneration = generation
-        return AudioHostStartResult(timings: timings, nodeFormat: format, resolvedDevice: resolved, deviceName: CoreAudioQuery.name(resolved))
+        return AudioHostStartResult(
+            timings: timings, nodeFormat: format, resolvedDevice: resolved,
+            deviceName: CoreAudioQuery.name(resolved)
+        )
+    }
+
+    /// Issue #28 (A9): records on this generation's Bluetooth trigger engine when, after the profile switch, the
+    /// node rate equals the hardware rate; nil when there is none or the rates differ (the trigger is then dropped).
+    private func startOnTrigger(
+        generation: UInt64,
+        onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
+    ) throws -> AudioHostStartResult? {
+        guard let trigger, trigger.generation == generation, let engine = engineBox.withLock({ $0 }) else { return nil }
+        self.trigger = nil
+        engineBox.withLock { $0 = nil }
+        _ = VBRTryCatch { engine.stop() }
+
+        setStep(.readFormats)
+        let clock = ContinuousClock.now
+        var timings = AudioSetupTimings()
+        let hwRate = CoreAudioQuery.nominalSampleRate(trigger.device) ?? 0
+        timings.alignedClientFormat = Self.alignClientFormat(of: engine.inputNode, to: hwRate)
+        let format = engine.inputNode.outputFormat(forBus: 0)
+        timings.readFormatsMs = Self.ms(since: clock)
+        timings.nodeSampleRate = format.sampleRate
+        timings.hwSampleRate = hwRate
+        timings.channels = format.channelCount
+        guard format.channelCount > 0, format.sampleRate > 0, format.sampleRate == hwRate else { return nil }
+        timings.reusedTriggerEngine = true
+        return try startEngine(
+            CreatedEngine(engine: engine, device: trigger.device, format: format), timings: timings,
+            generation: generation, onBuffer: onBuffer
+        )
+    }
+
+    /// Builds the engine ahead (steps 1–3 and `prepare()`), unless one for the same device and default input
+    /// is kept or a skip applies. An old built-ahead engine is discarded first, so none is ever left stale;
+    /// one built before a sleep is never kept.
+    private func performPrewarm(deviceID: AudioDeviceID?) -> WarmOutcome {
+        defer { setStep(.idle) }
+        let defaultNow = CoreAudioQuery.defaultInputDevice()
+        if let warm, warm.builtFor == deviceID, warm.deviceAtBuild == defaultNow,
+           !warm.configurationChanged.load(ordering: .relaxed),
+           !Self.slept(sleepOffsetAtBuild: warm.sleepOffsetAtBuild, sleepOffsetNow: Self.sleepOffsetNs()) {
+            return .kept
+        }
+        discardWarm()
+
+        let target = deviceID ?? defaultNow
+        if let reason = Self.prewarmSkip(
+            isBluetooth: target.map(CoreAudioQuery.isBluetooth) ?? false,
+            hasInput: target.map(CoreAudioQuery.hasInputStreams) ?? false,
+            engineActive: engineBox.withLock { $0 != nil },
+            disabled: Self.warmDisabled.load(ordering: .relaxed)
+        ) {
+            return .skipped(reason)
+        }
+
+        let started = ContinuousClock.now
+        let runningBefore = CoreAudioQuery.isThisProcessRunningInput()
+        var timings = AudioSetupTimings()
+        let created: CreatedEngine
+        do {
+            created = try createEngine(deviceID: deviceID, timings: &timings)
+        } catch let failure as AudioSetupFailure {
+            return .failed("\(failure.error.step): \(failure.error.reason)")
+        } catch {
+            return .failed("engineCreate: \(error.localizedDescription)")
+        }
+        setStep(.prepare)
+        if let exception = VBRTryCatch({ created.engine.prepare() }) {
+            _ = VBRTryCatch { created.engine.stop() }
+            return .failed("prepare: \(Self.name(exception)): \(Self.reason(exception))")
+        }
+        if Self.buildOpenedInput(runningBefore: runningBefore, runningAfter: CoreAudioQuery.isThisProcessRunningInput()) {
+            _ = VBRTryCatch { created.engine.stop() }
+            Self.warmDisabled.store(true, ordering: .relaxed)
+            return .openedInput
+        }
+
+        let built = WarmEngine(
+            engine: created.engine, builtFor: deviceID, device: created.device,
+            deviceAtBuild: defaultNow ?? AudioDeviceID(kAudioObjectUnknown)
+        )
+        let changed = built.configurationChanged
+        built.observer = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: created.engine, queue: nil
+        ) { _ in changed.store(true, ordering: .relaxed) }
+        warm = built
+        return .built(ms: Self.ms(since: started))
+    }
+
+    /// Hands the built-ahead engine to a start; it is never built ahead twice.
+    private func takeWarm() -> WarmEngine? {
+        guard let taken = warm else { return nil }
+        warm = nil
+        if let observer = taken.observer { NotificationCenter.default.removeObserver(observer) }
+        return taken
+    }
+
+    private func discardWarm() {
+        guard let old = takeWarm() else { return }
+        _ = VBRTryCatch { old.engine.stop() }
     }
 
     /// Result of steps 1–3.
@@ -424,6 +772,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
     }
 
     private func discardEngine() {
+        trigger = nil
         guard let engine = engineBox.withLock({ $0 }) else { return }
         _ = VBRTryCatch {
             engine.inputNode.removeTap(onBus: 0)

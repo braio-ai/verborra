@@ -320,13 +320,11 @@ struct ControlBarView: View {
             phase: windowPhase,
             state: recordingState,
             input: viewModel.inputRecordingState,
-            hasApiKey: viewModel.settings.hasApiKey,
-            isBluetoothSwitching: viewModel.audioDeviceManager.isBluetoothSwitching,
             isAssistantStreaming: viewModel.chatSession?.lastAssistantMessage?.isStreaming == true
         )
     }
 
-    private enum PrimaryIcon { case play, stop, dot, spinner, none }
+    private enum PrimaryIcon { case play, stop, spinner, none }
 
     private struct PrimaryLook {
         let key: String
@@ -340,27 +338,17 @@ struct ControlBarView: View {
     }
 
     private var primaryLook: PrimaryLook {
-        let start = l10n.string("controlbar.start")
         let done = l10n.string("overlay.control.done")
         let cancel = l10n.string("controlbar.cancel")
         let resume = l10n.string("overlay.control.continue")
         switch primaryAction {
-        case .start(let enabled):
-            // A notice in the top row: Start stays, quiet, with a grey dot (board 2.2).
+        case .done(let enabled):
+            // A notice in the top row: Done stays, quiet (board 2.2); issue #28.
             let quiet = if case .notice = status { true } else { false }
-            return PrimaryLook(key: quiet ? "start.notice" : "start", kind: quiet ? .muted : .softGreen,
-                               icon: quiet ? .dot : .play, title: start,
-                               tooltip: l10n.string("overlay.tip.start"), keycaps: globalKeycaps,
-                               spoken: spokenGlobalShortcut, isEnabled: enabled)
-        case .done:
-            return PrimaryLook(key: "done", kind: .softRed, icon: .stop, title: done,
+            return PrimaryLook(key: quiet ? "done.notice" : "done", kind: quiet ? .muted : .softRed,
+                               icon: .stop, title: done,
                                tooltip: l10n.string("overlay.tip.done"), keycaps: globalKeycaps,
-                               spoken: spokenGlobalShortcut, isEnabled: true)
-        case .cancelStart:
-            // Today the shortcut cancels a start, so the tooltip shows it.
-            return PrimaryLook(key: "cancel", kind: .neutral, icon: .none, title: cancel,
-                               tooltip: l10n.string("overlay.tip.cancelStart"), keycaps: globalKeycaps,
-                               spoken: spokenGlobalShortcut, isEnabled: true)
+                               spoken: spokenGlobalShortcut, isEnabled: enabled)
         case .cancelProcessing:
             return PrimaryLook(key: "cancel", kind: .neutral, icon: .none, title: cancel,
                                tooltip: l10n.string("overlay.tip.cancelProcessing"), keycaps: [],
@@ -382,10 +370,8 @@ struct ControlBarView: View {
 
     private func performPrimary() {
         switch primaryAction {
-        case .start: viewModel.startRecording()
         case .done: viewModel.stopRecording()
-        case .cancelStart: viewModel.cancelStart(trigger: "button")
-        case .cancelProcessing: viewModel.cancelProcessing()
+        case .cancelProcessing: viewModel.cancelProcessingAndRestart()
         case .continueRecording: viewModel.startInputRecording()
         case .doneInput: viewModel.stopInputRecording()
         case .busy: break
@@ -402,8 +388,6 @@ struct ControlBarView: View {
                         Image(systemName: "play.fill").font(.system(size: 8.5)).frame(width: 11, height: 11)
                     case .stop:
                         RoundedRectangle(cornerRadius: 2).frame(width: 8, height: 8)
-                    case .dot:
-                        Circle().frame(width: 8, height: 8)
                     case .spinner:
                         ProgressView().controlSize(.mini)
                     case .none:

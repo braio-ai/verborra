@@ -18,6 +18,8 @@ final class MockAudioCaptureService: AudioCaptureServiceProtocol {
     var onDeviceError: (@Sendable @MainActor (_ deviceName: String?, _ reason: DeviceErrorReason) -> Void)?
     var audioSaveSettings: (enabled: Bool, folderBookmark: Data?)?
     var lastBluetoothSwitchMs: Double = 0
+    var firstBufferUptimeNs: UInt64?
+    var lastStart = StartInfo()
 
     var startRecordingCalled = false
     var stopRecordingCalled = false
@@ -103,6 +105,13 @@ final class MockAudioCaptureService: AudioCaptureServiceProtocol {
 
     func updateLevelsFromAtomic() {
         updateLevelsCalled = true
+    }
+
+    /// Device of each `prewarm(deviceID:)` call (issue #28).
+    private(set) var prewarmDeviceIDs: [String?] = []
+
+    func prewarm(deviceID: String?) {
+        prewarmDeviceIDs.append(deviceID)
     }
 
     func availableInputDevices() -> [(id: String, name: String)] {

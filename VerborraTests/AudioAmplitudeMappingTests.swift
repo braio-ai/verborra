@@ -55,4 +55,12 @@ final class AudioAmplitudeMappingTests: XCTestCase {
     func testAboveOneInputIsClampedToOne() {
         XCTAssertEqual(AudioWaveformView.mapAmplitude(2.0), 1.0, accuracy: 1e-9)
     }
+
+    func testGainLiftsQuietSpeechButNeverPassesTheTop() {
+        let range: ClosedRange<CGFloat> = 9...45
+        let quiet = AudioWaveformView.barHeights(level: 0.05, count: 40, range: range)
+        XCTAssertGreaterThan(quiet.max() ?? 0, 9 + 36 * 0.3, "quiet speech must reach at least 30 % of the range")
+        let loud = AudioWaveformView.barHeights(level: 1, count: 40, range: range)
+        XCTAssertLessThanOrEqual(loud.max() ?? .infinity, 45)
+    }
 }

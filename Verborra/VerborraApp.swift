@@ -109,6 +109,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // spec 015 (US3): the old in-window recording key is gone
         UserDefaults.standard.removeObject(forKey: "recordingKeyCode")
         UserDefaults.standard.removeObject(forKey: "recordingModifiers")
+        // Issue #28: the window always records when it opens
+        AppSettings.removeRetiredAutoRecord()
 
         // spec 015 (US7): move users off removed models before anything reads the model settings
         ModelSelectionMigrator.run()
@@ -260,6 +262,7 @@ final class AppController {
     let hotkeyService: GlobalHotkeyService
 
     let vocabularyStore: VocabularyStore
+    @ObservationIgnored private var wakeObserver: NSObjectProtocol?
 
     init(
         settings: AppSettings,
@@ -301,6 +304,14 @@ final class AppController {
 
         hotkeyService.start { [weak recordingVM] in
             recordingVM?.toggleOverlay()
+        }
+
+        // Issue #28 (ADR-0006): build the next engine ahead at launch and after wake.
+        recordingVM.prewarmMicrophone()
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak recordingVM] _ in
+            MainActor.assumeIsolated { recordingVM?.prewarmMicrophone() }
         }
     }
 }

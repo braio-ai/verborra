@@ -63,10 +63,10 @@ final class OverlayPresentationTests: XCTestCase {
             Row(id: "E14", error: .deviceNotResponding, symbol: "mic.slash",
                 hint: nil, action: .retry, tintsMicrophone: false, chatAction: .dismiss),
             Row(id: "E15", error: .fileSizeLimitReached, symbol: "exclamationmark.circle",
-                hint: l10n.string("overlay.notice.tooLarge.hint"), action: nil, tintsMicrophone: false,
+                hint: l10n.string("overlay.notice.tooLarge.hint"), action: .retry, tintsMicrophone: false,
                 chatAction: .dismiss),
             Row(id: "E16", error: .recordingTooLong, symbol: "exclamationmark.circle",
-                hint: nil, action: nil, tintsMicrophone: false, chatAction: .dismiss),
+                hint: nil, action: .retry, tintsMicrophone: false, chatAction: .dismiss),
             Row(id: "E17", error: .notRecording, symbol: "exclamationmark.circle",
                 hint: nil, action: .retry, tintsMicrophone: false, chatAction: .dismiss),
             Row(id: "E18", error: .accessibilityNotGranted, symbol: "accessibility",
@@ -216,26 +216,30 @@ final class OverlayPresentationTests: XCTestCase {
         phase: WindowPhase = .preProcessing,
         _ state: RecordingState = .idle,
         input: InputRecordingState = .idle,
-        hasApiKey: Bool = true,
-        bluetooth: Bool = false,
         streaming: Bool = false
     ) -> OverlayPrimaryAction {
-        OverlayPrimaryAction.resolve(
-            phase: phase, state: state, input: input, hasApiKey: hasApiKey,
-            isBluetoothSwitching: bluetooth, isAssistantStreaming: streaming
-        )
+        OverlayPrimaryAction.resolve(phase: phase, state: state, input: input, isAssistantStreaming: streaming)
     }
 
+    /// Issue #28 (A2): Done is the only primary action before processing; it works only while recording.
     func testPrimaryActionBeforeProcessing() {
-        XCTAssertEqual(primary(.idle), .start(enabled: true))
-        XCTAssertEqual(primary(.idle, hasApiKey: false), .start(enabled: false))
-        XCTAssertEqual(primary(.idle, bluetooth: true), .start(enabled: false))
-        XCTAssertEqual(primary(.starting(attempt: 1)), .cancelStart)
-        XCTAssertEqual(primary(.recording(duration: 1, remaining: 59)), .done)
+        XCTAssertEqual(primary(.idle), .done(enabled: false))
+        XCTAssertEqual(primary(.starting(attempt: 1)), .done(enabled: false))
+        XCTAssertEqual(primary(.starting(attempt: 2)), .done(enabled: false))
+        XCTAssertEqual(primary(.recording(duration: 1, remaining: 59)), .done(enabled: true))
         XCTAssertEqual(primary(.transcribing), .cancelProcessing)
         XCTAssertEqual(primary(.formatting), .cancelProcessing)
-        XCTAssertEqual(primary(.error(.networkUnavailable)), .start(enabled: true))
-        XCTAssertEqual(primary(.error(.networkUnavailable), hasApiKey: false), .start(enabled: false))
+        XCTAssertEqual(primary(.error(.networkUnavailable)), .done(enabled: false))
+    }
+
+    /// Issue #28 (A2, R6): connecting, Ready and recording are one row, so nothing swaps when recording begins.
+    func testConnectingReadyAndRecordingShareOneRow() {
+        let ready = RecordingView.rowKey(for: .ready)
+        XCTAssertEqual(RecordingView.rowKey(for: .starting), ready)
+        XCTAssertEqual(RecordingView.rowKey(for: .recording), ready)
+        XCTAssertNotEqual(RecordingView.rowKey(for: .transcribing), ready)
+        let notice = OverlayNotice.make(error: .silenceDetected, microphoneGranted: true, phase: .preProcessing)!
+        XCTAssertNotEqual(RecordingView.rowKey(for: .notice(notice)), ready)
     }
 
     func testPrimaryActionInTheChat() {

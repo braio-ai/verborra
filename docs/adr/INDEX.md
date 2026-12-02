@@ -9,3 +9,4 @@ Accepted and proposed ADRs. An accepted ADR is binding; a proposed one is not de
 | [ADR-0003](0003-minimum-macos-26.md) | Minimum macOS 26 | accepted | platform/stack |
 | [ADR-0004](0004-team-signing.md) | Team signing with Apple Development and the bundle ID ai.braio.verborra | accepted | security/app-hardening, platform/login-item, platform/storage |
 | [ADR-0005](0005-sparkle-auto-update.md) | Auto-update from GitHub Releases with Sparkle 2 | accepted | platform/updates, platform/stack, process/releases, security/app-hardening |
+| [ADR-0006](0006-audio-engine-built-ahead.md) | Build the next audio engine ahead for a non-Bluetooth input | accepted | audio/capture |

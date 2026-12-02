@@ -4,6 +4,7 @@ import SwiftUI
 
 /// The compact window's 64 pt top row (board 2.2), driven by `OverlayStatus`: Ready, Starting, Recording,
 /// Processing or a notice. The row swaps with the status motion and VoiceOver hears each status once.
+/// Issue #28: Starting draws the grey Ready look of the level row, which turns into Recording without a swap.
 struct RecordingView: View {
     @Bindable var viewModel: RecordingViewModel
     private let l10n = LocalizationManager.shared
@@ -24,7 +25,7 @@ struct RecordingView: View {
         let status = status
         ZStack {
             row(for: status)
-                .id(Self.key(for: status))
+                .id(Self.rowKey(for: status))
                 .transition(.identity)
         }
         .frame(maxWidth: .infinity)
@@ -37,11 +38,10 @@ struct RecordingView: View {
     }
 
     /// One identity per layout and caption, so a swap plays on a real change but never on a timer tick.
-    private static func key(for status: OverlayStatus) -> String {
+    /// Connecting, Ready and recording are one level row (issue #28, R6).
+    static func rowKey(for status: OverlayStatus) -> String {
         switch status {
-        case .ready: return "ready"
-        case .starting: return "starting"
-        case .recording: return "recording"
+        case .ready, .starting, .recording: return "level"
         case .transcribing: return "transcribing"
         case .formatting: return "formatting"
         case .notice(let notice): return "notice." + notice.title + (notice.hint ?? "")
@@ -51,12 +51,10 @@ struct RecordingView: View {
     @ViewBuilder
     private func row(for status: OverlayStatus) -> some View {
         switch status {
-        case .ready:
+        case .ready, .starting:
             levelRow(isRecording: false)
         case .recording:
             levelRow(isRecording: true)
-        case .starting:
-            progressRow(startingCaption)
         case .transcribing:
             progressRow(l10n.string("recording.transcribing"))
         case .formatting:
@@ -82,7 +80,7 @@ struct RecordingView: View {
             .frame(width: 32, height: 32)
 
             AudioWaveformView(audioLevel: viewModel.audioLevel, barCount: 40, isIdle: !isRecording)
-                .frame(height: 32)
+                .frame(height: 48)
                 .frame(maxWidth: .infinity)
 
             timer(isRecording: isRecording, palette: palette)
@@ -96,7 +94,8 @@ struct RecordingView: View {
         var remaining = viewModel.settings.maxRecordingDuration.timeInterval
         if case .recording(_, let left) = viewModel.state { remaining = left }
         let isWarning = isRecording && remaining <= 30 && remaining > 0
-        let color = !isRecording ? palette.secondaryText : isWarning ? palette.warning : palette.text
+        // Running time is muted (70 % label colour, owner's call), still a step darker than Ready's grey.
+        let color = !isRecording ? palette.secondaryText : isWarning ? palette.warning : palette.text.opacity(0.7)
         let text = Self.format(remaining)
         return Text(text)
             .font(.system(size: 14, weight: .semibold).monospacedDigit())
@@ -105,14 +104,6 @@ struct RecordingView: View {
             // Each changed digit rolls to the next value; keyed on the text, so the 10 Hz state ticks do not restart it.
             .contentTransition(motion.isReduced ? .opacity : .numericText(countsDown: true))
             .animation(.smooth(duration: 0.3), value: text)
-    }
-
-    /// "Starting microphone…", or "Switching to <name>…" during a microphone switch (spec 015, US9).
-    private var startingCaption: String {
-        if case .switching(let name) = viewModel.startKind {
-            return l10n.string("recording.switching", args: name)
-        }
-        return l10n.string("recording.starting")
     }
 
     private func progressRow(_ caption: String) -> some View {
