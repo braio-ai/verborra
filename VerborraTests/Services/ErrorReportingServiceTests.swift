@@ -31,14 +31,8 @@ final class ErrorReportingServiceTests: XCTestCase {
     private var tempFolders: [URL] = []
     private var suiteNames: [String] = []
 
-    override func setUp() {
-        super.setUp()
-        RemoteSinkTestLock.lock.lock()
-    }
-
     override func tearDown() {
         DiagnosticLogger.remoteSink.withLock { $0 = nil }
-        RemoteSinkTestLock.lock.unlock()
         for folder in tempFolders {
             try? FileManager.default.removeItem(at: folder)
         }

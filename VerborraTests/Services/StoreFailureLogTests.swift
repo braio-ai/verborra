@@ -33,7 +33,7 @@ final class StoreFailureLogTests: XCTestCase {
         XCTAssertEqual(entry.level, "ERROR", file: file, line: line)
         let code = entry.error?.errorCode ?? ""
         XCTAssertNotNil(code.range(of: #"^[A-Za-z0-9_.]+:-?\d+$"#, options: .regularExpression), code, file: file, line: line)
-        let text = String(decoding: (try? JSONEncoder().encode(entry)) ?? Data(), as: UTF8.self)
+        let text = (try? JSONEncoder().encode(entry)).flatMap { String(bytes: $0, encoding: .utf8) } ?? ""
         XCTAssertFalse(text.contains(folder.lastPathComponent), "the entry holds the path", file: file, line: line)
     }
 

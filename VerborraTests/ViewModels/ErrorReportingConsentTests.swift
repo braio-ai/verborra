@@ -23,7 +23,6 @@ final class ErrorReportingConsentTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        RemoteSinkTestLock.lock.lock()
         saved = Self.keys.map { UserDefaults.standard.object(forKey: $0) }
         Self.keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
     }
@@ -33,7 +32,6 @@ final class ErrorReportingConsentTests: XCTestCase {
             UserDefaults.standard.set(value, forKey: key)
         }
         DiagnosticLogger.remoteSink.withLock { $0 = nil }
-        RemoteSinkTestLock.lock.unlock()
         tempFolders.forEach { try? FileManager.default.removeItem(at: $0) }
         super.tearDown()
     }
