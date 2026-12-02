@@ -38,7 +38,8 @@ while the window is closed and no recording runs. No engine is ever kept built a
 - R10: The setup timeouts, the retry and the tap size (4096 frames) are unchanged.
 - R11: The shortcut time is taken at the top of `toggleOverlay()`, the moment of the `Hotkey triggered` log line.
 - R12: Tests that open the microphone run only with `TEST_RUNNER_VERBORRA_AUDIO_HARDWARE=1`; the indicator test runs
-  by default and skips without permission, without a default input or with a Bluetooth default input.
+  by default on the first non-Bluetooth input, chosen by explicit id, and skips without permission or without such
+  an input.
 - R13: The caption "Switching to <name>…" goes with the starting row; VoiceOver still hears "Starting microphone…".
 - R14: The window is presented one main-actor turn after the start is requested.
 - R15: ADR-0006 is `accepted` on the owner's gate A answer.
@@ -48,6 +49,13 @@ while the window is closed and no recording runs. No engine is ever kept built a
   window for one session; nothing is built while a start runs or a recording is live.
 - R18: A tap or start failure on a Bluetooth trigger engine fails the attempt as before (the VBRTryCatch amendment
   covers only the engine built ahead); the retry builds a fresh engine.
+- R22: The rebuild of the engine built ahead waits one main-actor turn (`Task.yield`) and decides then; requests
+  while one waits join it. A switch or a restart on a new default input resets and starts in the same turn, and the
+  start reaches the host queue first. A start that suspends before it counts itself (a chosen Bluetooth microphone's
+  profile switch) can still find a build in front of it.
+- R23: An engine built before a sleep is never kept and never records. The host detects a sleep from the time asleep
+  (`CLOCK_MONOTONIC_RAW` minus `CLOCK_UPTIME_RAW`, read signed), so the wake observer builds a new engine, and a start
+  that comes before the wake notification is covered too.
 
 ## Known deviation from hotkey-to-recording (Q2)
 

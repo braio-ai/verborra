@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Recording starts the moment the window opens, and the microphone starts much faster: you can speak right after the shortcut.
 - The sound wave stays grey while a microphone connects and turns live when recording begins.
+- The sound wave in the recording window is taller and moves more with a quiet voice.
+- The recording timer is a softer grey-black instead of full black.
 - The recording window has a new look: a see-through glass panel that pops open, changes values with a soft bounce and grows upward into the chat.
 - Buttons in the recording window no longer carry shortcut badges. Point at a button to see its shortcut.
 - The microphone, language and prompt menus in the recording window are glass menus that match the window. Choose with the pointer, or with the arrow keys and Return.

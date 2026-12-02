@@ -23,7 +23,7 @@ orange indicator is off while the window is closed and no recording runs.
 1. A + D (start capture before the window, report Recording when the engine has started) with the rule unchanged —
    no rule change / about 0.8 s median remains on the built-in microphone, the limit is not met and the setup
    timeouts stay.
-2. B: build the next engine ahead and keep it stopped, with four checks at every start and a fresh engine in the same
+2. B: build the next engine ahead and keep it stopped, with five checks at every start and a fresh engine in the same
    attempt when one fails — removes the creation step from the hot path / the engine can be minutes or hours old
    when it records, so every start must check it, and it must never open the input.
 3. C: replace `AVAudioEngine` with AUHAL or AudioQueue — the lowest latency / a rewrite of the capture path.
@@ -54,7 +54,7 @@ issue #28, including the matching change to the VBRTryCatch rule.
   is then abandoned as before.
 
 ## Confirmation
-`VerborraTests/Services/WarmEngineDecisionTests.swift` pins the four checks, the skip reasons and the input guard;
+`VerborraTests/Services/WarmEngineDecisionTests.swift` pins the five checks, the skip reasons and the input guard;
 `VerborraTests/Services/AudioCaptureStartTests.swift` pins the rebuild after every teardown path and the ERROR logs;
 `VerborraTests/Services/WarmEngineHardwareTests.swift` checks on hardware that a build leaves the input stopped and
 that a warm start creates no engine. Manual checks M1–M3 of `docs/plans/2026-12-01-instant-microphone-start.md`

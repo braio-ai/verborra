@@ -345,7 +345,8 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
 
     // MARK: Engine built ahead: decisions
 
-    /// A start records on the engine built ahead only if all four checks hold (ADR-0006).
+    /// A start records on the engine built ahead only if all five checks hold (ADR-0006): the same input, the same device, no configuration
+    /// change, no sleep since the build and a node rate equal to the hardware rate.
     static func canUseWarm(_ facts: WarmFacts) -> Bool {
         facts.requested == facts.builtFor
             && facts.deviceNow == facts.deviceAtBuild
