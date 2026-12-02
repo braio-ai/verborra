@@ -173,4 +173,86 @@ final class MenuVisibilityTests: XCTestCase {
         XCTAssertTrue(recordingViewModel.handleKeyDown(key(19, "2")))
         XCTAssertEqual(recordingViewModel.selectedTextLanguage, .en)
     }
+
+    // MARK: - Settings: languages (A3, A4, A10, A11, A12)
+
+    private func withLogCapture(_ body: (LogCapture) -> Void) {
+        let capture = LogCapture()
+        let restore = capture.install()
+        defer { restore() }
+        body(capture)
+    }
+
+    func testTheLastShownLanguageCannotBeHidden() {
+        hideAllLanguages(except: ["en"])
+        settings.globalTextLanguage = .en
+        let before = settings.hiddenMenuLanguages
+        withLogCapture { capture in
+            settingsViewModel.setMenuLanguage(.en, shown: false)
+            XCTAssertTrue(capture.entries("Recording window languages changed").isEmpty)
+        }
+        XCTAssertEqual(settings.hiddenMenuLanguages, before)
+        XCTAssertEqual(settings.globalTextLanguage, .en)
+    }
+
+    func testHidingTheDefaultLanguageMovesItToTheFirstShown() {
+        settings.globalTextLanguage = .ru
+        settingsViewModel.setMenuLanguage(.ru, shown: false)
+        XCTAssertEqual(settings.globalTextLanguage, .en)
+        XCTAssertTrue(settings.hiddenMenuLanguages.contains("ru"))
+        XCTAssertFalse(settingsViewModel.menuLanguages.contains(.ru))
+
+        settings.hiddenMenuLanguages = []
+        settings.globalTextLanguage = .en
+        settingsViewModel.setMenuLanguage(.en, shown: false)
+        XCTAssertEqual(settings.globalTextLanguage, .ru)
+        XCTAssertEqual(settings.hiddenMenuLanguages, ["en"])
+    }
+
+    func testChoosingAHiddenDefaultLanguageShowsItAgain() {
+        settings.globalTextLanguage = .en
+        XCTAssertNil(UserDefaults.standard.object(forKey: "hiddenMenuLanguages"), "no key written for a shown language")
+
+        settings.hiddenMenuLanguages = ["de", "fr"]
+        settings.globalTextLanguage = .de
+        XCTAssertEqual(settings.hiddenMenuLanguages, ["fr"])
+        XCTAssertTrue(settingsViewModel.menuLanguages.contains(.de))
+    }
+
+    func testLanguageSummaryReadsAllThenNamesThenCount() {
+        let l10n = LocalizationManager.shared
+        let name = { (language: SupportedLanguage) in language.localizedDisplayName(for: l10n.currentLanguage) }
+        settings.hiddenMenuLanguages = ["xx"]
+        XCTAssertEqual(settingsViewModel.menuLanguagesSummary, l10n.string("settings.general.menuLanguages.all"))
+
+        settings.globalTextLanguage = .en
+        hideAllLanguages(except: ["en"])
+        XCTAssertEqual(settingsViewModel.menuLanguagesSummary, name(.en))
+        hideAllLanguages(except: ["en", "ru"])
+        XCTAssertEqual(settingsViewModel.menuLanguagesSummary, "\(name(.en)), \(name(.ru))")
+        hideAllLanguages(except: ["en", "ru", "de"])
+        let total = SupportedLanguage.allCases.count
+        XCTAssertEqual(
+            settingsViewModel.menuLanguagesSummary, l10n.string("settings.general.menuItems.count", args: 3, total)
+        )
+    }
+
+    func testLanguageChangeIsLoggedWithOldAndNew() {
+        settings.globalTextLanguage = .ru
+        settings.hiddenMenuLanguages = ["fr"]
+        withLogCapture { capture in
+            settingsViewModel.setMenuLanguage(.ru, shown: false)
+            settingsViewModel.setMenuLanguage(.fr, shown: true)
+            let entries = capture.entries("Recording window languages changed")
+            XCTAssertEqual(entries.count, 2)
+            XCTAssertEqual(entries.first?.category, "settings")
+            XCTAssertEqual(entries.first?.level, "INFO")
+            XCTAssertEqual(entries.first?.metadata?["old"], "fr")
+            XCTAssertEqual(entries.first?.metadata?["new"], "fr,ru")
+            XCTAssertEqual(entries.first?.metadata?["responseLanguage"], "en")
+            XCTAssertEqual(entries.last?.metadata?["old"], "fr,ru")
+            XCTAssertEqual(entries.last?.metadata?["new"], "ru")
+            XCTAssertNil(entries.last?.metadata?["responseLanguage"])
+        }
+    }
 }

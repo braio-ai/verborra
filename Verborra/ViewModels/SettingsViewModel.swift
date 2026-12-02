@@ -234,6 +234,45 @@ final class SettingsViewModel {
         loginItemService.refresh()
     }
 
+    // MARK: - Recording window languages (issue #34)
+
+    /// What the recording window's language menu lists when it opens.
+    var menuLanguages: [SupportedLanguage] {
+        OverlayMenuFilter.languages(hidden: settings.hiddenMenuLanguages, selected: settings.globalTextLanguage)
+    }
+
+    /// Shows or hides `language` in the recording window. The last shown language stays; hiding the default response
+    /// language moves it to the first language still shown.
+    func setMenuLanguage(_ language: SupportedLanguage, shown: Bool) {
+        let old = settings.hiddenMenuLanguages
+        var new = old
+        if shown { new.remove(language.rawValue) } else { new.insert(language.rawValue) }
+        guard new != old else { return }
+        // The raw set, not `menuLanguages`: that list keeps the default, which may be the language being hidden.
+        let firstShown = SupportedLanguage.allCases.first { !new.contains($0.rawValue) }
+        guard let firstShown else { return }
+
+        settings.hiddenMenuLanguages = new
+        var metadata = ["old": old.sorted().joined(separator: ","), "new": new.sorted().joined(separator: ",")]
+        if new.contains(settings.globalTextLanguage.rawValue) {
+            settings.globalTextLanguage = firstShown
+            metadata["responseLanguage"] = firstShown.rawValue
+        }
+        log.info("Recording window languages changed", metadata: metadata)
+    }
+
+    /// The Settings row: "All languages", one or two names, or "3 of 10".
+    var menuLanguagesSummary: String {
+        let l10n = LocalizationManager.shared
+        let shown = menuLanguages
+        let total = SupportedLanguage.allCases.count
+        if shown.count == total { return l10n.string("settings.general.menuLanguages.all") }
+        if shown.count <= 2 {
+            return shown.map { $0.localizedDisplayName(for: l10n.currentLanguage) }.joined(separator: ", ")
+        }
+        return l10n.string("settings.general.menuItems.count", args: shown.count, total)
+    }
+
     // MARK: - Updates (issue #3)
 
     var automaticUpdateChecks: Bool { updateService?.automaticallyChecksForUpdates ?? false }

@@ -251,6 +251,8 @@ final class AppSettings {
             withMutation(keyPath: \.globalTextLanguage) {
                 globalTextLanguageRawValue = newValue.rawValue
             }
+            // A hidden language chosen as the default is shown again in the recording window (#34, R6).
+            if hiddenMenuLanguages.contains(newValue.rawValue) { hiddenMenuLanguages.remove(newValue.rawValue) }
         }
     }
 
