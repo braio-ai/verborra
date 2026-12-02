@@ -9,6 +9,7 @@ Open each file marked `always`, each whose paths match your files, each whose de
 | [audio/realtime](audio/realtime.md) | paths: Verborra/Services/** | Real-time audio thread: tap handler limits, ring buffer, atomics, hops to the main thread |
 | [input/shortcuts](input/shortcuts.md) | paths: Verborra/** | Global shortcuts: Fn detection, validation, Carbon and CGEventTap registration, recorder, formatting |
 | [integrations/openai](integrations/openai.md) | paths: Verborra/Services/**, Verborra/Models/** | OpenAI transcription and chat requests, per-model request options, model errors and model selection migration |
+| [logging/error-reporting](logging/error-reporting.md) | paths: Verborra/**, scripts/release* | Opt-in crash and error reports with Sentry - consent, the only SDK owner, what is sent, scrubbing, SDK options |
 | [logging/events](logging/events.md) | paths: Verborra/** | Which events the app must log: Bluetooth, audio devices, recording, permissions, API, user actions, system calls, lifecycle |
 | [logging/implementation](logging/implementation.md) | paths: Verborra/** | How the logging code works: DiagnosticLogger facade, JSONL writer, file naming and rotation, flushing, masking, throttling, watchdog |
 | [logging/levels](logging/levels.md) | paths: Verborra/** | Log modes OFF/ERROR/INFO/DEBUG, the WARN severity, what each mode writes, ERROR context, level setting |
@@ -19,7 +20,7 @@ Open each file marked `always`, each whose paths match your files, each whose de
 | [platform/storage](platform/storage.md) | always | Where Verborra stores settings, secrets and app data, Keychain attributes, and how stored data is migrated |
 | [platform/updates](platform/updates.md) | paths: Verborra/**, scripts/release | Auto-update with Sparkle 2 - UpdateService, when the updater runs, no password prompts, reminders |
 | [process/governance](process/governance.md) | always | How the rules are followed and changed; these rules come from the project constitution, and "the owner" means the project owner |
-| [process/releases](process/releases.md) | always | Release gates - verify every selectable OpenAI model before shipping; build releases with scripts/release; every release has a CHANGELOG.md section written for users, in English |
+| [process/releases](process/releases.md) | always | Release gates - verify every selectable OpenAI model before shipping; build releases with scripts/release; upload the dSYM to Sentry; every release has a CHANGELOG.md section written for users, in English |
 | [product/principles](product/principles.md) | always | Product principles: native macOS feel, minimalism, menu bar app, latency, progress, memory, icons |
 | [prompts/prompt-names](prompts/prompt-names.md) | paths: Verborra/** | Length limit, clamping and display truncation of prompt names |
 | [prompts/system-prompts](prompts/system-prompts.md) | paths: Verborra/** | Built-in system prompts, their storage and translations, and how the LLM system prompt is assembled |
