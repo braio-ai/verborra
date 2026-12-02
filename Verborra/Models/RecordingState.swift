@@ -79,13 +79,19 @@ extension RecordingError {
     }
 
     /// `error.code` and `error.message` from an OpenAI error body, if present.
-    static func openAIError(in body: String) -> (code: String?, message: String?) {
+    static func openAIError(in body: String) -> (code: String?, message: String?, type: String?) {
         guard let data = body.data(using: .utf8),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let error = json["error"] as? [String: Any] else {
-            return (nil, nil)
+            return (nil, nil, nil)
         }
-        return (error["code"] as? String, error["message"] as? String)
+        return (error["code"] as? String, error["message"] as? String, error["type"] as? String)
+    }
+
+    /// Issue #30: OpenAI's error `code` and `type` for an ERROR entry; never the message, which can repeat the key.
+    static func openAIReportParameters(in body: String) -> [String: String] {
+        let error = openAIError(in: body)
+        return ["openaiCode": error.code ?? "", "openaiType": error.type ?? ""]
     }
 }
 

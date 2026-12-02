@@ -106,6 +106,9 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
 
     private func performWithRetry(request: URLRequest, model: LLMModel) async throws -> String {
         var lastError: Error = RecordingError.formattingFailed("Unknown error")
+        let startedAt = Date()
+        // Issue #30: what the final ERROR says when the retries are used up.
+        var lastFailure: [String: String] = [:]
 
         for attempt in 0..<maxRetries {
             do {
@@ -133,10 +136,12 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                             "status": "\(httpResponse.statusCode)",
                             "attempt": "\(attempt + 1)",
                             "body": String(body.prefix(2000))
-                        ],
+                        ].merging(RecordingError.openAIReportParameters(in: body)) { old, _ in old },
                         errorCode: "\(httpResponse.statusCode)"
                     )
                     lastError = RecordingError.formattingFailed("Server error: \(httpResponse.statusCode)")
+                    lastFailure = ["status": "\(httpResponse.statusCode)"]
+                        .merging(RecordingError.openAIReportParameters(in: body)) { old, _ in old }
                     if attempt < maxRetries - 1 {
                         let delay = pow(2.0, Double(attempt))
                         try await Task.sleep(for: .seconds(delay))
@@ -158,7 +163,7 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                                 "model": model.rawValue,
                                 "status": "\(httpResponse.statusCode)",
                                 "message": String((openAIError.message ?? message).prefix(500))
-                            ],
+                            ].merging(RecordingError.openAIReportParameters(in: message)) { old, _ in old },
                             errorCode: openAIError.code ?? "\(httpResponse.statusCode)"
                         )
                         throw RecordingError.modelUnavailable(modelName: model.displayName, kind: .text)
@@ -167,8 +172,11 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                         "Chat Completions API error",
                         parameters: [
                             "status": "\(httpResponse.statusCode)",
+                            "attempt": "\(attempt + 1)",
+                            "model": model.rawValue,
+                            "elapsedMs": "\(Int(Date().timeIntervalSince(startedAt) * 1000))",
                             "body": String(message.prefix(2000))
-                        ],
+                        ].merging(RecordingError.openAIReportParameters(in: message)) { old, _ in old },
                         errorCode: "\(httpResponse.statusCode)"
                     )
                     throw RecordingError.formattingFailed(message)
@@ -181,10 +189,29 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                 throw RecordingError.networkUnavailable
             } catch {
                 lastError = RecordingError.formattingFailed(error.localizedDescription)
+                lastFailure = Self.failureParameters(error)
             }
         }
 
+        log.error(
+            "Chat Completions API error",
+            parameters: lastFailure.merging([
+                "attempt": "\(maxRetries)",
+                "model": model.rawValue,
+                "elapsedMs": "\(Int(Date().timeIntervalSince(startedAt) * 1000))"
+            ]) { old, _ in old },
+            errorCode: lastFailure["status"] ?? lastFailure["urlErrorCode"] ?? lastFailure["errorCode"]
+        )
         throw lastError
+    }
+
+    /// Issue #30: a transport failure as numbers only; the error text can hold the URL.
+    static func failureParameters(_ error: Error) -> [String: String] {
+        if let urlError = error as? URLError {
+            return ["urlErrorCode": "\(urlError.code.rawValue)"]
+        }
+        let nsError = error as NSError
+        return ["errorCode": "\(nsError.domain):\(nsError.code)"]
     }
 
     private func parseResponse(_ data: Data) throws -> String {

@@ -98,6 +98,20 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
 
     private func performWithRetry(request: URLRequest, model: STTModel) async throws -> String {
         var lastError: Error = RecordingError.transcriptionFailed("Unknown error")
+        let startedAt = Date()
+        // Issue #30: one ERROR for the final failure, with numbers only.
+        func logFailure(_ details: [String: String], attempt: Int) {
+            log.error(
+                "Transcription API error",
+                parameters: details.merging([
+                    "attempt": "\(attempt)",
+                    "model": model.rawValue,
+                    "elapsedMs": "\(Int(Date().timeIntervalSince(startedAt) * 1000))"
+                ]) { old, _ in old },
+                errorCode: details["status"] ?? details["urlErrorCode"] ?? details["errorCode"]
+            )
+        }
+        var lastFailure: [String: String] = [:]
 
         for attempt in 0..<maxRetries {
             do {
@@ -115,11 +129,19 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
                     // V009: Don't retry on 400 (client error)
                     let message = String(data: data, encoding: .utf8) ?? "Bad request"
                     try throwIfModelUnavailable(status: 400, body: message, model: model)
+                    logFailure(
+                        ["status": "400"].merging(RecordingError.openAIReportParameters(in: message)) { old, _ in old },
+                        attempt: attempt + 1
+                    )
                     throw RecordingError.transcriptionFailed(message)
                 case 413:
+                    logFailure(["status": "413"], attempt: attempt + 1)
                     throw RecordingError.fileSizeLimitReached
                 case 429, 500...599:
                     lastError = RecordingError.transcriptionFailed("Server error: \(httpResponse.statusCode)")
+                    lastFailure = ["status": "\(httpResponse.statusCode)"].merging(
+                        RecordingError.openAIReportParameters(in: String(data: data, encoding: .utf8) ?? "")
+                    ) { old, _ in old }
                     if attempt < maxRetries - 1 {
                         let delay = pow(2.0, Double(attempt))
                         try await Task.sleep(for: .seconds(delay))
@@ -128,6 +150,11 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
                 default:
                     let message = String(data: data, encoding: .utf8) ?? "Status \(httpResponse.statusCode)"
                     try throwIfModelUnavailable(status: httpResponse.statusCode, body: message, model: model)
+                    logFailure(
+                        ["status": "\(httpResponse.statusCode)"]
+                            .merging(RecordingError.openAIReportParameters(in: message)) { old, _ in old },
+                        attempt: attempt + 1
+                    )
                     throw RecordingError.transcriptionFailed(message)
                 }
             } catch let error as RecordingError {
@@ -138,9 +165,11 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
                 throw RecordingError.networkUnavailable
             } catch {
                 lastError = RecordingError.transcriptionFailed(error.localizedDescription)
+                lastFailure = FormattingService.failureParameters(error)
             }
         }
 
+        logFailure(lastFailure, attempt: maxRetries)
         throw lastError
     }
 
@@ -155,7 +184,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
                 "model": model.rawValue,
                 "status": "\(status)",
                 "message": String((openAIError.message ?? body).prefix(500))
-            ],
+            ].merging(RecordingError.openAIReportParameters(in: body)) { old, _ in old },
             errorCode: openAIError.code ?? "\(status)"
         )
         throw RecordingError.modelUnavailable(modelName: model.displayName, kind: .speechToText)
