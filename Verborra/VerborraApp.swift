@@ -29,6 +29,7 @@ struct VerborraApp: App {
                 .environment(\.compactHotkeyService, appDelegate.compactHotkeyService)
                 .environment(appDelegate.updateService)
                 .environment(appDelegate.errorReportingService)
+                .environment(appDelegate.analyticsService)
                 .onDisappear {
                     NSApp.setActivationPolicy(.accessory)
                 }
@@ -72,6 +73,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         cacheDirectory: ErrorReportingService.defaultCacheDirectory,
         backend: ErrorReportingService.liveBackend,
         redactions: { ErrorReportingService.identityRedactions() }
+    )
+    /// Issue #31: the only owner of the PostHog SDK; on by default, idle until onboarding is done (ADR-0008).
+    let analyticsService = AnalyticsService(
+        projectKey: AppDelegate.postHogProjectKey,
+        host: Bundle.main.infoDictionary?["PostHogHost"] as? String,
+        isDebugBuild: AppDelegate.isDebugBuild,
+        defaults: .standard,
+        storageDirectory: AnalyticsService.defaultStorageDirectory(projectKey: AppDelegate.postHogProjectKey),
+        backend: AnalyticsService.liveBackend,
+        superProperties: AnalyticsService.superProperties(
+            version: WhatsNewPolicy.currentVersion(), isDebugBuild: AppDelegate.isDebugBuild
+        )
     )
     private var onboardingViewModel: OnboardingViewModel?
     private let mainThreadWatchdog = MainThreadWatchdog()
@@ -120,6 +133,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Issue #30: after the exception handler, so the SDK chains to it; before anything else can fail
         errorReportingService.apply(enabled: appSettings.isErrorReportingEnabled)
+        // Issue #31: starts only once onboarding is complete; a fresh install sends nothing before that
+        analyticsService.apply(enabled: appSettings.isAnalyticsEnabled)
 
         // Issue #3: Sparkle checks GitHub Releases daily (stays stopped in DEBUG or without a public key)
         updateService.start()
@@ -146,6 +161,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // spec 015 (US1): keep the login item in line with the user's choice (contracts/login-item.md)
         loginItemService.reconcileAtLaunch(onboardingCompleted: appSettings.isOnboardingCompleted)
+        Analytics.capture(.appLaunched(
+            onboardingCompleted: appSettings.isOnboardingCompleted,
+            launchAtLogin: loginItemService.status == .enabled,
+            uiLanguage: appSettings.uiLanguage.rawValue
+        ))
 
         appController = AppController(
             settings: appSettings,
@@ -158,6 +178,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             errorReportingService.watchDevices(appController.audioDeviceManager)
         }
         runErrorReportingSelfTest()
+        // Issue #31: read before sectionsForLaunch stores the running version
+        if let update = AnalyticsEvent.updateInstalled(
+            previous: UserDefaults.standard.string(forKey: WhatsNewPolicy.lastSeenVersionKey),
+            current: WhatsNewPolicy.currentVersion()
+        ) {
+            Analytics.capture(update)
+        }
         // Issue #19: decided before onboarding can change isOnboardingCompleted
         launchWhatsNew = WhatsNewPolicy.sectionsForLaunch(
             changelog: WhatsNewPolicy.bundledChangelog(),
@@ -180,6 +207,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self, selector: #selector(handleUILanguageChange(_:)),
             name: .uiLanguageDidChange, object: nil
         )
+
+        // Issue #31: last, so the migrations above are not counted as setting changes
+        analyticsService.watchSettings()
+    }
+
+    private static var postHogProjectKey: String {
+        Bundle.main.infoDictionary?["PostHogProjectKey"] as? String ?? ""
     }
 
     private static var isDebugBuild: Bool {
@@ -325,6 +359,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         whatsNewWindow = window
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        Analytics.capture(.featureUsed(.whatsNew))
         DiagnosticLogger.logger(for: .userAction).info("What's New shown", metadata: [
             "source": source,
             "versions": sections.map(\.version).joined(separator: ",")

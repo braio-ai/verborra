@@ -126,6 +126,73 @@ final class AnalyticsService {
         try? FileManager.default.removeItem(at: storageDirectory)
     }
 
+    // MARK: - Settings tracker (A10)
+
+    /// UserDefaults key → the fixed name sent in `setting_changed`. Values are never sent.
+    static let trackedSettings: [String: String] = [
+        "selectedSTTModelRawValue": "stt_model",
+        "selectedLLMModelRawValue": "llm_model",
+        "globalVoiceLanguage": "voice_language",
+        "globalTextLanguage": "text_language",
+        "uiLanguage": "ui_language",
+        "maxRecordingDurationRawValue": "max_recording",
+        "selectedAudioDeviceUID": "microphone",
+        "globalShortcut.v1": "full_shortcut",
+        "compactShortcut.v1": "compact_shortcut",
+        "launchAtLogin": "launch_at_login",
+        "SUEnableAutomaticChecks": "update_checks",
+        "overlayGlassOpacity": "glass_opacity",
+        "overlayReduceMotion": "reduce_motion",
+        "hiddenMenuLanguages": "menu_languages",
+        "hiddenMenuDeviceUIDs": "menu_microphones",
+        "isAudioSaveEnabled": "audio_save",
+        "logLevel": "log_level",
+        "logRetentionHours": "log_retention",
+        "errorReportingEnabled": "error_reports",
+        "personalPreferencesText": "personal_preferences"
+    ]
+
+    @ObservationIgnored private var settingsSnapshot: [String: NSObject] = [:]
+    @ObservationIgnored private var settingsObserver: NSObjectProtocol?
+    @ObservationIgnored private var settingsTimer: Timer?
+
+    /// Watches the tracked settings; a change is reported 2 s after the last one, so a slider drag counts once.
+    func watchSettings() {
+        settingsSnapshot = currentSettings()
+        guard settingsObserver == nil else { return }
+        settingsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.settingsTimer?.invalidate()
+                self.settingsTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.reportSettingChanges() }
+                }
+            }
+        }
+    }
+
+    /// One `setting_changed` per tracked key that differs from the snapshot, only while running (a test writing
+    /// `UserDefaults.standard` must not reach another test's recorder); the snapshot is always refreshed.
+    func reportSettingChanges() {
+        let current = currentSettings()
+        let changed = Self.trackedSettings.keys.filter { current[$0] != settingsSnapshot[$0] }.sorted()
+        settingsSnapshot = current
+        guard isRunning else { return }
+        for key in changed {
+            if let name = Self.trackedSettings[key] {
+                Analytics.capture(.settingChanged(setting: name))
+            }
+        }
+    }
+
+    private func currentSettings() -> [String: NSObject] {
+        Self.trackedSettings.keys.reduce(into: [:]) { result, key in
+            result[key] = defaults.object(forKey: key) as? NSObject
+        }
+    }
+
     // MARK: - Event properties
 
     nonisolated static func superProperties(version: String, isDebugBuild: Bool) -> [String: String] {

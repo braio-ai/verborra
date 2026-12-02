@@ -252,6 +252,43 @@ final class AnalyticsServiceTests: XCTestCase {
         XCTAssertNotNil(spy.captures.first?.properties["arch"])
     }
 
+    // MARK: Settings tracker (A10)
+
+    func testReportSettingChanges_sendsOnlyChangedTrackedKeys() throws {
+        let spy = SpyBackend()
+        let defaults = makeDefaults()
+        let service = try makeService(defaults: defaults, spy: spy)
+        service.apply(enabled: true)
+        service.watchSettings()
+        defaults.set("DEBUG", forKey: "logLevel")
+        defaults.set("anything", forKey: "someUntrackedKey")
+        service.reportSettingChanges()
+        service.reportSettingChanges()
+        XCTAssertEqual(spy.captures.map(\.name), ["setting_changed"])
+        XCTAssertEqual(spy.captures.first?.properties["setting"], "log_level")
+        XCTAssertFalse(spy.captures.first?.properties.values.contains("DEBUG") ?? true)
+    }
+
+    func testReportSettingChanges_sendsNothingWhileStopped() throws {
+        let spy = SpyBackend()
+        let defaults = makeDefaults()
+        let service = try makeService(defaults: defaults, spy: spy)
+        service.watchSettings()
+        defaults.set("DEBUG", forKey: "logLevel")
+        service.reportSettingChanges()
+        service.apply(enabled: true)
+        service.reportSettingChanges()
+        XCTAssertTrue(spy.captures.isEmpty)
+    }
+
+    func testTrackedSettingNamesMatchTheValuePattern() {
+        XCTAssertEqual(AnalyticsService.trackedSettings.count, 20)
+        XCTAssertEqual(Set(AnalyticsService.trackedSettings.values).count, 20)
+        for name in AnalyticsService.trackedSettings.values {
+            XCTAssertNotNil(name.range(of: AnalyticsEvent.valuePattern, options: .regularExpression), name)
+        }
+    }
+
     // MARK: Scrub (A5)
 
     func testScrub_dropsUnknownEventsKeysAndFreeText() throws {
