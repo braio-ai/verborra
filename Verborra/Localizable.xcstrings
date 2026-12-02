@@ -1791,6 +1791,23 @@
         }
       }
     },
+    "mini.a11y.openFullWindow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the full window"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть полное окно"
+          }
+        }
+      }
+    },
     "model.llm.gpt6Astra.info" : {
       "extractionState" : "manual",
       "localizations" : {
