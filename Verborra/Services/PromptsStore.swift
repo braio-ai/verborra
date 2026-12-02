@@ -236,6 +236,8 @@ final class PromptsStore {
             prompts = try JSONDecoder().decode([SystemPrompt].self, from: data)
         } catch {
             prompts = []
+            // Issue #30: domain and code only; the error text holds the file path.
+            log.error("Prompts load failed", errorCode: Self.reportCode(error))
         }
     }
 
@@ -244,8 +246,14 @@ final class PromptsStore {
             let data = try JSONEncoder().encode(prompts)
             try data.write(to: fileURL, options: .atomic)
         } catch {
-            // Silent failure — user will see stale data on next launch
+            // The user will see stale data on the next launch
+            log.error("Prompts save failed", errorCode: Self.reportCode(error))
         }
+    }
+
+    static func reportCode(_ error: Error) -> String {
+        let nsError = error as NSError
+        return "\(nsError.domain):\(nsError.code)"
     }
 
     private func clearDefaults() {
