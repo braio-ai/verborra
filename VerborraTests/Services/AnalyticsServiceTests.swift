@@ -1,4 +1,4 @@
-import PostHog
+@testable import PostHog
 import XCTest
 @testable import Verborra
 
@@ -347,5 +347,20 @@ final class AnalyticsServiceTests: XCTestCase {
         XCTAssertFalse(config.sendFeatureFlagEvent)
         XCTAssertFalse(config.errorTrackingConfig.autoCapture)
         XCTAssertFalse(config.debug)
+    }
+
+    func testMakeConfig_installsScrubAsBeforeSend() throws {
+        let config = AnalyticsService.makeConfig(projectKey: Self.key, host: Self.host)
+        let planted = PostHogEvent(
+            event: "feature_used",
+            distinctId: "install",
+            properties: ["feature": "chat_message", "$device_name": "Planted Mac"]
+        )
+        let sent = try XCTUnwrap(config.runBeforeSend(planted))
+        XCTAssertNil(sent.properties["$device_name"])
+        XCTAssertEqual(sent.properties["feature"] as? String, "chat_message")
+        XCTAssertNil(config.runBeforeSend(PostHogEvent(
+            event: "$screen", distinctId: "install", properties: ["$screen_name": "Settings"]
+        )))
     }
 }
