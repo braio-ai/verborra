@@ -309,7 +309,7 @@ final class SettingsViewModel {
         let shown = menuDevices
         let total = audioDevices.count
         if shown.count == total { return l10n.string("settings.general.menuDevices.all") }
-        if shown.count <= 2 { return shown.map(\.name).joined(separator: ", ") }
+        if (1...2).contains(shown.count) { return shown.map(\.name).joined(separator: ", ") }
         return l10n.string("settings.general.menuItems.count", args: shown.count, total)
     }
 

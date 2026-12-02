@@ -338,6 +338,15 @@ final class MenuVisibilityTests: XCTestCase {
         XCTAssertEqual(settingsViewModel.menuDevicesSummary, l10n.string("settings.general.menuItems.count", args: 3, 4))
     }
 
+    func testDeviceSummaryReadsTheCountWhenEveryConnectedDeviceIsHidden() {
+        settings.hiddenMenuDeviceUIDs = [usbUID]
+        connect([(usbUID, "USB Mic")])
+        XCTAssertTrue(settingsViewModel.menuDevices.isEmpty)
+        let summary = settingsViewModel.menuDevicesSummary
+        XCTAssertEqual(summary, LocalizationManager.shared.string("settings.general.menuItems.count", args: 0, 1))
+        XCTAssertFalse(summary.isEmpty)
+    }
+
     func testDeviceChangeIsLoggedWithNamesAndNoUID() {
         withLogCapture { capture in
             settingsViewModel.setMenuDevice(uid: usbUID, shown: false)
