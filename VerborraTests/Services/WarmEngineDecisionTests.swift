@@ -68,6 +68,9 @@ struct WarmEngineDecisionTests {
         #expect(!AudioEngineHost.slept(sleepOffsetAtBuild: atBuild, sleepOffsetNow: atBuild))
         #expect(!AudioEngineHost.slept(sleepOffsetAtBuild: atBuild, sleepOffsetNow: atBuild + 1_000_000))
         #expect(AudioEngineHost.slept(sleepOffsetAtBuild: atBuild, sleepOffsetNow: atBuild + 2_000_000_000))
+        // The two clocks are read one after the other, so a Mac that never slept can read a few ns below zero.
+        #expect(!AudioEngineHost.slept(sleepOffsetAtBuild: 0, sleepOffsetNow: 0 &- 83))
+        #expect(!AudioEngineHost.slept(sleepOffsetAtBuild: 0 &- 83, sleepOffsetNow: 0))
     }
 
     @Test func onlyARisingInputCountsAsOpened() {

@@ -376,9 +376,10 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) &- clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
     }
 
-    /// True when the time asleep grew by more than a second since the build.
+    /// True when the time asleep grew by more than a second since the build. Signed, because the two clocks are
+    /// read one after the other and the offset of a Mac that never slept can be a few ns below zero.
     static func slept(sleepOffsetAtBuild: UInt64, sleepOffsetNow: UInt64) -> Bool {
-        sleepOffsetNow > sleepOffsetAtBuild &+ 1_000_000_000
+        Int64(bitPattern: sleepOffsetNow &- sleepOffsetAtBuild) > 1_000_000_000
     }
 
     /// True when the build turned this app's input on (the orange indicator).
