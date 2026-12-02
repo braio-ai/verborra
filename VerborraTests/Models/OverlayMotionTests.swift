@@ -104,9 +104,9 @@ final class OverlayMotionTests: XCTestCase {
         XCTAssertEqual(loops.recordDotMinOpacity, 0.45)
         XCTAssertEqual(loops.recordDotMinScale, 0.8)
         XCTAssertEqual(loops.spinnerPeriod, 0.9)
-        XCTAssertEqual(loops.barPeriod, 1.1)
-        XCTAssertEqual(loops.barSegment, 0.35)
-        XCTAssertEqual(loops.barTravel, 0.65)
+        XCTAssertEqual(loops.shimmerPeriod, 1.8)
+        XCTAssertEqual(loops.shimmerBaseOpacity, 0.42)
+        XCTAssertEqual(loops.shimmerBand, 0.24)
         XCTAssertEqual(loops.dotsPeriod, 1.2)
         XCTAssertEqual(loops.dotsStagger, 0.15)
         XCTAssertEqual(loops.dotsRise, 3)
@@ -150,7 +150,16 @@ final class OverlayMotionTests: XCTestCase {
         XCTAssertTrue(reduced.swap.jelly.isEmpty)
         // Progress still shows
         XCTAssertEqual(reduced.loops.spinnerPeriod, 0.9)
-        XCTAssertEqual(reduced.loops.barPeriod, 1.1)
+        XCTAssertEqual(reduced.loops.shimmerBaseOpacity, 1, "the label is static in full colour")
+    }
+
+    /// The shimmer band runs edge to edge in one period, linear, autoreverse, with no pause.
+    func testShimmerSweepsEdgeToEdge() {
+        let loops = motion.loops
+        let expected: [(TimeInterval, Double)] = [(0, 0), (0.9, 0.5), (1.8, 1), (2.7, 0.5), (3.6, 0)]
+        for (time, center) in expected {
+            XCTAssertEqual(loops.shimmerCenter(at: time), center, accuracy: 1e-9, "at \(time) s")
+        }
     }
 
     /// A zero-length keyframe makes the keyframe timeline return NaN, which crashed the window on show.
