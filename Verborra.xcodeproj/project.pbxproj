@@ -30,6 +30,7 @@
 		23F316F68098E78ACA218C86 /* OverlayMenuPanelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CB84D3FA1CD87BF0B5BA4B /* OverlayMenuPanelTests.swift */; };
 		24A0C7986E2DBE7DBF8F9BF6 /* BluetoothProfileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7454C565ADD0D57224520B /* BluetoothProfileManager.swift */; };
 		2530FAE3587A266BD2CFB4CC /* SupportedLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA23B0AEFE61524C4396F159 /* SupportedLanguage.swift */; };
+		2AB65C88B5941DB88606CBC0 /* ErrorReportScrubberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33E725C3FC53361BE9F63E74 /* ErrorReportScrubberTests.swift */; };
 		2CBAC0FDA364B0BE813AE5FC /* LLMModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18965C4412FBD11C14293458 /* LLMModel.swift */; };
 		2CBF2FB9B51B2F7962D316D5 /* OverlayReduceMotionSettingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1612E9C50F63032324AFE7B6 /* OverlayReduceMotionSettingTests.swift */; };
 		2DBE35B6B38FAD74502628AB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8CCFD968E83FA4ACC722CA83 /* Localizable.xcstrings */; };
@@ -53,6 +54,7 @@
 		4FDE5C575FDB04A887AFA1A3 /* OverlayMotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7CA8A1826CEBA53277DE134 /* OverlayMotionTests.swift */; };
 		5029CB10EB9D8A1F939296AA /* OverlayActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 593FA0C103A47CCF99286660 /* OverlayActionsTests.swift */; };
 		513D040BFA02B9D3694BB1B3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 0AAB0FFEC40A27C7E784DB2E /* Sparkle */; };
+		52C137762A17575D7F99F1BB /* ErrorReportScrubber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E76337112DE0A2486BE8D67 /* ErrorReportScrubber.swift */; };
 		5427CAE81D119F35B747A80A /* PromptsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF192A7036444B7450A5FCE /* PromptsStore.swift */; };
 		55728D6D006598AC980EA834 /* GlobalShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A5B0094C843BD7E3437A66C /* GlobalShortcutTests.swift */; };
 		570A358FBEAC7EA240F438AB /* ErrorReportingServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD844B9ACEAC1BA401F99DD8 /* ErrorReportingServiceTests.swift */; };
@@ -258,6 +260,7 @@
 		328BFA5769C3371DEC593BAE /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 		33288377C2EF099C4C5C946C /* LogFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFileManager.swift; sourceTree = "<group>"; };
 		337A15731CA75E1A40C8D302 /* LegacyBundleIDMigratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyBundleIDMigratorTests.swift; sourceTree = "<group>"; };
+		33E725C3FC53361BE9F63E74 /* ErrorReportScrubberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorReportScrubberTests.swift; sourceTree = "<group>"; };
 		34396F4C95EEB1E2A4495C72 /* RecordingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingState.swift; sourceTree = "<group>"; };
 		3450DD304E358D27659545E2 /* SensitiveMasker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveMasker.swift; sourceTree = "<group>"; };
 		3660E7CC86C7B569FF7EA7E2 /* FlowTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTrackerTests.swift; sourceTree = "<group>"; };
@@ -283,6 +286,7 @@
 		4B4EBC2BCFF7C1CA56F2AB41 /* WarmEngineDecisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmEngineDecisionTests.swift; sourceTree = "<group>"; };
 		4B8ABD6F74AC3D3BFCD450C1 /* FnEventTap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FnEventTap.swift; sourceTree = "<group>"; };
 		4C883D38A93600C3A3AE3E21 /* OnboardingWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWindow.swift; sourceTree = "<group>"; };
+		4E76337112DE0A2486BE8D67 /* ErrorReportScrubber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorReportScrubber.swift; sourceTree = "<group>"; };
 		4FD7021B4E4A98F8FAD484C4 /* BluetoothProfileState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothProfileState.swift; sourceTree = "<group>"; };
 		50C1A031484B6B7E1D92AE09 /* PromptsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptsStoreTests.swift; sourceTree = "<group>"; };
 		5179C276B7C9E4D3CF37AAA6 /* FormattingServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingServiceTests.swift; sourceTree = "<group>"; };
@@ -457,6 +461,7 @@
 			children = (
 				5BDF9AA8FB661021021ACDE5 /* BluetoothLogThrottle.swift */,
 				4ADEA682E9AE1F2671B0D898 /* DiagnosticLogger.swift */,
+				4E76337112DE0A2486BE8D67 /* ErrorReportScrubber.swift */,
 				035423DDE978A8869EC65D16 /* FlowTracker.swift */,
 				DB899396FE0B4E0A0D2C40CE /* JSONLFileWriter.swift */,
 				33288377C2EF099C4C5C946C /* LogFileManager.swift */,
@@ -706,6 +711,7 @@
 				3FFC895853C6E38326D8FF73 /* DeferredOffTests.swift */,
 				CC1C453C09EFB56DCD82F31D /* DiagnosticLoggerTests.swift */,
 				45F54A82867573028540CBFA /* ErrorContextTests.swift */,
+				33E725C3FC53361BE9F63E74 /* ErrorReportScrubberTests.swift */,
 				3660E7CC86C7B569FF7EA7E2 /* FlowTrackerTests.swift */,
 				437410D6DBA560A3AF2922DE /* LogEntryTests.swift */,
 				0EF14CB94657841161F5A65F /* LogFileManagerTests.swift */,
@@ -888,6 +894,7 @@
 				CDC4BD76A266A9930DB15B8D /* ControlBarView.swift in Sources */,
 				C41F895EDF6CFF3B70B9AD57 /* CoreAudioDeviceProvider.swift in Sources */,
 				20901E154DD4EFA11391F123 /* DiagnosticLogger.swift in Sources */,
+				52C137762A17575D7F99F1BB /* ErrorReportScrubber.swift in Sources */,
 				ED05BE0EEFFC5193D19DC8D5 /* FlowTracker.swift in Sources */,
 				5EBCD3E7A629A7686FDC8C3F /* FnEventTap.swift in Sources */,
 				692FE58A3F71482F93E16AE8 /* FormattingService.swift in Sources */,
@@ -992,6 +999,7 @@
 				C72955C3E7EBB1B1201EDCD7 /* DiagnosticLoggerTests.swift in Sources */,
 				90D45451B8798008C4AA9888 /* DictationFlowTests.swift in Sources */,
 				5F86A89D04E80BECDC4A8CED /* ErrorContextTests.swift in Sources */,
+				2AB65C88B5941DB88606CBC0 /* ErrorReportScrubberTests.swift in Sources */,
 				570A358FBEAC7EA240F438AB /* ErrorReportingServiceTests.swift in Sources */,
 				EEB873D7ADEB584823471E26 /* FlowTrackerTests.swift in Sources */,
 				7633D927B2787E1E2BF397D9 /* FnTrackingTests.swift in Sources */,
