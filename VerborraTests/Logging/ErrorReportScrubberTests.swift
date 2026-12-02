@@ -154,6 +154,18 @@ struct ErrorReportScrubberTests {
         #expect(noCode.fingerprint == ["audio", "Failed after  attempts"])
     }
 
+    @Test func numericCode_addsTheMessageToTheFingerprint() throws {
+        func fingerprint(_ message: String, _ code: String) throws -> [String] {
+            try #require(scrubber.payload(for: errorEntry(
+                category: .api, message: message, parameters: nil, errorCode: code
+            ))).fingerprint
+        }
+        let transcription500 = try fingerprint("Transcription API error", "500")
+        #expect(transcription500 != (try fingerprint("Chat Completions API error", "429")))
+        #expect(transcription500 == (try fingerprint("Transcription API error", "502")))
+        #expect(transcription500.joined().allSatisfy { !$0.isNumber })
+    }
+
     @Test func maskSecrets_masksKeysAndBearerTokens() {
         let masked = SensitiveMasker.maskSecrets("key \(Self.apiKey) and \(Self.bearer) end")
         #expect(masked == "key sk-...9876 and Bearer *** end")

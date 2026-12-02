@@ -93,13 +93,18 @@ struct ErrorReportScrubber: Sendable {
         let message = clean(entry.message, limit: Self.textLimit)
         let errorCode = entry.error?.errorCode.map { clean($0, limit: Self.textLimit) }
         let stableText = (errorCode ?? message).filter { !$0.isNumber }
+        var fingerprint = [entry.category, stableText]
+        // A code made of digits only (HTTP status, URL error) says nothing once the digits go.
+        if !stableText.contains(where: \.isLetter) {
+            fingerprint.append(message.filter { !$0.isNumber })
+        }
         return ReportPayload(
             kind: kind,
             category: entry.category,
             message: message,
             errorCode: errorCode,
             data: data,
-            fingerprint: [entry.category, stableText]
+            fingerprint: fingerprint
         )
     }
 
