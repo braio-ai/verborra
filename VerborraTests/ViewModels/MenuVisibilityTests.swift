@@ -76,13 +76,13 @@ final class MenuVisibilityTests: XCTestCase {
     }
 
     func testHiddenSetsAreStoredAndObserved() {
-        var languagesChanged = false
+        nonisolated(unsafe) var languagesChanged = false
         withObservationTracking { _ = settings.hiddenMenuLanguages } onChange: { languagesChanged = true }
         settings.hiddenMenuLanguages = ["de", "fr"]
         XCTAssertTrue(languagesChanged)
         XCTAssertEqual(Set(UserDefaults.standard.stringArray(forKey: "hiddenMenuLanguages") ?? []), ["de", "fr"])
 
-        var devicesChanged = false
+        nonisolated(unsafe) var devicesChanged = false
         withObservationTracking { _ = settings.hiddenMenuDeviceUIDs } onChange: { devicesChanged = true }
         settings.hiddenMenuDeviceUIDs = [usbUID]
         XCTAssertTrue(devicesChanged)
