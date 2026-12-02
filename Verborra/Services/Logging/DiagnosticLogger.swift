@@ -45,6 +45,10 @@ final class DiagnosticLogger: @unchecked Sendable {
     /// Entry interceptor for tests. Always `nil` in the app.
     static let testEntrySink = OSAllocatedUnfairLock<(@Sendable (LogEntry) -> Void)?>(initialState: nil)
 
+    /// Issue #30: the error reporter's sink, set only while the user opted in. Gets INFO, WARN and ERROR entries
+    /// at every local log level (OFF included), never DEBUG. Called on the caller's thread; it must only enqueue.
+    static let remoteSink = OSAllocatedUnfairLock<(@Sendable (LogEntry) -> Void)?>(initialState: nil)
+
     static func updateFilterSnapshot(level: LogLevel) {
         filterSnapshot.withLock { $0.level = level }
     }
@@ -72,7 +76,9 @@ final class DiagnosticLogger: @unchecked Sendable {
 
     /// Logs an INFO message (FR-002).
     func info(_ message: String, metadata: [String: String]? = nil) {
-        guard shouldLog(level: .info) else { return }
+        let isLocal = shouldLog(level: .info)
+        let remote = Self.remoteSink.withLock { $0 }
+        guard isLocal || remote != nil else { return }
         let entry = LogEntry(
             level: .info,
             category: category,
@@ -80,8 +86,11 @@ final class DiagnosticLogger: @unchecked Sendable {
             message: message,
             metadata: metadata
         )
-        osLogger.info("\(message, privacy: .public)")
-        write(entry)
+        if isLocal {
+            osLogger.info("\(message, privacy: .public)")
+            write(entry)
+        }
+        remote?(entry)
     }
 
     /// Logs a DEBUG message (FR-003).
@@ -106,7 +115,9 @@ final class DiagnosticLogger: @unchecked Sendable {
         errorCode: String? = nil,
         flowId: UUID? = nil
     ) {
-        guard shouldLog(level: .error) else { return }
+        let isLocal = shouldLog(level: .error)
+        let remote = Self.remoteSink.withLock { $0 }
+        guard isLocal || remote != nil else { return }
 
         let breadcrumbs: [Breadcrumb]
         if let flowId {
@@ -133,14 +144,19 @@ final class DiagnosticLogger: @unchecked Sendable {
             error: errorContext
         )
 
-        osLogger.error("\(message, privacy: .public)")
-        write(entry)
+        if isLocal {
+            osLogger.error("\(message, privacy: .public)")
+            write(entry)
+        }
+        remote?(entry)
     }
 
     /// Logs a WARN message (spec 015, research R12). Written whenever ERROR is,
     /// but without the app state context, so it is safe to call from any thread.
     func warn(_ message: String, metadata: [String: String]? = nil) {
-        guard shouldLog(level: .error) else { return }
+        let isLocal = shouldLog(level: .error)
+        let remote = Self.remoteSink.withLock { $0 }
+        guard isLocal || remote != nil else { return }
         let entry = LogEntry(
             severityLabel: "WARN",
             category: category,
@@ -148,8 +164,11 @@ final class DiagnosticLogger: @unchecked Sendable {
             message: message,
             metadata: metadata
         )
-        osLogger.error("\(message, privacy: .public)")
-        write(entry)
+        if isLocal {
+            osLogger.error("\(message, privacy: .public)")
+            write(entry)
+        }
+        remote?(entry)
     }
 
     // MARK: - Private
