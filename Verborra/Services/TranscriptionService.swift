@@ -112,6 +112,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
             )
         }
         var lastFailure: [String: String] = [:]
+        var cancelled = false
 
         for attempt in 0..<maxRetries {
             do {
@@ -166,10 +167,14 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
             } catch {
                 lastError = RecordingError.transcriptionFailed(error.localizedDescription)
                 lastFailure = FormattingService.failureParameters(error)
+                cancelled = FormattingService.isCancellation(error)
             }
         }
 
-        logFailure(lastFailure, attempt: maxRetries)
+        // A request the user cancelled (Cancel, Esc, closing the window) is not a failure.
+        if !cancelled {
+            logFailure(lastFailure, attempt: maxRetries)
+        }
         throw lastError
     }
 

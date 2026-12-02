@@ -88,4 +88,14 @@ final class APIErrorLogTests: XCTestCase {
         XCTAssertEqual(parameters["attempt"], "3")
         XCTAssertNil(parameters["status"])
     }
+
+    func testCancelledRequest_logsNoFinalAPIError() async throws {
+        let url = "https://api.openai.com/v1/audio/transcriptions"
+        MockURLProtocol.mockResponses = [(Data(), response(200, url: url), URLError(.cancelled))]
+        await transcribe()
+        await format()
+
+        XCTAssertTrue(capture.entries("Transcription API error").isEmpty)
+        XCTAssertTrue(capture.entries("Chat Completions API error").isEmpty)
+    }
 }

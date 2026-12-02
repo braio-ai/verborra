@@ -109,6 +109,7 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
         let startedAt = Date()
         // Issue #30: what the final ERROR says when the retries are used up.
         var lastFailure: [String: String] = [:]
+        var cancelled = false
 
         for attempt in 0..<maxRetries {
             do {
@@ -190,18 +191,22 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
             } catch {
                 lastError = RecordingError.formattingFailed(error.localizedDescription)
                 lastFailure = Self.failureParameters(error)
+                cancelled = Self.isCancellation(error)
             }
         }
 
-        log.error(
-            "Chat Completions API error",
-            parameters: lastFailure.merging([
-                "attempt": "\(maxRetries)",
-                "model": model.rawValue,
-                "elapsedMs": "\(Int(Date().timeIntervalSince(startedAt) * 1000))"
-            ]) { old, _ in old },
-            errorCode: lastFailure["status"] ?? lastFailure["urlErrorCode"] ?? lastFailure["errorCode"]
-        )
+        // A request the user cancelled (Cancel, Esc, closing the window) is not a failure.
+        if !cancelled {
+            log.error(
+                "Chat Completions API error",
+                parameters: lastFailure.merging([
+                    "attempt": "\(maxRetries)",
+                    "model": model.rawValue,
+                    "elapsedMs": "\(Int(Date().timeIntervalSince(startedAt) * 1000))"
+                ]) { old, _ in old },
+                errorCode: lastFailure["status"] ?? lastFailure["urlErrorCode"] ?? lastFailure["errorCode"]
+            )
+        }
         throw lastError
     }
 
@@ -212,6 +217,11 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
         }
         let nsError = error as NSError
         return ["errorCode": "\(nsError.domain):\(nsError.code)"]
+    }
+
+    /// Issue #30: the task was cancelled or the request was cancelled with it.
+    static func isCancellation(_ error: Error) -> Bool {
+        Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled
     }
 
     private func parseResponse(_ data: Data) throws -> String {
