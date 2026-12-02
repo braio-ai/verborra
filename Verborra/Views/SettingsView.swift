@@ -4,6 +4,7 @@ import SwiftUI
 
 enum SettingsTab: String, CaseIterable {
     case general
+    case recordingWindow
     case prompts
     case hotkeys
     case llm
@@ -16,6 +17,7 @@ enum SettingsTab: String, CaseIterable {
         let l10n = LocalizationManager.shared
         switch self {
         case .general: return l10n.string("settings.tab.general")
+        case .recordingWindow: return l10n.string("settings.tab.recordingWindow")
         case .prompts: return l10n.string("settings.tab.prompts")
         case .hotkeys: return l10n.string("settings.tab.hotkeys")
         case .llm: return l10n.string("settings.tab.llm")
@@ -29,6 +31,7 @@ enum SettingsTab: String, CaseIterable {
     var icon: String {
         switch self {
         case .general: return "gear"
+        case .recordingWindow: return "macwindow"
         case .prompts: return "text.bubble"
         case .hotkeys: return "keyboard"
         case .llm: return "brain"
@@ -63,6 +66,8 @@ struct SettingsView: View {
                     switch selectedTab {
                     case .general:
                         GeneralSettingsTab(viewModel: viewModel)
+                    case .recordingWindow:
+                        RecordingWindowSettingsTab(viewModel: viewModel)
                     case .prompts:
                         PromptsSettingsTab(viewModel: viewModel)
                     case .hotkeys:
@@ -108,9 +113,6 @@ struct GeneralSettingsTab: View {
     @Environment(LocalizationManager.self) private var l10n
 
     private let permissionManager = PermissionManager.shared
-    private let log = DiagnosticLogger.logger(for: .settings)
-    /// The value when the slider drag began, for the one "old → new" log line on release.
-    @State private var glassOpacityAtDragStart: Double?
 
     var body: some View {
         Form {
@@ -122,8 +124,6 @@ struct GeneralSettingsTab: View {
                     Text("English").tag(SupportedLanguage.en)
                     Text("Русский").tag(SupportedLanguage.ru)
                 }
-
-                menuLanguagesRow
             }
 
             Section(l10n.string("settings.general.recording")) {
@@ -137,16 +137,12 @@ struct GeneralSettingsTab: View {
                     }
                 }
 
-                menuDevicesRow
-
                 Picker(l10n.string("settings.general.maxDuration"), selection: $viewModel.settings.maxRecordingDuration) {
                     ForEach(MaxRecordingDuration.allCases, id: \.self) { duration in
                         Text(duration.displayName).tag(duration)
                     }
                 }
             }
-
-            recordingWindowSection
 
             // T013 [US2] + T023 [US3]: Permission status via PermissionStatusView
             Section(l10n.string("settings.general.permissions")) {
@@ -206,102 +202,6 @@ struct GeneralSettingsTab: View {
             NSApp.activate(ignoringOtherApps: true)
         }
     }
-    /// Issue #34: which languages the recording window's language menu and key 2 offer.
-    private var menuLanguagesRow: some View {
-        LabeledContent(l10n.string("settings.general.menuLanguages")) {
-            Menu(viewModel.menuLanguagesSummary) {
-                let shown = viewModel.menuLanguages
-                ForEach(SupportedLanguage.allCases, id: \.self) { language in
-                    Toggle(language.localizedDisplayName(for: l10n.currentLanguage), isOn: Binding(
-                        get: { shown.contains(language) },
-                        set: { viewModel.setMenuLanguage(language, shown: $0) }
-                    ))
-                    .disabled(shown == [language])
-                }
-            }
-            .fixedSize()
-        }
-    }
-
-    /// Issue #37: which devices the recording window's microphone menu and key 1 offer; System Default always.
-    private var menuDevicesRow: some View {
-        LabeledContent(l10n.string("settings.general.menuDevices")) {
-            Menu(viewModel.menuDevicesSummary) {
-                let shown = viewModel.menuDevices
-                Toggle(l10n.string("settings.general.systemDefault"), isOn: .constant(true))
-                    .disabled(true)
-                ForEach(viewModel.audioDevices, id: \.uid) { device in
-                    Toggle(device.name, isOn: Binding(
-                        get: { shown.contains(device) },
-                        set: { viewModel.setMenuDevice(uid: device.uid, shown: $0) }
-                    ))
-                    .disabled(shown == [device])
-                }
-            }
-            .fixedSize()
-        }
-    }
-
-    /// Issue #5: the floating window's glass tint; the open window follows it at once.
-    private var recordingWindowSection: some View {
-        Section(l10n.string("settings.general.recordingWindow")) {
-            LabeledContent(l10n.string("settings.general.glassTransparency")) {
-                HStack(spacing: 8) {
-                    Slider(
-                        value: $viewModel.settings.overlayGlassOpacity,
-                        in: 0...1
-                    ) {
-                        Text(l10n.string("settings.general.glassTransparency"))
-                    } minimumValueLabel: {
-                        Text(l10n.string("settings.general.glassTransparency.clear"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } maximumValueLabel: {
-                        Text(l10n.string("settings.general.glassTransparency.opaque"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } onEditingChanged: { editing in
-                        if editing {
-                            glassOpacityAtDragStart = viewModel.settings.overlayGlassOpacity
-                        } else if let old = glassOpacityAtDragStart {
-                            glassOpacityAtDragStart = nil
-                            logGlassOpacityChange(from: old)
-                        }
-                    }
-                    .labelsHidden()
-
-                    Button(l10n.string("settings.general.glassTransparency.reset")) {
-                        let old = viewModel.settings.overlayGlassOpacity
-                        viewModel.settings.overlayGlassOpacity = AppSettings.defaultOverlayGlassOpacity
-                        logGlassOpacityChange(from: old)
-                    }
-                    .disabled(viewModel.settings.overlayGlassOpacity == AppSettings.defaultOverlayGlassOpacity)
-                }
-            }
-
-            Toggle(isOn: Binding(
-                get: { viewModel.settings.overlayReduceMotion },
-                set: { newValue in
-                    let old = viewModel.settings.overlayReduceMotion
-                    viewModel.settings.overlayReduceMotion = newValue
-                    log.info("Reduce motion changed", metadata: ["old": "\(old)", "new": "\(newValue)"])
-                }
-            )) {
-                Text(l10n.string("settings.general.reduceMotion"))
-                Text(l10n.string("settings.general.reduceMotion.caption"))
-            }
-        }
-    }
-
-    private func logGlassOpacityChange(from old: Double) {
-        let new = viewModel.settings.overlayGlassOpacity
-        guard old != new else { return }
-        log.info("Glass transparency changed", metadata: [
-            "old": String(format: "%.2f", old),
-            "new": String(format: "%.2f", new)
-        ])
-    }
-
     /// Caption plus "Open Login Items" for states the user has to fix in System Settings.
     private func loginItemHint(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -547,5 +447,186 @@ struct AboutSettingsTab: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - RecordingWindowSettingsTab (issues #5, #34, #37)
+
+/// Everything about the floating recording window in one place: its look, and which languages and microphones its
+/// menus (and keys 1 and 2) offer. The lists toggle in place, so several items can change without reopening a menu.
+struct RecordingWindowSettingsTab: View {
+    @Bindable var viewModel: SettingsViewModel
+    @Environment(LocalizationManager.self) private var l10n
+
+    private let log = DiagnosticLogger.logger(for: .settings)
+    /// The value when the slider drag began, for the one "old → new" log line on release.
+    @State private var glassOpacityAtDragStart: Double?
+
+    var body: some View {
+        Form {
+            appearanceSection
+            languagesSection
+            devicesSection
+        }
+        .formStyle(.grouped)
+    }
+
+    /// Issue #34: which languages the language menu and key 2 offer. The last shown one stays on.
+    private var languagesSection: some View {
+        let shown = viewModel.menuLanguages
+        return Section {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
+                ForEach(SupportedLanguage.allCases, id: \.self) { language in
+                    let isOn = shown.contains(language)
+                    MenuChoiceChip(
+                        title: language.localizedDisplayName(for: l10n.currentLanguage),
+                        isOn: isOn,
+                        isLocked: shown == [language]
+                    ) {
+                        viewModel.setMenuLanguage(language, shown: !isOn)
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+        } header: {
+            sectionHeader(l10n.string("settings.recordingWindow.languages"), summary: viewModel.menuLanguagesSummary)
+        } footer: {
+            sectionFooter(l10n.string("settings.recordingWindow.languages.caption"))
+        }
+    }
+
+    /// Issue #37: which microphones the microphone menu and key 1 offer; System default is always there.
+    private var devicesSection: some View {
+        let shown = viewModel.menuDevices
+        return Section {
+            Toggle(isOn: .constant(true)) {
+                Label(l10n.string("settings.general.systemDefault"), systemImage: "mic")
+            }
+            .disabled(true)
+            ForEach(viewModel.audioDevices, id: \.uid) { device in
+                Toggle(isOn: Binding(
+                    get: { shown.contains(device) },
+                    set: { viewModel.setMenuDevice(uid: device.uid, shown: $0) }
+                )) {
+                    Label(device.name, systemImage: device.transportType.symbolName)
+                }
+                .disabled(shown == [device])
+            }
+        } header: {
+            sectionHeader(l10n.string("settings.recordingWindow.devices"), summary: viewModel.menuDevicesSummary)
+        } footer: {
+            sectionFooter(l10n.string("settings.recordingWindow.devices.caption"))
+        }
+    }
+
+    private func sectionHeader(_ title: String, summary: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(summary)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+        }
+    }
+
+    private func sectionFooter(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+
+    /// Issue #5: the floating window's glass tint; the open window follows it at once.
+    private var appearanceSection: some View {
+        Section(l10n.string("settings.recordingWindow.appearance")) {
+            LabeledContent(l10n.string("settings.general.glassTransparency")) {
+                HStack(spacing: 8) {
+                    Slider(
+                        value: $viewModel.settings.overlayGlassOpacity,
+                        in: 0...1
+                    ) {
+                        Text(l10n.string("settings.general.glassTransparency"))
+                    } minimumValueLabel: {
+                        Text(l10n.string("settings.general.glassTransparency.clear"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } maximumValueLabel: {
+                        Text(l10n.string("settings.general.glassTransparency.opaque"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } onEditingChanged: { editing in
+                        if editing {
+                            glassOpacityAtDragStart = viewModel.settings.overlayGlassOpacity
+                        } else if let old = glassOpacityAtDragStart {
+                            glassOpacityAtDragStart = nil
+                            logGlassOpacityChange(from: old)
+                        }
+                    }
+                    .labelsHidden()
+
+                    Button(l10n.string("settings.general.glassTransparency.reset")) {
+                        let old = viewModel.settings.overlayGlassOpacity
+                        viewModel.settings.overlayGlassOpacity = AppSettings.defaultOverlayGlassOpacity
+                        logGlassOpacityChange(from: old)
+                    }
+                    .disabled(viewModel.settings.overlayGlassOpacity == AppSettings.defaultOverlayGlassOpacity)
+                }
+            }
+
+            Toggle(isOn: Binding(
+                get: { viewModel.settings.overlayReduceMotion },
+                set: { newValue in
+                    let old = viewModel.settings.overlayReduceMotion
+                    viewModel.settings.overlayReduceMotion = newValue
+                    log.info("Reduce motion changed", metadata: ["old": "\(old)", "new": "\(newValue)"])
+                }
+            )) {
+                Text(l10n.string("settings.general.reduceMotion"))
+                Text(l10n.string("settings.general.reduceMotion.caption"))
+            }
+        }
+    }
+
+    private func logGlassOpacityChange(from old: Double) {
+        let new = viewModel.settings.overlayGlassOpacity
+        guard old != new else { return }
+        log.info("Glass transparency changed", metadata: [
+            "old": String(format: "%.2f", old),
+            "new": String(format: "%.2f", new)
+        ])
+    }
+}
+
+/// A checkable chip: tap toggles it in place. A locked chip (the last one shown) cannot be turned off.
+private struct MenuChoiceChip: View {
+    let title: String
+    let isOn: Bool
+    let isLocked: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(isOn ? Color.accentColor : Color.secondary)
+                Text(title)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isOn ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.04))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(isOn ? Color.accentColor.opacity(0.35) : Color.primary.opacity(0.08), lineWidth: 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(isLocked)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
