@@ -109,7 +109,7 @@ struct OverlayShellContainer<Content: View>: View {
 
 /// One axis of the shell size; SwiftUI interpolates `length` itself, so the content, clip, glass and shadow are
 /// laid out at every in-between size.
-private struct ShellAxisFrame: ViewModifier, Animatable {
+struct ShellAxisFrame: ViewModifier, Animatable {
     var length: CGFloat
     let axis: Axis
     let alignment: Alignment

@@ -243,6 +243,8 @@ enum OverlayPillKind {
     case softGreen
     case softRed
     case notice
+    /// No fill at rest, the pill tints on hover and press: the pill's bubbles sit on their own glass (issue #4).
+    case bare
 }
 
 /// The capsule fill of a bottom-row control with its hover tint (handoff §6.5), through `OverlayPillButtonStyle`.
@@ -281,6 +283,7 @@ struct OverlayPillBackground: ViewModifier {
         switch kind {
         case .neutral, .muted: return isPressed ? palette.pillPress : active ? palette.pillHover : palette.pill
         case .notice: return isPressed ? palette.pillPress : active ? palette.pillHover : palette.noticeButton
+        case .bare: return isPressed ? palette.pillPress : active ? palette.pillHover : .clear
         case .softGreen: return active || isPressed ? palette.softGreenHover : palette.softGreen
         case .softRed: return active || isPressed ? palette.softRedHover : palette.softRed
         }
@@ -288,7 +291,7 @@ struct OverlayPillBackground: ViewModifier {
 
     private func foreground(_ palette: OverlayPalette) -> Color {
         switch kind {
-        case .neutral, .notice: return palette.text
+        case .neutral, .notice, .bare: return palette.text
         case .muted: return palette.secondaryText
         case .softGreen: return palette.softGreenText
         case .softRed: return palette.softRedText
@@ -300,7 +303,7 @@ struct OverlayPillBackground: ViewModifier {
         switch kind {
         case .softGreen: return palette.softGreenRing
         case .softRed: return palette.softRedRing
-        case .neutral, .muted, .notice: return nil
+        case .neutral, .muted, .notice, .bare: return nil
         }
     }
 }

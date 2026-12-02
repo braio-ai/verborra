@@ -10,7 +10,6 @@ struct RecordingView: View {
     private let l10n = LocalizationManager.shared
     private let permissionManager = PermissionManager.shared
 
-    @Environment(\.overlayMotion) private var motion
     @Environment(\.colorScheme) private var colorScheme
 
     private var status: OverlayStatus {
@@ -83,27 +82,10 @@ struct RecordingView: View {
                 .frame(height: 48)
                 .frame(maxWidth: .infinity)
 
-            timer(isRecording: isRecording, palette: palette)
+            OverlayTimerText(viewModel: viewModel, isRecording: isRecording, size: 14)
         }
         .padding(.horizontal, 16)
         .help(l10n.string("recording.idle.maxDuration", args: viewModel.settings.maxRecordingDuration.displayName))
-    }
-
-    /// The app counts down: Ready shows the full time in grey; the last 30 s are in the warning colour.
-    private func timer(isRecording: Bool, palette: OverlayPalette) -> some View {
-        var remaining = viewModel.settings.maxRecordingDuration.timeInterval
-        if case .recording(_, let left) = viewModel.state { remaining = left }
-        let isWarning = isRecording && remaining <= 30 && remaining > 0
-        // Running time is muted (70 % label colour, owner's call), still a step darker than Ready's grey.
-        let color = !isRecording ? palette.secondaryText : isWarning ? palette.warning : palette.text.opacity(0.7)
-        let text = Self.format(remaining)
-        return Text(text)
-            .font(.system(size: 14, weight: .semibold).monospacedDigit())
-            .foregroundStyle(color)
-            .fixedSize()
-            // Each changed digit rolls to the next value; keyed on the text, so the 10 Hz state ticks do not restart it.
-            .contentTransition(motion.isReduced ? .opacity : .numericText(countsDown: true))
-            .animation(.smooth(duration: 0.3), value: text)
     }
 
     private func progressRow(_ caption: String) -> some View {
@@ -145,6 +127,37 @@ struct RecordingView: View {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") {
             NSWorkspace.shared.open(url)
         }
+    }
+
+}
+
+// MARK: - OverlayTimerText
+
+/// The app counts down: Ready shows the full time in grey; the last 30 s are in the warning colour. Used by the
+/// full window and the pill (issue #4).
+struct OverlayTimerText: View {
+    let viewModel: RecordingViewModel
+    let isRecording: Bool
+    let size: CGFloat
+
+    @Environment(\.overlayMotion) private var motion
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let palette = OverlayPalette(colorScheme)
+        var remaining = viewModel.settings.maxRecordingDuration.timeInterval
+        if case .recording(_, let left) = viewModel.state { remaining = left }
+        let isWarning = isRecording && remaining <= 30 && remaining > 0
+        // Running time is muted (70 % label colour, owner's call), still a step darker than Ready's grey.
+        let color = !isRecording ? palette.secondaryText : isWarning ? palette.warning : palette.text.opacity(0.7)
+        let text = Self.format(remaining)
+        return Text(text)
+            .font(.system(size: size, weight: .semibold).monospacedDigit())
+            .foregroundStyle(color)
+            .fixedSize()
+            // Each changed digit rolls to the next value; keyed on the text, so the 10 Hz state ticks do not restart it.
+            .contentTransition(motion.isReduced ? .opacity : .numericText(countsDown: true))
+            .animation(.smooth(duration: 0.3), value: text)
     }
 
     private static func format(_ remaining: TimeInterval) -> String {
