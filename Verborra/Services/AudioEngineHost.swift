@@ -137,6 +137,8 @@ struct WarmFacts: Equatable, Sendable {
     var hardwareRate: Double
     /// `AVAudioEngineConfigurationChange` was posted for the engine since it was built.
     var configurationChanged: Bool
+    /// The Mac slept since the build (the wake state changed).
+    var sleptSinceBuild = false
 }
 
 // MARK: - AudioSetupStep
@@ -313,6 +315,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         let builtFor: AudioDeviceID?
         let device: AudioDeviceID
         let deviceAtBuild: AudioDeviceID
+        let sleepOffsetAtBuild = AudioEngineHost.sleepOffsetNs()
         let configurationChanged = ManagedAtomic<Bool>(false)
         var observer: NSObjectProtocol?
 
@@ -347,6 +350,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         facts.requested == facts.builtFor
             && facts.deviceNow == facts.deviceAtBuild
             && !facts.configurationChanged
+            && !facts.sleptSinceBuild
             && facts.nodeRate > 0
             && facts.nodeRate == facts.hardwareRate
     }
@@ -365,6 +369,16 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
     /// resolved device is only the last resort.
     static func transportDevice(requested: AudioDeviceID?, defaultInput: AudioDeviceID?, resolved: AudioDeviceID) -> AudioDeviceID {
         requested ?? defaultInput ?? resolved
+    }
+
+    /// Time spent asleep since boot: the monotonic clock runs during sleep, the uptime clock does not.
+    static func sleepOffsetNs() -> UInt64 {
+        clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) &- clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+    }
+
+    /// True when the time asleep grew by more than a second since the build.
+    static func slept(sleepOffsetAtBuild: UInt64, sleepOffsetNow: UInt64) -> Bool {
+        sleepOffsetNow > sleepOffsetAtBuild &+ 1_000_000_000
     }
 
     /// True when the build turned this app's input on (the orange indicator).
@@ -471,7 +485,8 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
                 requested: deviceID, builtFor: warm.builtFor, deviceAtBuild: warm.deviceAtBuild,
                 deviceNow: CoreAudioQuery.defaultInputDevice(), nodeRate: format.sampleRate,
                 hardwareRate: CoreAudioQuery.nominalSampleRate(warm.device) ?? 0,
-                configurationChanged: warm.configurationChanged.load(ordering: .relaxed)
+                configurationChanged: warm.configurationChanged.load(ordering: .relaxed),
+                sleptSinceBuild: Self.slept(sleepOffsetAtBuild: warm.sleepOffsetAtBuild, sleepOffsetNow: Self.sleepOffsetNs())
             )
             if Self.canUseWarm(facts) {
                 var warmTimings = AudioSetupTimings()
@@ -594,12 +609,14 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
     }
 
     /// Builds the engine ahead (steps 1–3 and `prepare()`), unless one for the same device and default input
-    /// is kept or a skip applies. An old built-ahead engine is discarded first, so none is ever left stale.
+    /// is kept or a skip applies. An old built-ahead engine is discarded first, so none is ever left stale;
+    /// one built before a sleep is never kept.
     private func performPrewarm(deviceID: AudioDeviceID?) -> WarmOutcome {
         defer { setStep(.idle) }
         let defaultNow = CoreAudioQuery.defaultInputDevice()
         if let warm, warm.builtFor == deviceID, warm.deviceAtBuild == defaultNow,
-           !warm.configurationChanged.load(ordering: .relaxed) {
+           !warm.configurationChanged.load(ordering: .relaxed),
+           !Self.slept(sleepOffsetAtBuild: warm.sleepOffsetAtBuild, sleepOffsetNow: Self.sleepOffsetNs()) {
             return .kept
         }
         discardWarm()

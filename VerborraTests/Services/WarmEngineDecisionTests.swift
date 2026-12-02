@@ -16,11 +16,13 @@ struct WarmEngineDecisionTests {
         deviceNow: AudioDeviceID? = builtIn,
         nodeRate: Double = 48000,
         hardwareRate: Double = 48000,
-        configurationChanged: Bool = false
+        configurationChanged: Bool = false,
+        sleptSinceBuild: Bool = false
     ) -> WarmFacts {
         WarmFacts(
             requested: requested, builtFor: builtFor, deviceAtBuild: deviceAtBuild, deviceNow: deviceNow,
-            nodeRate: nodeRate, hardwareRate: hardwareRate, configurationChanged: configurationChanged
+            nodeRate: nodeRate, hardwareRate: hardwareRate, configurationChanged: configurationChanged,
+            sleptSinceBuild: sleptSinceBuild
         )
     }
 
@@ -35,6 +37,7 @@ struct WarmEngineDecisionTests {
         facts(deviceNow: usb),                         // default input changed
         facts(deviceNow: nil),                         // no default input now
         facts(configurationChanged: true),             // configuration change posted
+        facts(sleptSinceBuild: true),                  // the Mac slept since the build
         facts(nodeRate: 44100),                        // stale node
         facts(nodeRate: 0, hardwareRate: 0)            // no format
     ])
@@ -57,6 +60,14 @@ struct WarmEngineDecisionTests {
         #expect(AudioEngineHost.transportDevice(requested: Self.usb, defaultInput: Self.builtIn, resolved: aggregate) == Self.usb)
         #expect(AudioEngineHost.transportDevice(requested: nil, defaultInput: Self.builtIn, resolved: aggregate) == Self.builtIn)
         #expect(AudioEngineHost.transportDevice(requested: nil, defaultInput: nil, resolved: aggregate) == aggregate)
+    }
+
+    /// The time asleep (monotonic clock minus uptime clock) grew since the build: the Mac slept.
+    @Test func aGrowingSleepOffsetMeansTheMacSlept() {
+        let atBuild: UInt64 = 5_000_000_000
+        #expect(!AudioEngineHost.slept(sleepOffsetAtBuild: atBuild, sleepOffsetNow: atBuild))
+        #expect(!AudioEngineHost.slept(sleepOffsetAtBuild: atBuild, sleepOffsetNow: atBuild + 1_000_000))
+        #expect(AudioEngineHost.slept(sleepOffsetAtBuild: atBuild, sleepOffsetNow: atBuild + 2_000_000_000))
     }
 
     @Test func onlyARisingInputCountsAsOpened() {
