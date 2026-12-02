@@ -1259,7 +1259,7 @@
 				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra;
 				SDKROOT = macosx;
-				SENTRY_DSN = "";
+				SENTRY_DSN = "https://6b2318a0cef52006d10742991c039fb1@o4511582935580672.ingest.de.sentry.io/4512532230438992";
 				SPARKLE_PUBLIC_ED_KEY = "h9+hZTtzCsfQaDg+J26++37Ktno+2b2wTeogfrRIfDY=";
 				SWIFT_OBJC_BRIDGING_HEADER = "Verborra/Verborra-Bridging-Header.h";
 				SWIFT_VERSION = 5.9;
@@ -1308,7 +1308,7 @@
 				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra;
 				SDKROOT = macosx;
-				SENTRY_DSN = "";
+				SENTRY_DSN = "https://6b2318a0cef52006d10742991c039fb1@o4511582935580672.ingest.de.sentry.io/4512532230438992";
 				SPARKLE_PUBLIC_ED_KEY = "h9+hZTtzCsfQaDg+J26++37Ktno+2b2wTeogfrRIfDY=";
 				SWIFT_OBJC_BRIDGING_HEADER = "Verborra/Verborra-Bridging-Header.h";
 				SWIFT_VERSION = 5.9;
