@@ -26,6 +26,7 @@ struct VerborraApp: App {
                 .environment(appDelegate.appController?.audioDeviceManager)
                 .environment(appDelegate.loginItemService)
                 .environment(appDelegate.hotkeyService)
+                .environment(\.compactHotkeyService, appDelegate.compactHotkeyService)
                 .environment(appDelegate.updateService)
                 .onDisappear {
                     NSApp.setActivationPolicy(.accessory)
@@ -52,7 +53,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) lazy var loginItemService = LoginItemService(intentStore: appSettings)
     /// spec 015 (US3): created here, not in AppController, so the Settings scene (built before
     /// `applicationDidFinishLaunching`) gets a non-nil service for the shortcut recorder.
-    let hotkeyService = GlobalHotkeyService()
+    let hotkeyService = GlobalHotkeyService(otherShortcut: { GlobalShortcutStore.compact.active })
+    /// Issue #4: compact mode's shortcut; it yields when it equals the main one, which always registers.
+    let compactHotkeyService = GlobalHotkeyService(
+        name: .toggleCompact,
+        store: .compact,
+        otherShortcut: { GlobalShortcutStore.shared.current },
+        yieldsToOther: true
+    )
     /// Issue #3: the only owner of Sparkle; started after logging starts.
     let updateService = UpdateService()
     private var onboardingViewModel: OnboardingViewModel?
@@ -119,6 +127,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if AppSettings.pinLegacyLanguages() {
             lifecycleLog.info("Legacy Russian language defaults kept")
         }
+
+        // Issue #4: a compact shortcut left off because it equalled the main one registers once the main one changes
+        hotkeyService.onShortcutChange = { [compactHotkeyService] in compactHotkeyService.register() }
 
         // spec 015 (US1): keep the login item in line with the user's choice (contracts/login-item.md)
         loginItemService.reconcileAtLaunch(onboardingCompleted: appSettings.isOnboardingCompleted)

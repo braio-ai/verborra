@@ -154,4 +154,13 @@ struct CompactShortcutTests {
     @Test func mainShortcutRegistersWhenEqualToCompact() {
         #expect(GlobalHotkeyService.shouldRegister(optionSpace, other: nil))
     }
+
+    // MARK: - Settings row (A2)
+
+    @Test func recorderShowsNotSetWhenCleared() {
+        let notSet = LocalizationManager.shared.string("shortcut.recorder.none")
+        #expect(notSet != "shortcut.recorder.none")
+        #expect(ShortcutRecorderNSView.idleText(for: nil) == notSet)
+        #expect(ShortcutRecorderNSView.idleText(for: optionSpace) == ShortcutFormatter.string(optionSpace))
+    }
 }

@@ -3423,6 +3423,57 @@
         }
       }
     },
+    "settings.hotkeys.clear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        }
+      }
+    },
+    "settings.hotkeys.compactHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a small recording window. When you stop, the text is copied and pasted into the active app. Pasting needs Accessibility access."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает маленькое окно записи. После остановки текст копируется и вставляется в активное приложение. Для вставки нужен доступ Accessibility."
+          }
+        }
+      }
+    },
+    "settings.hotkeys.compactHotkey" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact mode shortcut"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетание клавиш компактного режима"
+          }
+        }
+      }
+    },
     "settings.hotkeys.conflict" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4422,6 +4473,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Словари"
+          }
+        }
+      }
+    },
+    "shortcut.recorder.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не задано"
           }
         }
       }

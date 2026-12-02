@@ -31,7 +31,7 @@ enum HotkeyRegistrationStatus: Equatable {
 
 @MainActor
 protocol GlobalHotkeyServiceProtocol: AnyObject {
-    var shortcut: GlobalShortcut { get }
+    var shortcut: GlobalShortcut? { get }
     var status: HotkeyRegistrationStatus { get }
     var isPaused: Bool { get set }
     func start(onToggle: @escaping @MainActor () -> Void)
@@ -53,7 +53,8 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
     /// The last rejection, shown under the recorder field.
     private(set) var lastRejection: ShortcutRejection?
 
-    var shortcut: GlobalShortcut { store.current }
+    /// nil when cleared (compact mode only, issue #4).
+    var shortcut: GlobalShortcut? { store.active }
 
     var isPaused: Bool = false {
         didSet {
