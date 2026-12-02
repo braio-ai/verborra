@@ -28,6 +28,7 @@ struct VerborraApp: App {
                 .environment(appDelegate.hotkeyService)
                 .environment(\.compactHotkeyService, appDelegate.compactHotkeyService)
                 .environment(appDelegate.updateService)
+                .environment(appDelegate.errorReportingService)
                 .onDisappear {
                     NSApp.setActivationPolicy(.accessory)
                 }
@@ -63,6 +64,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
     /// Issue #3: the only owner of Sparkle; started after logging starts.
     let updateService = UpdateService()
+    /// Issue #30: the only owner of the Sentry SDK; idle until the user opts in (ADR-0007).
+    let errorReportingService = ErrorReportingService(
+        dsn: Bundle.main.infoDictionary?["SentryDSN"] as? String,
+        isDebugBuild: AppDelegate.isDebugBuild,
+        defaults: .standard,
+        cacheDirectory: ErrorReportingService.defaultCacheDirectory,
+        backend: ErrorReportingService.liveBackend,
+        redactions: { ErrorReportingService.identityRedactions() }
+    )
     private var onboardingViewModel: OnboardingViewModel?
     private let mainThreadWatchdog = MainThreadWatchdog()
     private var onboardingWindow: OnboardingWindow?
@@ -108,6 +118,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ])
         logLegacyDefaultsMigration()
 
+        // Issue #30: after the exception handler, so the SDK chains to it; before anything else can fail
+        errorReportingService.apply(enabled: appSettings.isErrorReportingEnabled)
+
         // Issue #3: Sparkle checks GitHub Releases daily (stays stopped in DEBUG or without a public key)
         updateService.start()
 
@@ -141,6 +154,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             hotkeyService: hotkeyService,
             compactHotkeyService: compactHotkeyService
         )
+        if let appController {
+            errorReportingService.watchDevices(appController.audioDeviceManager)
+        }
+        runErrorReportingSelfTest()
         // Issue #19: decided before onboarding can change isOnboardingCompleted
         launchWhatsNew = WhatsNewPolicy.sectionsForLaunch(
             changelog: WhatsNewPolicy.bundledChangelog(),
@@ -162,6 +179,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self, selector: #selector(handleUILanguageChange(_:)),
             name: .uiLanguageDidChange, object: nil
         )
+    }
+
+    private static var isDebugBuild: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
+    /// Issue #30: `-errorReportingSelfTest error|crash|hang` checks the reports end to end; only while reporting runs.
+    private func runErrorReportingSelfTest() {
+        guard errorReportingService.isRunning,
+              let kind = UserDefaults.standard.string(forKey: "errorReportingSelfTest") else { return }
+        lifecycleLog.info("Error reporting self-test", metadata: ["kind": kind])
+        // A few seconds, so the SDK's hang tracker is running.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            switch kind {
+            case "error":
+                DiagnosticLogger.logger(for: .lifecycle).error("Error reporting self-test", errorCode: "selfTest")
+            case "crash":
+                DispatchQueue.global().async {
+                    NSException(name: .genericException, reason: "Error reporting self-test", userInfo: nil).raise()
+                }
+            case "hang":
+                Thread.sleep(forTimeInterval: 5)
+            default:
+                break
+            }
+        }
     }
 
     /// Outcome and key count only, never values.
