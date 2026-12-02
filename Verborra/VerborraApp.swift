@@ -26,6 +26,7 @@ struct VerborraApp: App {
                 .environment(appDelegate.appController?.audioDeviceManager)
                 .environment(appDelegate.loginItemService)
                 .environment(appDelegate.hotkeyService)
+                .environment(\.compactHotkeyService, appDelegate.compactHotkeyService)
                 .environment(appDelegate.updateService)
                 .onDisappear {
                     NSApp.setActivationPolicy(.accessory)
@@ -52,7 +53,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) lazy var loginItemService = LoginItemService(intentStore: appSettings)
     /// spec 015 (US3): created here, not in AppController, so the Settings scene (built before
     /// `applicationDidFinishLaunching`) gets a non-nil service for the shortcut recorder.
-    let hotkeyService = GlobalHotkeyService()
+    let hotkeyService = GlobalHotkeyService(otherShortcut: { GlobalShortcutStore.compact.active })
+    /// Issue #4: compact mode's shortcut; it yields when it equals the main one, which always registers.
+    let compactHotkeyService = GlobalHotkeyService(
+        name: .toggleCompact,
+        store: .compact,
+        otherShortcut: { GlobalShortcutStore.shared.current },
+        yieldsToOther: true
+    )
     /// Issue #3: the only owner of Sparkle; started after logging starts.
     let updateService = UpdateService()
     private var onboardingViewModel: OnboardingViewModel?
@@ -120,6 +128,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             lifecycleLog.info("Legacy Russian language defaults kept")
         }
 
+        // Issue #4: a compact shortcut left off because it equalled the main one registers once the main one changes
+        hotkeyService.onShortcutChange = { [compactHotkeyService] in compactHotkeyService.register() }
+
         // spec 015 (US1): keep the login item in line with the user's choice (contracts/login-item.md)
         loginItemService.reconcileAtLaunch(onboardingCompleted: appSettings.isOnboardingCompleted)
 
@@ -127,7 +138,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settings: appSettings,
             promptsStore: promptsStore,
             vocabularyStore: vocabularyStore,
-            hotkeyService: hotkeyService
+            hotkeyService: hotkeyService,
+            compactHotkeyService: compactHotkeyService
         )
         // Issue #19: decided before onboarding can change isOnboardingCompleted
         launchWhatsNew = WhatsNewPolicy.sectionsForLaunch(
@@ -268,7 +280,8 @@ final class AppController {
         settings: AppSettings,
         promptsStore: PromptsStore,
         vocabularyStore: VocabularyStore,
-        hotkeyService: GlobalHotkeyService
+        hotkeyService: GlobalHotkeyService,
+        compactHotkeyService: GlobalHotkeyService
     ) {
         self.vocabularyStore = vocabularyStore
         let audioCaptureService = AudioCaptureService()
@@ -304,6 +317,10 @@ final class AppController {
 
         hotkeyService.start { [weak recordingVM] in
             recordingVM?.toggleOverlay()
+        }
+        // Issue #4: started after the main service, so the stored main shortcut is final when it yields.
+        compactHotkeyService.start { [weak recordingVM] in
+            recordingVM?.toggleCompact()
         }
 
         // Issue #28 (ADR-0006): build the next engine ahead at launch and after wake.

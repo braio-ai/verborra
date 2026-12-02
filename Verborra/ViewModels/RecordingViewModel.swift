@@ -26,6 +26,8 @@ final class RecordingViewModel {
         }
     }
     var inputRecordingState: InputRecordingState = .idle
+    /// Issue #4: the window the last shortcut opened; changes only while no window is open.
+    private(set) var mode: DictationMode = .full
     var audioLevel: Float = 0.0
     /// `true` after the first voice-transcribed turn of the current session has been
     /// dispatched to the LLM. Reset on new session / overlay re-show. Used to gate
@@ -544,9 +546,29 @@ final class RecordingViewModel {
     // MARK: - Actions
 
     func toggleOverlay() {
+        toggle(.full)
+    }
+
+    /// Issue #4: the compact shortcut.
+    func toggleCompact() {
+        toggle(.compact)
+    }
+
+    /// One window at a time (issue #4, R3): while one mode is open, opening or hiding, the other mode's shortcut is ignored.
+    private func toggle(_ requested: DictationMode) {
         // R11: the same moment as the `Hotkey triggered` log line; one clock with the engine and buffer times.
         shortcutUptimeNs = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         guard settings.isOnboardingCompleted else { return }
+        if overlayManager.isHidden && !isPresentPending {
+            mode = requested
+            showOverlay()
+            return
+        }
+        guard requested == mode else {
+            shortcutUptimeNs = nil
+            logUserAction.info("Hotkey ignored", metadata: ["requested": requested.rawValue, "open": mode.rawValue])
+            return
+        }
         if overlayManager.isVisible {
             // Overlay visible — handle as recording key, not dismiss
             handleRecordingKey()
@@ -563,7 +585,7 @@ final class RecordingViewModel {
         }
         currentFlowId = FlowTracker.shared.beginFlow()
         FlowTracker.shared.addBreadcrumb(
-            Breadcrumb(label: "overlay_shown", category: .userAction),
+            Breadcrumb(label: "overlay_shown", category: .userAction, metadata: ["mode": mode.rawValue]),
             to: currentFlowId!
         )
 
@@ -611,11 +633,24 @@ final class RecordingViewModel {
             isPresentPending = false
             // Closed in the gap: show nothing.
             guard flowId != nil, currentFlowId == flowId else { return }
+            present(shortcutNs: shortcutNs)
+        }
+    }
+
+    /// Shows the window of the current mode, logs it and installs the key monitor.
+    private func present(shortcutNs: UInt64?) {
+        switch mode {
+        case .compact:
+            overlayManager.show(with: MiniPillView(viewModel: self), frame: OverlayLayout.miniPanelFrame(visibleFrame:))
+        case .full:
             overlayManager.show(with: OverlayContentView(viewModel: self))
-            logAudio.info("Overlay shown", metadata: ["hotkeyToWindowMs": shortcutNs.map { Self.ms(fromUptime: $0) } ?? ""])
-            overlayManager.installKeyMonitor { [weak self] event in
-                self?.handleKeyDown(event) ?? false
-            }
+        }
+        logAudio.info("Overlay shown", metadata: [
+            "hotkeyToWindowMs": shortcutNs.map { Self.ms(fromUptime: $0) } ?? "",
+            "mode": mode.rawValue
+        ])
+        overlayManager.installKeyMonitor { [weak self] event in
+            self?.handleKeyDown(event) ?? false
         }
     }
 
@@ -701,6 +736,7 @@ final class RecordingViewModel {
                     let deviceSwitchMs = (btSwitchMs ?? 0) + audioCaptureService.lastBluetoothSwitchMs
                     let info = audioCaptureService.lastStart
                     let common = [
+                        "mode": mode.rawValue,
                         "origin": origin.rawValue,
                         "selection": selectedDevice?.isSystemDefaultEntry == false ? "chosen" : "default",
                         "bluetooth": "\(info.isBluetooth)",
@@ -997,14 +1033,60 @@ final class RecordingViewModel {
                 guard !Task.isCancelled else { return }
 
                 assistantMessage.isStreaming = false
-                overlayManager.setPhase(.postProcessing)
-                windowPhase = .postProcessing
-                state = .idle
+                await finishPipeline()
 
             } catch {
                 guard !Task.isCancelled else { return }
                 state = .error(mapError(error))
             }
+        }
+    }
+
+    /// The end of the dictation pipeline: the chat in the full window; paste and close in the pill (issue #4).
+    private func finishPipeline() async {
+        switch mode {
+        case .full:
+            overlayManager.setPhase(.postProcessing)
+            windowPhase = .postProcessing
+            state = .idle
+        case .compact:
+            await deliverCompactResult()
+        }
+    }
+
+    /// Issue #4 (A5, A6, R5): copies the plain text, pastes it with ⌘V when it can, and closes the pill; a failed
+    /// paste leaves the text on the clipboard without an error. Logs the outcome and length, never the text.
+    private func deliverCompactResult() async {
+        guard let text = chatSession?.lastAssistantMessage?.content, !text.isEmpty else {
+            state = .error(.emptyTranscription)
+            return
+        }
+        let flowId = currentFlowId
+        var metadata = ["textLength": "\(text.count)"]
+        do {
+            try await pasteService.pastePlainText(text)
+            metadata["outcome"] = "pasted"
+        } catch {
+            pasteService.copyPlainTextToClipboard(text)
+            metadata["outcome"] = "copied"
+            metadata["reason"] = (error as? PasteError).map { "\($0)" } ?? "other"
+        }
+        logUserAction.info("Compact result delivered", metadata: metadata)
+        // The paste waits ~200 ms: Esc, or a pill reopened in that time, must not be closed by this late completion.
+        guard !Task.isCancelled, flowId != nil, currentFlowId == flowId else { return }
+        dismissOverlay()
+    }
+
+    /// Issue #4 (A8): a click on the pill's error plays the pill's hide, then shows the full window with the same
+    /// error; state, session, kept audio and flow stay. Dropped when the pill reopened during the hide.
+    func expandToFullWindow() {
+        guard mode == .compact, case .error = state, overlayManager.isVisible else { return }
+        logUserAction.info("Compact window expanded")
+        let flowId = currentFlowId
+        overlayManager.dismiss(reduceMotion: settings.overlayReduceMotion) { [weak self] in
+            guard let self, flowId != nil, currentFlowId == flowId else { return }
+            mode = .full
+            present(shortcutNs: nil)
         }
     }
 
@@ -1333,9 +1415,7 @@ final class RecordingViewModel {
                     guard !Task.isCancelled else { return }
 
                     assistantMessage.isStreaming = false
-                    overlayManager.setPhase(.postProcessing)
-                    windowPhase = .postProcessing
-                    state = .idle
+                    await finishPipeline()
                 } catch {
                     guard !Task.isCancelled else { return }
                     state = .error(mapError(error))

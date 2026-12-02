@@ -21,6 +21,7 @@ The whole loop is designed to feel like Alfred / Raycast: instant, transient, ne
 ## Features
 
 - **Global hotkey** — configurable in Settings → Hotkeys: click the field and press the shortcut; held modifiers show up live. Shortcuts can include **Fn / 🌐︎** (e.g. `🌐︎ Space`). 🌐︎ shortcuts need Accessibility access; if you use one, set System Settings → Keyboard → "Press 🌐︎ key to" → **Do Nothing** so macOS doesn't also open the emoji picker or dictation.
+- **Compact mode** — press `⌥ Space`, speak, press it again: a small glass pill records, then the formatted text is copied and pasted into the app you were typing in. Without Accessibility access it is only copied. The full window with the chat is on `⌥ ⇧ Space`.
 - **OpenAI STT + LLM formatting** — speech-to-text with **GPT Transcribe** (`gpt-transcribe`), formatting with one of ten text models: GPT-5.2, GPT-5.4 Mini, GPT-5.4, GPT-5.5, GPT-5.6 Terra, GPT-5.6 Sol, GPT-6 Luna, GPT-6 Sol, GPT-6.1 Sol, GPT-6 Astra. Prices per 1M tokens are shown in Settings → LLM. Defaults: **GPT Transcribe** and **GPT-6 Luna**. If you had a model that OpenAI retired, Verborra switches you to the default automatically.
 - **Named system prompts** — keep multiple prompts (one is the default), switch between them in the overlay's bottom bar; switching re-runs the formatting pass on the same audio. Each prompt has a per-prompt **"Answer questions in the first message?"** toggle: off (the default) makes the model format your dictation and stay silent on questions inside it; on lets the first voice message become a chat exchange that you can then continue in the result window.
 - **WYSIWYG Markdown editor** in the overlay — real-time formatting while you edit.
@@ -83,7 +84,7 @@ You can also build the executable target via SwiftPM (`swift build`), but the ma
 1. Launch the app — it appears in the menu bar.
 2. Open **Settings** from the menu bar item.
 3. **LLM tab** → paste your OpenAI API key. The app sends a tiny validation request and tells you immediately whether the key works.
-4. **Hotkeys tab** → record the global hotkey you want to trigger the overlay (default `⌥ Space`).
+4. **Hotkeys tab** → record the shortcut for the full window (default `⌥ ⇧ Space`) and for compact mode (default `⌥ Space`, can be cleared).
 5. **General tab** → grant Microphone and Accessibility permissions via the in-settings buttons.
 6. **Prompts tab** → review the auto-created Default prompt or add your own.
 

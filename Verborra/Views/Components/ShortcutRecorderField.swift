@@ -7,7 +7,8 @@ import SwiftUI
 /// Records a global shortcut: shows held modifiers live (FR-014), saves on the first regular key
 /// (FR-016), cancels on Esc (FR-018) and supports Fn via `FnTracker`.
 final class ShortcutRecorderNSView: NSView {
-    var shortcut: GlobalShortcut = .default {
+    /// nil: no shortcut set (a cleared compact shortcut, issue #4).
+    var shortcut: GlobalShortcut? = .default {
         didSet { if !isRecording { refresh() } }
     }
     var onCapture: (GlobalShortcut) -> ShortcutValidationResult = { _ in .ok }
@@ -126,7 +127,7 @@ final class ShortcutRecorderNSView: NSView {
                 text = ShortcutFormatter.symbols(heldModifiers).joined(separator: " ")
             }
         } else {
-            text = ShortcutFormatter.string(shortcut)
+            text = Self.idleText(for: shortcut, l10n: l10n)
         }
         let color: NSColor = isRecording && heldModifiers.isEmpty ? .secondaryLabelColor : .labelColor
         label.attributedStringValue = Self.attributed(text, font: label.font ?? .systemFont(ofSize: NSFont.systemFontSize), color: color)
@@ -136,6 +137,14 @@ final class ShortcutRecorderNSView: NSView {
 }
 
 extension ShortcutRecorderNSView {
+    /// The label while not recording: the shortcut, or "Not set" (issue #4).
+    static func idleText(
+        for shortcut: GlobalShortcut?,
+        l10n: LocalizationManagerProtocol = LocalizationManager.shared
+    ) -> String {
+        shortcut.map(ShortcutFormatter.string) ?? l10n.string("shortcut.recorder.none")
+    }
+
     /// Centered label text with the Space symbol ␣ stretched to `ShortcutFormatter.spaceWidthScale` (log-scale expansion).
     static func attributed(_ text: String, font: NSFont, color: NSColor) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
@@ -156,7 +165,7 @@ extension ShortcutRecorderNSView {
 // MARK: - ShortcutRecorderField
 
 struct ShortcutRecorderField: NSViewRepresentable {
-    let shortcut: GlobalShortcut
+    let shortcut: GlobalShortcut?
     let onCapture: (GlobalShortcut) -> ShortcutValidationResult
     let onRecordingChanged: (Bool) -> Void
 

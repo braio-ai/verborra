@@ -122,8 +122,11 @@ final class OverlayManager {
 
     /// False while hiding: the shortcut then reopens the window.
     var isVisible: Bool { presence.phase == .shown }
+    /// Neither shown nor hiding (issue #4: only then may the other mode open).
+    var isHidden: Bool { presence.phase == .hidden }
 
-    func show(with view: some View) {
+    /// `frame` maps the screen's visible frame to the panel frame (the pill has its own, issue #4).
+    func show(with view: some View, frame: (CGRect) -> CGRect = OverlayLayout.initialPanelFrame(visibleFrame:)) {
         if panel == nil {
             panel = OverlayPanel()
         }
@@ -134,7 +137,7 @@ final class OverlayManager {
         }
         let screen = NSApp.keyWindow?.screen ?? NSScreen.main ?? NSScreen.screens.first
         visibleFrame = screen?.visibleFrame ?? .zero
-        panel.present(frame: OverlayLayout.initialPanelFrame(visibleFrame: visibleFrame))
+        panel.present(frame: frame(visibleFrame))
         isShown = true
     }
 

@@ -33,11 +33,11 @@ struct GlobalShortcutTests {
     @Test func migrationFallsBackToDefaultOnGarbage() {
         let defaults = isolatedDefaults()
         defaults.set("not json", forKey: GlobalShortcutStore.legacyStorageKey)
-        #expect(GlobalShortcutStore(defaults: defaults).current == .default)
+        #expect(GlobalShortcutStore(defaults: defaults).current == .fullDefault)
     }
 
     @Test func missingLegacyValueUsesDefault() {
-        #expect(GlobalShortcutStore(defaults: isolatedDefaults()).current == .default)
+        #expect(GlobalShortcutStore(defaults: isolatedDefaults()).current == .fullDefault)
     }
 
     @Test func savedShortcutIsLoadedOnNextLaunch() {

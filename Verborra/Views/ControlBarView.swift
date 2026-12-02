@@ -50,16 +50,7 @@ struct ControlBarView: View {
         }
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // A menu closes when its pill is blocked, and the microphone menu on hot-plug (FR-010).
-        .onChange(of: isProcessing || isStarting) { _, blocked in
-            if blocked { menus.close() }
-        }
-        .onChange(of: viewModel.audioDeviceManager.isBluetoothSwitching) { _, switching in
-            if switching, menus.openKind == .microphone { menus.close() }
-        }
-        .onChange(of: viewModel.audioDeviceManager.deviceListVersion) {
-            if menus.openKind == .microphone { menus.close() }
-        }
+        .overlayMenuAutoClose(viewModel)
     }
 
     // MARK: - Shortcut text
@@ -151,39 +142,7 @@ struct ControlBarView: View {
 
     private func toggleMenu(_ kind: OverlayMenuKind) {
         guard let anchor = pillFrames[kind] else { return }
-        let model: OverlayMenuModel
-        switch kind {
-        case .microphone:
-            let manager = viewModel.audioDeviceManager
-            model = .microphone(
-                title: l10n.string("controlbar.menu.inputDevice"), devices: manager.devices,
-                selectedUID: manager.selectedDevice?.uid
-            )
-        case .language:
-            model = .language(
-                title: l10n.string("controlbar.menu.outputLanguage"), selected: viewModel.selectedTextLanguage
-            ) { $0.localizedDisplayName(for: l10n.currentLanguage) }
-        case .prompt:
-            model = .prompt(
-                title: l10n.string("controlbar.menu.prompt"), prompts: viewModel.promptsStore.prompts,
-                selectedID: viewModel.selectedPrompt.id
-            )
-        }
-        menus.toggle(model, anchor: anchor) { id in select(id, in: kind) }
-    }
-
-    /// The same view-model calls the native menus made; each logs the change with source `menu`.
-    private func select(_ id: String, in kind: OverlayMenuKind) {
-        switch kind {
-        case .microphone:
-            viewModel.switchAudioDevice(to: id)
-        case .language:
-            if let language = SupportedLanguage(rawValue: id) { viewModel.changeTextLanguage(language) }
-        case .prompt:
-            if let prompt = viewModel.promptsStore.prompts.first(where: { $0.id.uuidString == id }) {
-                viewModel.changePrompt(prompt, source: .menu)
-            }
-        }
+        menus.toggle(kind, anchor: anchor, viewModel: viewModel)
     }
 
     private var languageName: String {

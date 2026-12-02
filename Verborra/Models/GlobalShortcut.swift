@@ -82,6 +82,10 @@ struct GlobalShortcut: Codable, Equatable, Sendable {
 
     /// ⌥Space: the old default value of KeyboardShortcuts.
     static let `default` = GlobalShortcut(keyCode: UInt16(kVK_Space), modifiers: [.option])
+    /// ⌥⇧Space: the full window's default (issue #4, R11).
+    static let fullDefault = GlobalShortcut(keyCode: UInt16(kVK_Space), modifiers: [.option, .shift])
+    /// ⌥Space: the compact mode's default (issue #4, R11).
+    static let compactDefault = GlobalShortcut.default
 
     /// Modifier key codes (54–63) and Fn/Globe (179) cannot be the main key.
     static let modifierKeyCodes: Set<UInt16> = Set(54...63).union([179])
@@ -195,50 +199,104 @@ enum ShortcutFormatter {
 
 // MARK: - GlobalShortcutStore (spec 015, T009)
 
-/// Stores the current global shortcut in UserDefaults (`globalShortcut.v1`, JSON).
-/// At the first launch, moves the value over from KeyboardShortcuts (`KeyboardShortcuts_toggleOverlay`).
+/// Stores a global shortcut in UserDefaults (JSON). The main store (`globalShortcut.v1`) moves the value
+/// over from KeyboardShortcuts (`KeyboardShortcuts_toggleOverlay`) at the first launch; the compact store
+/// (`compactShortcut.v1`, issue #4) can be cleared, stored as empty `Data` under its key.
 @MainActor
 @Observable
 final class GlobalShortcutStore {
-    static let shared = GlobalShortcutStore()
+    static let shared: GlobalShortcutStore = {
+        let store = GlobalShortcutStore()
+        store.swapDefaultsOnce()
+        return store
+    }()
+    static let compact = GlobalShortcutStore(storageKey: compactStorageKey, fallback: .compactDefault, legacyKey: nil)
 
-    static let storageKey = "globalShortcut.v1"
-    static let legacyStorageKey = "KeyboardShortcuts_toggleOverlay"
+    nonisolated static let storageKey = "globalShortcut.v1"
+    nonisolated static let compactStorageKey = "compactShortcut.v1"
+    nonisolated static let legacyStorageKey = "KeyboardShortcuts_toggleOverlay"
+    nonisolated static let defaultsSwappedKey = "shortcutDefaultsSwapped.v1"
 
     private(set) var current: GlobalShortcut
+    private(set) var isCleared: Bool
 
+    /// The shortcut to register, or nil when cleared.
+    var active: GlobalShortcut? { isCleared ? nil : current }
+
+    @ObservationIgnored let fallback: GlobalShortcut
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let storageKey: String
+    @ObservationIgnored private let legacyKey: String?
     @ObservationIgnored private let log = DiagnosticLogger.logger(for: .hotkey)
 
-    init(defaults: UserDefaults = .standard) {
+    init(
+        defaults: UserDefaults = .standard,
+        storageKey: String = GlobalShortcutStore.storageKey,
+        fallback: GlobalShortcut = .fullDefault,
+        legacyKey: String? = GlobalShortcutStore.legacyStorageKey
+    ) {
         self.defaults = defaults
-        if let data = defaults.data(forKey: Self.storageKey),
+        self.storageKey = storageKey
+        self.fallback = fallback
+        self.legacyKey = legacyKey
+        let data = defaults.data(forKey: storageKey)
+        // Checked before the decode and the legacy migration, which would overwrite the cleared state.
+        if data?.isEmpty == true {
+            current = fallback
+            isCleared = true
+            return
+        }
+        isCleared = false
+        if let data,
            let stored = try? JSONDecoder().decode(GlobalShortcut.self, from: data),
            stored.isValid {
             current = stored
             return
         }
+        guard let legacyKey else {
+            current = fallback
+            return
+        }
 
-        let migrated = Self.legacyShortcut(in: defaults) ?? .default
+        let migrated = Self.legacyShortcut(in: defaults, key: legacyKey) ?? fallback
         current = migrated
         persist(migrated)
         log.info("Global shortcut migrated", metadata: [
-            "from": Self.legacyDescription(in: defaults),
+            "from": Self.legacyDescription(in: defaults, key: legacyKey),
             "to": ShortcutFormatter.string(migrated)
         ])
     }
 
     func save(_ shortcut: GlobalShortcut) {
-        guard shortcut != current else { return }
+        guard shortcut != current || isCleared else { return }
         current = shortcut
+        isCleared = false
         persist(shortcut)
+    }
+
+    func clear() {
+        isCleared = true
+        defaults.set(Data(), forKey: storageKey)
+    }
+
+    /// Moves a stored full-window ⌥Space to ⌥⇧Space once (issue #4, R11): compact mode takes ⌥Space.
+    func swapDefaultsOnce() {
+        guard !defaults.bool(forKey: Self.defaultsSwappedKey) else { return }
+        defaults.set(true, forKey: Self.defaultsSwappedKey)
+        guard current == .default else { return }
+        save(.fullDefault)
+        DiagnosticLogger.logger(for: .settings).info("Global shortcut defaults swapped", metadata: [
+            "hotkey": "toggleOverlay",
+            "old": ShortcutFormatter.string(.default),
+            "new": ShortcutFormatter.string(.fullDefault)
+        ])
     }
 
     // MARK: - Private
 
     private func persist(_ shortcut: GlobalShortcut) {
         guard let data = try? JSONEncoder().encode(shortcut) else { return }
-        defaults.set(data, forKey: Self.storageKey)
+        defaults.set(data, forKey: storageKey)
     }
 
     private struct LegacyShortcut: Decodable {
@@ -247,8 +305,8 @@ final class GlobalShortcutStore {
     }
 
     /// KeyboardShortcuts stores the JSON string `{"carbonKeyCode":Int,"carbonModifiers":Int}`.
-    private static func legacyShortcut(in defaults: UserDefaults) -> GlobalShortcut? {
-        guard let data = legacyData(in: defaults),
+    private static func legacyShortcut(in defaults: UserDefaults, key: String) -> GlobalShortcut? {
+        guard let data = legacyData(in: defaults, key: key),
               let legacy = try? JSONDecoder().decode(LegacyShortcut.self, from: data),
               let keyCode = UInt16(exactly: legacy.carbonKeyCode) else {
             return nil
@@ -257,16 +315,16 @@ final class GlobalShortcutStore {
         return shortcut.isValid ? shortcut : nil
     }
 
-    private static func legacyData(in defaults: UserDefaults) -> Data? {
-        switch defaults.object(forKey: legacyStorageKey) {
+    private static func legacyData(in defaults: UserDefaults, key: String) -> Data? {
+        switch defaults.object(forKey: key) {
         case let string as String: string.data(using: .utf8)
         case let data as Data: data
         default: nil
         }
     }
 
-    private static func legacyDescription(in defaults: UserDefaults) -> String {
-        guard defaults.object(forKey: legacyStorageKey) != nil else { return "absent" }
-        return legacyShortcut(in: defaults).map(ShortcutFormatter.string) ?? "unreadable"
+    private static func legacyDescription(in defaults: UserDefaults, key: String) -> String {
+        guard defaults.object(forKey: key) != nil else { return "absent" }
+        return legacyShortcut(in: defaults, key: key).map(ShortcutFormatter.string) ?? "unreadable"
     }
 }

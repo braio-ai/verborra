@@ -146,6 +146,75 @@ final class OverlayMenuController {
     }
 }
 
+// MARK: - Menus of the recording window (issue #5; shared with the pill, issue #4)
+
+extension OverlayMenuController {
+    /// Opens the `kind` menu with the view model's lists at `anchor` (SwiftUI global coordinates), or closes it.
+    @MainActor
+    func toggle(_ kind: OverlayMenuKind, anchor: CGRect, viewModel: RecordingViewModel) {
+        let l10n = LocalizationManager.shared
+        let model: OverlayMenuModel
+        switch kind {
+        case .microphone:
+            let manager = viewModel.audioDeviceManager
+            model = .microphone(
+                title: l10n.string("controlbar.menu.inputDevice"), devices: manager.devices,
+                selectedUID: manager.selectedDevice?.uid
+            )
+        case .language:
+            model = .language(
+                title: l10n.string("controlbar.menu.outputLanguage"), selected: viewModel.selectedTextLanguage
+            ) { $0.localizedDisplayName(for: l10n.currentLanguage) }
+        case .prompt:
+            model = .prompt(
+                title: l10n.string("controlbar.menu.prompt"), prompts: viewModel.promptsStore.prompts,
+                selectedID: viewModel.selectedPrompt.id
+            )
+        }
+        toggle(model, anchor: anchor) { [weak viewModel] id in
+            guard let viewModel else { return }
+            Self.select(id, in: kind, viewModel: viewModel)
+        }
+    }
+
+    /// The same view-model calls the native menus made; each logs the change with source `menu`.
+    @MainActor
+    private static func select(_ id: String, in kind: OverlayMenuKind, viewModel: RecordingViewModel) {
+        switch kind {
+        case .microphone:
+            viewModel.switchAudioDevice(to: id)
+        case .language:
+            if let language = SupportedLanguage(rawValue: id) { viewModel.changeTextLanguage(language) }
+        case .prompt:
+            if let prompt = viewModel.promptsStore.prompts.first(where: { $0.id.uuidString == id }) {
+                viewModel.changePrompt(prompt, source: .menu)
+            }
+        }
+    }
+}
+
+extension View {
+    /// A menu closes when its control is blocked (starting or processing), and the microphone menu on a Bluetooth
+    /// switch or hot-plug (FR-010).
+    @MainActor
+    func overlayMenuAutoClose(_ viewModel: RecordingViewModel) -> some View {
+        let menus = viewModel.overlayManager.menus
+        let blocked: Bool = switch viewModel.state {
+        case .starting, .transcribing, .formatting: true
+        default: false
+        }
+        return onChange(of: blocked) { _, blocked in
+            if blocked { menus.close() }
+        }
+        .onChange(of: viewModel.audioDeviceManager.isBluetoothSwitching) { _, switching in
+            if switching, menus.openKind == .microphone { menus.close() }
+        }
+        .onChange(of: viewModel.audioDeviceManager.deviceListVersion) {
+            if menus.openKind == .microphone { menus.close() }
+        }
+    }
+}
+
 // MARK: - OverlayMenuPanel
 
 /// A transparent, borderless, non-activating panel that can be key, like the overlay; the menu and its shadow are

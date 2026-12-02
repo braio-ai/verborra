@@ -7,6 +7,8 @@ import Observation
 
 extension KeyboardShortcuts.Name {
     static let toggleOverlay = Self("toggleOverlay", default: .init(.space, modifiers: .option))
+    /// Compact mode (issue #4); no default here: `GlobalShortcutStore.compact` is the source.
+    static let toggleCompact = Self("toggleCompact")
 }
 
 // MARK: - HotkeyRegistrationStatus (spec 015, T073)
@@ -21,13 +23,15 @@ enum HotkeyRegistrationStatus: Equatable {
     case needsAccessibility
     case failed(String)
     case paused
+    /// Nothing registered: the shortcut is cleared or equals the other Verborra shortcut (issue #4).
+    case off
 }
 
 // MARK: - GlobalHotkeyServiceProtocol (contracts/global-shortcut.md)
 
 @MainActor
 protocol GlobalHotkeyServiceProtocol: AnyObject {
-    var shortcut: GlobalShortcut { get }
+    var shortcut: GlobalShortcut? { get }
     var status: HotkeyRegistrationStatus { get }
     var isPaused: Bool { get set }
     func start(onToggle: @escaping @MainActor () -> Void)
@@ -49,7 +53,8 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
     /// The last rejection, shown under the recorder field.
     private(set) var lastRejection: ShortcutRejection?
 
-    var shortcut: GlobalShortcut { store.current }
+    /// nil when cleared (compact mode only, issue #4).
+    var shortcut: GlobalShortcut? { store.active }
 
     var isPaused: Bool = false {
         didSet {
@@ -58,8 +63,14 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
         }
     }
 
+    /// Called after a successful `apply` or `clear`.
+    @ObservationIgnored var onShortcutChange: (@MainActor () -> Void)?
+
+    @ObservationIgnored private let name: KeyboardShortcuts.Name
     @ObservationIgnored private let store: GlobalShortcutStore
     @ObservationIgnored private let validator: ShortcutValidator
+    @ObservationIgnored private let otherShortcut: @MainActor () -> GlobalShortcut?
+    @ObservationIgnored private let yieldsToOther: Bool
     @ObservationIgnored private var fnTap: FnEventTap?
     @ObservationIgnored private var onToggle: (@MainActor () -> Void)?
     @ObservationIgnored private var didInstallCarbonHandler = false
@@ -67,9 +78,20 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
     @ObservationIgnored private let log = DiagnosticLogger.logger(for: .hotkey)
     @ObservationIgnored private let logUserAction = DiagnosticLogger.logger(for: .userAction)
 
-    init(store: GlobalShortcutStore? = nil, validator: ShortcutValidator = ShortcutValidator()) {
+    /// `otherShortcut`: the other Verborra shortcut, rejected by `validate`. `yieldsToOther`: when true,
+    /// a shortcut equal to it is not registered (only the compact service yields, so the main one always works).
+    init(
+        name: KeyboardShortcuts.Name = .toggleOverlay,
+        store: GlobalShortcutStore? = nil,
+        validator: ShortcutValidator = ShortcutValidator(),
+        otherShortcut: @escaping @MainActor () -> GlobalShortcut? = { nil },
+        yieldsToOther: Bool = false
+    ) {
+        self.name = name
         self.store = store ?? .shared
         self.validator = validator
+        self.otherShortcut = otherShortcut
+        self.yieldsToOther = yieldsToOther
     }
 
     func start(onToggle: @escaping @MainActor () -> Void) {
@@ -79,13 +101,13 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
     }
 
     func stop() {
-        KeyboardShortcuts.disable(.toggleOverlay)
+        KeyboardShortcuts.disable(name)
         fnTap?.stop()
         fnTap = nil
     }
 
     func validate(_ candidate: GlobalShortcut) -> ShortcutValidationResult {
-        validator.validate(candidate, current: store.current)
+        validator.validate(candidate, current: store.current, taken: otherShortcut())
     }
 
     @discardableResult
@@ -95,6 +117,7 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
         case .rejected(let rejection):
             lastRejection = rejection
             log.info("Global shortcut rejected", metadata: [
+                "hotkey": name.rawValue,
                 "candidate": ShortcutFormatter.string(candidate),
                 "reason": rejection.rawValue
             ])
@@ -104,16 +127,36 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
             store.save(candidate)
             register()
             log.info("Global shortcut changed", metadata: [
+                "hotkey": name.rawValue,
                 "old": ShortcutFormatter.string(old),
                 "new": ShortcutFormatter.string(candidate),
                 "mechanism": mechanism.rawValue
             ])
+            onShortcutChange?()
         }
         return result
     }
 
     func resetToDefault() {
-        apply(.default)
+        apply(store.fallback)
+    }
+
+    /// Clears the shortcut: nothing is registered until a new one is set (compact mode, issue #4).
+    func clear() {
+        let old = store.current
+        store.clear()
+        register()
+        DiagnosticLogger.logger(for: .settings).info("Global shortcut cleared", metadata: [
+            "hotkey": name.rawValue,
+            "old": ShortcutFormatter.string(old)
+        ])
+        onShortcutChange?()
+    }
+
+    /// False for a cleared shortcut or one equal to `other` (Fn ignored).
+    static func shouldRegister(_ shortcut: GlobalShortcut?, other: GlobalShortcut?) -> Bool {
+        guard let shortcut else { return false }
+        return !ShortcutValidator.isSame(shortcut, other)
     }
 
     // MARK: - Registration
@@ -122,11 +165,16 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
     func register() {
         fnTap?.stop()
         fnTap = nil
-        let current = store.current
+        guard let current = store.active,
+              Self.shouldRegister(current, other: yieldsToOther ? otherShortcut() : nil) else {
+            KeyboardShortcuts.setShortcut(nil, for: name)
+            status = .off
+            return
+        }
 
         if current.requiresEventTap {
             mechanism = .eventTap
-            KeyboardShortcuts.setShortcut(nil, for: .toggleOverlay)
+            KeyboardShortcuts.setShortcut(nil, for: name)
             let tap = FnEventTap(shortcut: current) { [weak self] in
                 Task { @MainActor in self?.fire() }
             }
@@ -145,19 +193,19 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
             mechanism = .carbon
             KeyboardShortcuts.setShortcut(
                 .init(carbonKeyCode: Int(current.keyCode), carbonModifiers: current.modifiers.carbonFlags),
-                for: .toggleOverlay
+                for: name
             )
             if !didInstallCarbonHandler {
                 didInstallCarbonHandler = true
-                KeyboardShortcuts.onKeyDown(for: .toggleOverlay) { [weak self] in
+                KeyboardShortcuts.onKeyDown(for: name) { [weak self] in
                     Task { @MainActor in self?.fire() }
                 }
             }
             if isPaused {
-                KeyboardShortcuts.disable(.toggleOverlay)
+                KeyboardShortcuts.disable(name)
                 status = .paused
             } else {
-                KeyboardShortcuts.enable(.toggleOverlay)
+                KeyboardShortcuts.enable(name)
                 status = .active(.carbon)
             }
         }
@@ -167,17 +215,18 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
 
     private func fire() {
         guard !isPaused else { return }
-        logUserAction.info("Hotkey triggered", metadata: ["mechanism": mechanism.rawValue])
+        logUserAction.info("Hotkey triggered", metadata: ["hotkey": name.rawValue, "mechanism": mechanism.rawValue])
         onToggle?()
     }
 
     private func applyPause() {
+        guard status != .off else { return }
         switch mechanism {
         case .carbon:
             if isPaused {
-                KeyboardShortcuts.disable(.toggleOverlay)
+                KeyboardShortcuts.disable(name)
             } else {
-                KeyboardShortcuts.enable(.toggleOverlay)
+                KeyboardShortcuts.enable(name)
             }
         case .eventTap:
             fnTap?.isPaused = isPaused
@@ -193,6 +242,7 @@ final class GlobalHotkeyService: GlobalHotkeyServiceProtocol {
         log.error(
             "Global shortcut registration failed",
             parameters: [
+                "hotkey": name.rawValue,
                 "shortcut": ShortcutFormatter.string(shortcut),
                 "mechanism": mechanism.rawValue,
                 "error": error
