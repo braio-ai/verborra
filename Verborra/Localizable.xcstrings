@@ -15,6 +15,23 @@
         }
       }
     },
+    "errorReports.prompt.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off unless you turn it on. Reports are anonymous: the app and macOS version, the Mac model, what failed and how long it took, and whether the app ended normally. Never sent: your speech and text, prompts, vocabulary, clipboard, API key, or the names of your devices.\n\nYou can change this in Settings › Advanced."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено, пока вы не включите. Отчёты анонимны: версия приложения и macOS, модель Mac, что не сработало и сколько это длилось, и завершилось ли приложение нормально. Никогда не отправляются: ваша речь и текст, промпты, словарь, буфер обмена, API-ключ и названия ваших устройств.\n\nЭто можно изменить в Настройках › Дополнительно."
+          }
+        }
+      }
+    },
     "overlay.a11y.value" : {
       "comment" : "Accessibility label: control name and its current value, e.g. Language: English.",
       "localizations" : {
@@ -1842,6 +1859,57 @@
         }
       }
     },
+    "errorReports.prompt.notNow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
+          }
+        }
+      }
+    },
+    "errorReports.prompt.send" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send reports"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять"
+          }
+        }
+      }
+    },
+    "errorReports.prompt.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send crash and error reports?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять отчёты о сбоях и ошибках?"
+          }
+        }
+      }
+    },
     "menu.checkForUpdates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2161,6 +2229,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Используйте горячую клавишу\nдля быстрого ввода голосом."
+          }
+        }
+      }
+    },
+    "onboarding.completion.errorReports" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send crash and error reports"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять отчёты о сбоях и ошибках"
           }
         }
       }
@@ -3096,6 +3181,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для разработчика"
+          }
+        }
+      }
+    },
+    "settings.advanced.errorReports" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crash and error reports"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёты о сбоях и ошибках"
+          }
+        }
+      }
+    },
+    "settings.advanced.errorReports.enable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send crash and error reports"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять отчёты о сбоях и ошибках"
+          }
+        }
+      }
+    },
+    "settings.advanced.errorReports.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off unless you turn it on. Reports are anonymous: the app and macOS version, the Mac model, what failed and how long it took, and whether the app ended normally. Never sent: your speech and text, prompts, vocabulary, clipboard, API key, or the names of your devices."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено, пока вы не включите. Отчёты анонимны: версия приложения и macOS, модель Mac, что не сработало и сколько это длилось, и завершилось ли приложение нормально. Никогда не отправляются: ваша речь и текст, промпты, словарь, буфер обмена, API-ключ и названия ваших устройств."
+          }
+        }
+      }
+    },
+    "settings.advanced.errorReports.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available in this build."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно в этой сборке."
           }
         }
       }

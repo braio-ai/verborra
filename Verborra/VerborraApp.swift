@@ -167,6 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         showOnboardingIfNeeded()
         if onboardingWindow == nil {
+            askErrorReportingIfNeeded()
             showLaunchWhatsNewIfPending()
         }
 
@@ -256,7 +257,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showOnboardingIfNeeded() {
         if onboardingViewModel == nil {
-            onboardingViewModel = OnboardingViewModel(appSettings: appSettings, loginItemService: loginItemService)
+            onboardingViewModel = OnboardingViewModel(
+                appSettings: appSettings, loginItemService: loginItemService, errorReporting: errorReportingService
+            )
         }
         // T010 [US1]: If microphone not granted, show onboarding regardless of isOnboardingCompleted (FR-001, FR-002)
         let needsMicrophone = PermissionManager.shared.microphoneStatus != .granted
@@ -273,6 +276,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.regular)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    // MARK: - Error reporting consent (issue #30)
+
+    /// One alert for users who finished onboarding before reporting existed; either answer is final.
+    private func askErrorReportingIfNeeded() {
+        guard errorReportingService.needsPrompt(
+            onboardingCompleted: appSettings.isOnboardingCompleted,
+            answered: appSettings.hasAnsweredErrorReportingPrompt
+        ) else { return }
+        let l10n = LocalizationManager.shared
+        let alert = NSAlert()
+        alert.messageText = l10n.string("errorReports.prompt.title")
+        alert.informativeText = l10n.string("errorReports.prompt.message")
+        alert.addButton(withTitle: l10n.string("errorReports.prompt.send"))
+        alert.addButton(withTitle: l10n.string("errorReports.prompt.notNow"))
+        NSApp.activate(ignoringOtherApps: true)
+        let send = alert.runModal() == .alertFirstButtonReturn
+        errorReportingService.recordAnswer(send, settings: appSettings)
     }
 
     // MARK: - What's New (issue #19)

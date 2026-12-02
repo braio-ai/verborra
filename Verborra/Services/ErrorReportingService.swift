@@ -147,6 +147,26 @@ final class ErrorReportingService {
         log.info("Error reporting started")
     }
 
+    // MARK: - Consent (A4)
+
+    /// The one-time question for users who finished onboarding before reporting existed.
+    func needsPrompt(onboardingCompleted: Bool, answered: Bool) -> Bool {
+        onboardingCompleted && !answered && isAvailable
+    }
+
+    /// Stores the user's answer (onboarding, the alert or Settings) and applies it at once.
+    func recordAnswer(_ enabled: Bool, settings: AppSettings) {
+        let old = settings.isErrorReportingEnabled
+        settings.isErrorReportingEnabled = enabled
+        settings.hasAnsweredErrorReportingPrompt = true
+        if old != enabled {
+            DiagnosticLogger.logger(for: .settings).info("Error reporting changed", metadata: [
+                "old": String(old), "new": String(enabled)
+            ])
+        }
+        apply(enabled: enabled)
+    }
+
     // MARK: - Routing (serial queue)
 
     /// Maps one log entry to an event or a breadcrumb. Runs on the service queue; reads no main-actor state.
