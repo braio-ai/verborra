@@ -41,7 +41,7 @@ struct HotkeysSettingsTab: View {
                         Text(message)
                             .font(.caption)
                             .foregroundStyle(.red)
-                    case .active, .paused:
+                    case .active, .paused, .off:
                         EmptyView()
                     }
                 }

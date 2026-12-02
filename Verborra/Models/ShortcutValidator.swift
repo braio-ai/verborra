@@ -7,6 +7,7 @@ enum ShortcutRejection: String, Equatable {
     case modifierRequired
     case conflictsWithOverlay
     case reservedByApp
+    case usedByOtherShortcut
     case reservedBySystem
     case inUseByAnotherApp
 
@@ -31,7 +32,12 @@ struct ShortcutValidator {
     /// Registers and immediately unregisters the shortcut; `false` if another app holds it.
     var trialRegister: (GlobalShortcut) -> Bool = ShortcutValidator.carbonTrialRegister
 
-    func validate(_ candidate: GlobalShortcut, current: GlobalShortcut? = nil) -> ShortcutValidationResult {
+    /// `taken`: the other Verborra shortcut (issue #4); an equal candidate, Fn ignored, is rejected.
+    func validate(
+        _ candidate: GlobalShortcut,
+        current: GlobalShortcut? = nil,
+        taken: GlobalShortcut? = nil
+    ) -> ShortcutValidationResult {
         let keyCode = Int(candidate.keyCode)
         let modifiers = candidate.modifiers
 
@@ -57,6 +63,11 @@ struct ShortcutValidator {
             return .rejected(.reservedByApp)
         }
 
+        // 3a. Verborra's other global shortcut (issue #4)
+        if Self.isSame(candidate, taken) {
+            return .rejected(.usedByOtherShortcut)
+        }
+
         // 4. macOS system shortcuts (Fn ignored for the comparison)
         var withoutFn = modifiers
         withoutFn.remove(.fn)
@@ -70,6 +81,16 @@ struct ShortcutValidator {
         }
 
         return .ok
+    }
+
+    /// Same key and modifiers, Fn ignored: both would fire on one key press.
+    static func isSame(_ lhs: GlobalShortcut, _ rhs: GlobalShortcut?) -> Bool {
+        guard let rhs else { return false }
+        var left = lhs.modifiers
+        var right = rhs.modifiers
+        left.remove(.fn)
+        right.remove(.fn)
+        return lhs.keyCode == rhs.keyCode && left == right
     }
 
     // MARK: - Production lookups
