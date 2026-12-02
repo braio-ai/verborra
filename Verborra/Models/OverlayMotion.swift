@@ -132,6 +132,27 @@ struct OverlayMotion: Equatable {
         ]
     }
 
+    /// The compact mode's pill (issue #4, board 1.3). Geometry uses `appear.width`, `appear.height`, the `hide`
+    /// curve and delays; these are the pill's own tokens. Piece order: microphone, language, prompt, status, action.
+    struct Mini: Equatable {
+        var pieceDelays = [0.09, 0.06, 0.03, 0, 0.03]
+        var pieceOpacityDuration = 0.18
+        var pieceBlurDuration = 0.35
+        var seedBlur = 8.0
+        var contentDelays = [0.35, 0.30, 0.25, 0.14, 0.25]
+        var contentOpacityDuration = 0.30
+        var contentBlur = 6.0
+        var contentBlurDuration = 0.40
+        var contentStartScale = 0.8
+        var contentScale = SpringSpec(response: 0.31, damping: 0.45)
+        /// Hide: content opacity and blur, then its scale, ease-in.
+        var contentOutDuration = 0.12
+        var contentOutScaleDuration = 0.14
+        /// Status change: the capsule's own jelly.
+        var capsuleJellyDuration = 0.75
+        var capsuleJelly = [JellyKeyframe(at: 0.30, x: 1.05, y: 0.86), JellyKeyframe(at: 0.60, x: 0.98, y: 1.07)]
+    }
+
     struct Press: Equatable {
         var hoverFade = 0.15
         var tooltipDelay = 0.6
@@ -164,6 +185,7 @@ struct OverlayMotion: Equatable {
     var hide = Hide()
     var morph = Morph()
     var swap = Swap()
+    var mini = Mini()
     var press = Press()
     var loops = Loops()
     /// Multiplier of the waveform's audio-driven height.
@@ -200,6 +222,11 @@ struct OverlayMotion: Equatable {
         motion.morph.revealStartInset = 0
 
         motion.swap.jelly = []
+
+        motion.mini.seedBlur = 0
+        motion.mini.contentBlur = 0
+        motion.mini.contentStartScale = 1
+        motion.mini.capsuleJelly = []
 
         motion.press.scale = 1
 

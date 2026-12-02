@@ -17,6 +17,27 @@ enum OverlayLayout {
     static let bottomOffsetRatio: CGFloat = 0.02
     /// The compact mode's pill (issue #4); the same size in every state.
     static let miniSize = CGSize(width: 420, height: 48)
+    /// Microphone, language, prompt and action bubbles are circles of this size.
+    static let miniBubble: CGFloat = 48
+    static let miniBubbleGap: CGFloat = 6
+    /// The gap on each side of the status capsule.
+    static let miniStatusGap: CGFloat = 8
+    static let miniStatusWidth: CGFloat = 200
+    /// The pieces grow from, and hide into, these blobs at the centre of the pill.
+    static let miniCapsuleSeed = CGSize(width: 110, height: 28)
+    static let miniBubbleSeed = CGSize(width: 18, height: 18)
+
+    /// Rest frames of the five pieces in pill coordinates: microphone, language, prompt, status, action.
+    static func miniPieceFrames() -> [CGRect] {
+        let widths = [miniBubble, miniBubble, miniBubble, miniStatusWidth, miniBubble]
+        let gaps = [0, miniBubbleGap, miniBubbleGap, miniStatusGap, miniStatusGap]
+        var x: CGFloat = 0
+        return zip(widths, gaps).map { width, gap in
+            x += gap
+            defer { x += width }
+            return CGRect(x: x, y: 0, width: width, height: miniSize.height)
+        }
+    }
 
     static func shellSize(for phase: WindowPhase, visibleFrame: CGRect) -> CGSize {
         switch phase {
