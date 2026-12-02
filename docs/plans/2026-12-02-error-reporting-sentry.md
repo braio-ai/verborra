@@ -79,14 +79,21 @@ Run a self-test: `open build/Build/Products/Release/Verborra.app --args -errorRe
       first 12 s, no cache folder.)
 - [ ] Reports on, `error`: one issue `Error reporting self-test` with release `ai.braio.verborra@<x.y.z>-sentry1+<x.y.z>`,
       environment `prerelease` and tag `error_code` `selfTest`. (2026-12-02, 2.0.1-sentry1: sent, the SDK left no
-      unsent envelope; to confirm in Sentry.)
+      unsent envelope. Sent again from build `2.0.1-sentry2` (commit 41d2dfc, after tasks 10.1 and 10.4), whose
+      events the owner reads: no unsent envelope; to confirm in Sentry.)
 - [ ] Reports on, `crash`: a crash issue with a symbolicated stack (function names and lines from the dSYM); the JSONL
       log of that launch holds `Uncaught exception`. (2026-12-02: the log holds it, the crash report was written and
-      sent on the next launch, the dSYM was uploaded; symbolication to confirm in Sentry.)
+      sent on the next launch, the dSYM was uploaded. Same on `2.0.1-sentry2`, its own dSYM uploaded; symbolication
+      to confirm in Sentry.)
 - [ ] Reports on, `hang`: an app hang issue with the main-thread stack and the tag `stage`. (2026-12-02: the watchdog
-      logged a 5.5 s stall and the SDK left no unsent envelope; to confirm in Sentry.)
-- [ ] The event JSON of each holds no IP address, user name, host or device name, time zone or home path.
-- [ ] Each launch counts one session in Release Health.
+      logged a 5.5 s stall and the SDK left no unsent envelope. On `2.0.1-sentry2` the watchdog logged a 5.2 s stall
+      and no envelope stayed unsent; to confirm in Sentry.)
+- [ ] The event JSON of each holds no IP address, user name, host or device name, time zone, home path or
+      `contexts.app.device_app_hash`. Read the `2.0.1-sentry2` events; the `2.0.1-sentry1` ones still hold the hash.
+- [ ] Each launch counts one session in Release Health. (2026-12-02, `2.0.1-sentry2`: launched in the background
+      with `open -g` and reports already on, so no window or alert opened and the JSONL log of the launch has no
+      `did become active` line; the SDK still wrote `ErrorReports/io.sentry/*/session.current`. Four launches, each
+      with `session.current`: error, crash, the launch that sent the crash, hang; to confirm the count in Sentry.)
 - [ ] The onboarding checkbox starts unticked, the one-time alert shows once for an existing user, and the Settings
       toggle turns sending on and off without a restart. (2026-12-02: the alert showed at the first launch with a DSN
       and, once answered, did not show again; turning reports off deleted the cache folder at the next launch.)
