@@ -32,6 +32,23 @@
         }
       }
     },
+    "overlay.a11y.pasteNoAccess" : {
+      "comment" : "Accessibility label of the disabled Paste button when the app has no Accessibility access.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste, unavailable: needs Accessibility access"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставить, недоступно: нужен доступ Accessibility"
+          }
+        }
+      }
+    },
     "overlay.a11y.value" : {
       "comment" : "Accessibility label: control name and its current value, e.g. Language: English.",
       "localizations" : {
@@ -2766,13 +2783,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formatting result..."
+            "value" : "Rewriting…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Идёт форматирование..."
+            "value" : "Переписывание…"
           }
         }
       }
@@ -2919,13 +2936,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recognizing speech..."
+            "value" : "Transcribing…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Идёт распознавание..."
+            "value" : "Распознавание…"
           }
         }
       }

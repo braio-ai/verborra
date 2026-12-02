@@ -169,10 +169,12 @@ struct OverlayMotion: Equatable {
         var recordDotMinOpacity = 0.45
         var recordDotMinScale = 0.8
         var spinnerPeriod = 0.9
-        /// Indeterminate bar: a 35 % segment slides 0 ↔ 65 % on (0.45, 0, 0.55, 1), autoreverse.
-        var barPeriod = 1.1
-        var barSegment = 0.35
-        var barTravel = 0.65
+        /// Shimmer label: a highlight band sweeps the caption edge to edge, linear, autoreverse, no pause.
+        var shimmerPeriod = 1.8
+        /// The caption's colour outside the band; 1 makes the label static.
+        var shimmerBaseOpacity = 0.42
+        /// The band's width as a share of the gradient, which is twice the text wide.
+        var shimmerBand = 0.24
         var dotsPeriod = 1.2
         var dotsStagger = 0.15
         var dotsRise = 3.0
@@ -180,6 +182,12 @@ struct OverlayMotion: Equatable {
         var idlePeriod = 2.2
         var idleStagger = 0.06
         var idleMaxScale = 1.9
+
+        /// The shimmer band's centre across the text at `time`: 0 leading … 1 trailing, a triangle wave.
+        func shimmerCenter(at time: TimeInterval) -> Double {
+            let phase = time.truncatingRemainder(dividingBy: 2 * shimmerPeriod) / shimmerPeriod
+            return phase <= 1 ? phase : 2 - phase
+        }
     }
 
     var isReduced = false
@@ -235,10 +243,11 @@ struct OverlayMotion: Equatable {
 
         motion.press.scale = 1
 
-        // The spinner and the indeterminate bar keep moving: progress must show.
+        // The spinner keeps moving: progress must show. The shimmer label turns static.
         motion.loops.recordDotMinScale = 1
         motion.loops.dotsRise = 0
         motion.loops.idleMaxScale = 1
+        motion.loops.shimmerBaseOpacity = 1
         return motion
     }()
 

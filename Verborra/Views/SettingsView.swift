@@ -90,6 +90,10 @@ struct SettingsView: View {
             }
         }
         .frame(minWidth: 980, minHeight: 620)
+        // A request from the floating window may name a tab, e.g. General for Accessibility access (issue #35).
+        .onReceive(NotificationCenter.default.publisher(for: .openSettingsFromOverlay)) { note in
+            if let raw = note.object as? String, let tab = SettingsTab(rawValue: raw) { selectedTab = tab }
+        }
         .onAppear {
             let deviceManager = audioDeviceManager ?? AudioDeviceManager(
                 provider: CoreAudioDeviceProvider(), settings: appSettings

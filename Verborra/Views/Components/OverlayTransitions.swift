@@ -219,30 +219,41 @@ struct OverlaySpinner: View {
     }
 }
 
-/// A 3 pt track with a 35 % segment sliding 0 ↔ 65 % (1.1 s, autoreverse).
-struct IndeterminateBar: View {
+/// The processing caption with a highlight band sweeping it edge to edge (1.8 s, linear, autoreverse);
+/// static in full label colour when `shimmerBaseOpacity` is 1 (Reduce Motion).
+struct ShimmerText: View {
+    let text: String
+    let size: CGFloat
     @Environment(\.overlayMotion) private var motion
     @Environment(\.colorScheme) private var colorScheme
-    private static let curve = UnitCurve.bezier(
-        startControlPoint: UnitPoint(x: 0.45, y: 0), endControlPoint: UnitPoint(x: 0.55, y: 1)
-    )
 
     var body: some View {
         let palette = OverlayPalette(colorScheme)
-        TimelineView(.animation) { context in
-            let loops = motion.loops
-            let cycle = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2 * loops.barPeriod)
-            let phase = cycle < loops.barPeriod ? cycle / loops.barPeriod : 2 - cycle / loops.barPeriod
-            GeometryReader { proxy in
-                Capsule()
-                    .fill(palette.text)
-                    .frame(width: proxy.size.width * loops.barSegment, height: 3)
-                    .offset(x: proxy.size.width * loops.barTravel * Self.curve.value(at: phase))
+        let loops = motion.loops
+        if loops.shimmerBaseOpacity >= 1 {
+            label.foregroundStyle(palette.text)
+        } else {
+            let base = palette.text.opacity(loops.shimmerBaseOpacity)
+            let half = loops.shimmerBand / 2
+            let gradient = Gradient(stops: [
+                .init(color: base, location: 0), .init(color: base, location: 0.5 - half),
+                .init(color: palette.text, location: 0.5),
+                .init(color: base, location: 0.5 + half), .init(color: base, location: 1)
+            ])
+            TimelineView(.animation) { context in
+                // The gradient is twice the text wide and centred on the band, so its ends lie outside 0…1.
+                let center = loops.shimmerCenter(at: context.date.timeIntervalSinceReferenceDate)
+                label.foregroundStyle(LinearGradient(
+                    gradient: gradient,
+                    startPoint: UnitPoint(x: center - 1, y: 0.5),
+                    endPoint: UnitPoint(x: center + 1, y: 0.5)
+                ))
             }
         }
-        .frame(height: 3)
-        .background(palette.hairline, in: Capsule())
-        .clipShape(Capsule())
+    }
+
+    private var label: some View {
+        Text(text).font(.system(size: size, weight: .semibold)).lineLimit(1)
     }
 }
 

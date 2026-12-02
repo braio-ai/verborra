@@ -237,19 +237,36 @@ struct ControlBarView: View {
         .accessibilityLabel(labelWithShortcut(l10n.string("overlay.tip.copy"), spokenOption + " C"))
     }
 
+    /// Paste's tooltip: without Accessibility access it names the reason and, unless a voice input records,
+    /// offers **Settings** (issue #35); ⌥ V does not paste then, so no keycaps.
+    static func pasteTip(hasAccessibility: Bool, isInputRecording: Bool) -> (key: String, keycaps: [String], offersSettings: Bool) {
+        hasAccessibility
+            ? ("overlay.tip.paste", ["⌥", "V"], false)
+            : ("overlay.tip.pasteNoAccess", [], !isInputRecording)
+    }
+
     private var pasteButton: some View {
-        Button {
+        let tip = Self.pasteTip(hasAccessibility: hasAccessibility, isInputRecording: isInputRecording)
+        let settings = OverlayTooltipAction(title: l10n.string("recording.noMicAccess.openSettings")) {
+            viewModel.openSettings(tab: SettingsTab.general.rawValue, keepsOverlay: true)
+        }
+        return Button {
             viewModel.pasteMarkdown()
         } label: {
             textPillLabel(symbol: "clipboard", title: l10n.string("overlay.control.paste"))
         }
         .buttonStyle(OverlayPillButtonStyle(kind: .neutral))
         .disabled(isInputRecording || !hasAccessibility)
-        // The tooltip names why Paste is off: the app pastes only with Accessibility access.
-        .overlayTooltip(
-            l10n.string(hasAccessibility ? "overlay.tip.paste" : "overlay.tip.pasteNoAccess"), keycaps: ["⌥", "V"]
+        // After `.disabled`, so the disabled Paste still gets hover: the tooltip names why Paste is off.
+        .overlayTooltip(l10n.string(tip.key), keycaps: tip.keycaps, action: tip.offersSettings ? settings : nil)
+        .accessibilityLabel(
+            hasAccessibility
+                ? labelWithShortcut(l10n.string("overlay.tip.paste"), spokenOption + " V")
+                : l10n.string("overlay.a11y.pasteNoAccess")
         )
-        .accessibilityLabel(labelWithShortcut(l10n.string("overlay.tip.paste"), spokenOption + " V"))
+        .accessibilityActions {
+            if tip.offersSettings { Button(settings.title, action: settings.perform) }
+        }
     }
 
     private func textPillLabel(symbol: String, title: String) -> some View {

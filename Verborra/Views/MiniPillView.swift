@@ -275,14 +275,8 @@ struct MiniPillView: View {
         let palette = OverlayPalette(colorScheme)
         return HStack(spacing: 10) {
             slot(fill: palette.pill) { OverlaySpinner() }
-            VStack(alignment: .leading, spacing: 5) {
-                Text(caption)
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(palette.text)
-                    .lineLimit(1)
-                IndeterminateBar()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            ShimmerText(text: caption, size: 12.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 14)
         .accessibilityElement(children: .ignore)

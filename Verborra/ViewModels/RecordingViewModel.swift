@@ -1285,9 +1285,16 @@ final class RecordingViewModel {
         state = .idle
     }
 
-    func openSettings() {
-        dismissOverlay()
-        NotificationCenter.default.post(name: .openSettingsFromOverlay, object: nil)
+    /// Opens Settings on `tab` (a `SettingsTab` raw value). A test replaces it, so nothing opens in the test host.
+    var settingsOpener: (String?) -> Void = { tab in
+        NotificationCenter.default.post(name: .openSettingsFromOverlay, object: tab)
+    }
+
+    /// Closes the window unless `keepsOverlay`: Paste's **Settings** keeps the chat, its reply is not pasted yet.
+    func openSettings(tab: String? = nil, keepsOverlay: Bool = false) {
+        if !keepsOverlay { dismissOverlay() }
+        logUserAction.info("Settings opened", metadata: ["tab": tab ?? "default", "keepsOverlay": "\(keepsOverlay)"])
+        settingsOpener(tab)
     }
 
     // MARK: - Keyboard

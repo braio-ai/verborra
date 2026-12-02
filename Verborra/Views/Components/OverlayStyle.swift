@@ -340,6 +340,12 @@ struct OverlayPillButtonStyle: ButtonStyle {
 
 // MARK: - Tooltip (issue #5)
 
+/// A button on the tooltip plate, such as **Settings** on a Paste that lacks Accessibility access (issue #35).
+struct OverlayTooltipAction {
+    let title: String
+    let perform: () -> Void
+}
+
 /// The action name and its keycaps on a dark plate 8 pt above the control, on hover or keyboard focus only.
 /// A tooltip a hovered or focused control asks for; `OverlayTooltipLayer` draws it.
 struct OverlayTooltipRequest {
@@ -347,6 +353,9 @@ struct OverlayTooltipRequest {
     let keycaps: [String]
     let alignment: HorizontalAlignment
     let anchor: Anchor<CGRect>
+    /// A button on the plate; only then does the plate take clicks.
+    var action: OverlayTooltipAction?
+    var onPlateHover: (Bool) -> Void = { _ in }
 
     /// The plate 8 pt above the control `anchor`, aligned to its centre, leading or trailing edge.
     static func plateFrame(size: CGSize, anchor: CGRect, alignment: HorizontalAlignment) -> CGRect {
@@ -377,19 +386,26 @@ struct OverlayTooltip: ViewModifier {
     let title: String
     let keycaps: [String]
     let alignment: HorizontalAlignment
+    var action: OverlayTooltipAction?
     @State private var isHovered = false
     @State private var hoverShown = false
+    @State private var plateHovered = false
     @FocusState private var isFocused: Bool
     @Environment(\.overlayMotion) private var motion
 
     func body(content: Content) -> some View {
         // Hover shows the tooltip only after a pause, so passing over controls stays quiet; keyboard focus at once.
-        let visible = hoverShown || isFocused
+        let visible = hoverShown || isFocused || plateHovered
         content
             .focused($isFocused)
             .onHover { isHovered = $0 }
             .task(id: isHovered) {
                 guard isHovered else {
+                    // An action tooltip waits, so the pointer can cross the gap to its plate.
+                    if action != nil, hoverShown {
+                        try? await Task.sleep(for: .seconds(motion.press.tooltipDelay))
+                        if Task.isCancelled { return }
+                    }
                     hoverShown = false
                     return
                 }
@@ -397,8 +413,21 @@ struct OverlayTooltip: ViewModifier {
                 if !Task.isCancelled { hoverShown = true }
             }
             .anchorPreference(key: OverlayTooltipKey.self, value: .bounds) { anchor in
-                visible ? [OverlayTooltipRequest(title: title, keycaps: keycaps, alignment: alignment, anchor: anchor)] : []
+                visible ? [request(anchor)] : []
             }
+    }
+
+    private func request(_ anchor: Anchor<CGRect>) -> OverlayTooltipRequest {
+        var request = OverlayTooltipRequest(title: title, keycaps: keycaps, alignment: alignment, anchor: anchor)
+        if let action {
+            request.action = OverlayTooltipAction(title: action.title) {
+                hoverShown = false
+                plateHovered = false
+                action.perform()
+            }
+            request.onPlateHover = { plateHovered = $0 }
+        }
+        return request
     }
 }
 
@@ -410,6 +439,7 @@ private struct OverlayTooltipLayer: ViewModifier {
     func body(content: Content) -> some View {
         content.overlayPreferenceValue(OverlayTooltipKey.self) { all in
             let requests = hidden ? [] : all
+            let takesClicks = requests.contains { $0.action != nil }
             GeometryReader { proxy in
                 ZStack(alignment: .topLeading) {
                     // Spans the layer so the alignment guides below measure from its top-left corner; without it
@@ -417,8 +447,10 @@ private struct OverlayTooltipLayer: ViewModifier {
                     Color.clear
                     ForEach(requests, id: \.title) { request in
                         let rect = proxy[request.anchor]
-                        OverlayTooltipPlate(title: request.title, keycaps: request.keycaps)
+                        OverlayTooltipPlate(title: request.title, keycaps: request.keycaps, action: request.action)
                             .fixedSize()
+                            .allowsHitTesting(request.action != nil)
+                            .onHover { request.onPlateHover($0) }
                             .alignmentGuide(.leading) { -request.plateFrame(size: $0, in: rect).minX }
                             .alignmentGuide(.top) { -request.plateFrame(size: $0, in: rect).minY }
                             .transition(.opacity)
@@ -427,7 +459,8 @@ private struct OverlayTooltipLayer: ViewModifier {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .animation(.easeOut(duration: motion.press.hoverFade), value: requests.map(\.title))
             }
-            .allowsHitTesting(false)
+            // Only an action plate takes clicks; the rest of the layer and plain tooltips stay click-through.
+            .allowsHitTesting(takesClicks)
         }
     }
 }
@@ -435,6 +468,7 @@ private struct OverlayTooltipLayer: ViewModifier {
 struct OverlayTooltipPlate: View {
     let title: String
     let keycaps: [String]
+    var action: OverlayTooltipAction?
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -455,10 +489,21 @@ struct OverlayTooltipPlate: View {
                     }
                 }
             }
+            if let action {
+                Button(action: action.perform) {
+                    Text(action.title)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(palette.keycap, in: RoundedRectangle(cornerRadius: 4))
+                        .contentShape(RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(.plain)
+            }
         }
         .foregroundStyle(palette.tooltipText)
         .padding(.leading, 9)
-        .padding(.trailing, keycaps.isEmpty ? 9 : 5)
+        .padding(.trailing, keycaps.isEmpty && action == nil ? 9 : 5)
         .padding(.vertical, 5)
         .background(palette.tooltipPlate, in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(palette.tooltipEdge, lineWidth: 0.5))
@@ -468,8 +513,11 @@ struct OverlayTooltipPlate: View {
 }
 
 extension View {
-    func overlayTooltip(_ title: String, keycaps: [String] = [], alignment: HorizontalAlignment = .center) -> some View {
-        modifier(OverlayTooltip(title: title, keycaps: keycaps, alignment: alignment))
+    func overlayTooltip(
+        _ title: String, keycaps: [String] = [], alignment: HorizontalAlignment = .center,
+        action: OverlayTooltipAction? = nil
+    ) -> some View {
+        modifier(OverlayTooltip(title: title, keycaps: keycaps, alignment: alignment, action: action))
     }
 
     /// Mount once above the glass shell: it draws the tooltips the controls below it request; none while `hidden`
