@@ -1033,14 +1033,60 @@ final class RecordingViewModel {
                 guard !Task.isCancelled else { return }
 
                 assistantMessage.isStreaming = false
-                overlayManager.setPhase(.postProcessing)
-                windowPhase = .postProcessing
-                state = .idle
+                await finishPipeline()
 
             } catch {
                 guard !Task.isCancelled else { return }
                 state = .error(mapError(error))
             }
+        }
+    }
+
+    /// The end of the dictation pipeline: the chat in the full window; paste and close in the pill (issue #4).
+    private func finishPipeline() async {
+        switch mode {
+        case .full:
+            overlayManager.setPhase(.postProcessing)
+            windowPhase = .postProcessing
+            state = .idle
+        case .compact:
+            await deliverCompactResult()
+        }
+    }
+
+    /// Issue #4 (A5, A6, R5): copies the plain text, pastes it with ⌘V when it can, and closes the pill; a failed
+    /// paste leaves the text on the clipboard without an error. Logs the outcome and length, never the text.
+    private func deliverCompactResult() async {
+        guard let text = chatSession?.lastAssistantMessage?.content, !text.isEmpty else {
+            state = .error(.emptyTranscription)
+            return
+        }
+        let flowId = currentFlowId
+        var metadata = ["textLength": "\(text.count)"]
+        do {
+            try await pasteService.pastePlainText(text)
+            metadata["outcome"] = "pasted"
+        } catch {
+            pasteService.copyPlainTextToClipboard(text)
+            metadata["outcome"] = "copied"
+            metadata["reason"] = (error as? PasteError).map { "\($0)" } ?? "other"
+        }
+        logUserAction.info("Compact result delivered", metadata: metadata)
+        // The paste waits ~200 ms: Esc, or a pill reopened in that time, must not be closed by this late completion.
+        guard !Task.isCancelled, flowId != nil, currentFlowId == flowId else { return }
+        dismissOverlay()
+    }
+
+    /// Issue #4 (A8): a click on the pill's error plays the pill's hide, then shows the full window with the same
+    /// error; state, session, kept audio and flow stay. Dropped when the pill reopened during the hide.
+    func expandToFullWindow() {
+        guard mode == .compact, case .error = state, overlayManager.isVisible else { return }
+        logUserAction.info("Compact window expanded")
+        let flowId = currentFlowId
+        overlayManager.dismiss(reduceMotion: settings.overlayReduceMotion) { [weak self] in
+            guard let self, flowId != nil, currentFlowId == flowId else { return }
+            mode = .full
+            present(shortcutNs: nil)
         }
     }
 
@@ -1369,9 +1415,7 @@ final class RecordingViewModel {
                     guard !Task.isCancelled else { return }
 
                     assistantMessage.isStreaming = false
-                    overlayManager.setPhase(.postProcessing)
-                    windowPhase = .postProcessing
-                    state = .idle
+                    await finishPipeline()
                 } catch {
                     guard !Task.isCancelled else { return }
                     state = .error(mapError(error))

@@ -51,7 +51,10 @@ private final class CMPasteService: PasteServiceProtocol {
         copiedPlain.append(markdownText)
     }
 
+    private(set) var pasteCalls = 0
+
     func pastePlainText(_ markdownText: String) async throws {
+        pasteCalls += 1
         if isPasteGated {
             await withCheckedContinuation { waiters.append($0) }
         }
@@ -216,5 +219,217 @@ final class CompactModeTests: XCTestCase {
         XCTAssertEqual(OverlayLayout.miniSize, CGSize(width: 420, height: 48))
         XCTAssertEqual(frame.midX, visible.midX)
         XCTAssertEqual(frame.minY, OverlayLayout.initialPanelFrame(visibleFrame: visible).minY)
+    }
+
+    // MARK: - Task 4: copy, paste, close; cancel; errors (A5–A8)
+
+    private let formatted = "Formatted text."
+
+    /// Opens the window of `mode`, waits for the recording and stops it after the 2 s minimum.
+    private func recordAndStop(_ mode: DictationMode = .compact) async {
+        if mode == .compact { viewModel.toggleCompact() } else { viewModel.toggleOverlay() }
+        await waitUntil {
+            if case .recording = viewModel.state { return viewModel.overlayManager.isVisible }
+            return false
+        }
+        // Set and stop in one main-actor turn: the duration timer cannot overwrite it in between.
+        viewModel.state = .recording(duration: 3, remaining: 57)
+        viewModel.stopRecording()
+    }
+
+    private func noKeyViewModel() -> RecordingViewModel {
+        let settings = AppSettings(keychainService: MockKeychainService())
+        settings.isOnboardingCompleted = true
+        return makeViewModel(settings: settings)
+    }
+
+    private func keyEvent(_ keyCode: UInt16, _ characters: String) -> NSEvent {
+        NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+            characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: keyCode
+        )!
+    }
+
+    func testStopTranscribesFormatsPastesPlainTextAndCloses() async {
+        await recordAndStop()
+
+        await waitUntil { viewModel.overlayManager.isHidden }
+        XCTAssertEqual(paste.pastedPlain, [formatted])
+        XCTAssertEqual(paste.copiedPlain, [])
+        XCTAssertEqual(viewModel.windowPhase, .preProcessing)
+        XCTAssertNil(viewModel.currentFlowId)
+        XCTAssertFalse(viewModel.overlayManager.isVisible)
+        XCTAssertNil(viewModel.chatSession)
+    }
+
+    func testPasteFailureCopiesAndClosesWithoutAnError() async {
+        let capture = LogCapture()
+        let restore = capture.install()
+        defer { restore() }
+        paste.pasteError = PasteError.accessibilityNotGranted
+        var sawError = false
+        await recordAndStop()
+
+        await waitUntil {
+            if case .error = viewModel.state { sawError = true }
+            return viewModel.overlayManager.isHidden
+        }
+        XCTAssertFalse(sawError)
+        XCTAssertEqual(paste.copiedPlain, [formatted])
+        XCTAssertEqual(paste.pastedPlain, [])
+        let delivered = capture.entries("Compact result delivered")
+        XCTAssertEqual(delivered.count, 1)
+        XCTAssertEqual(delivered.first?.metadata?["outcome"], "copied")
+        XCTAssertEqual(delivered.first?.metadata?["reason"], "accessibilityNotGranted")
+        XCTAssertFalse(capture.entries.contains { entry in
+            entry.message.contains(formatted) || (entry.metadata ?? [:]).values.contains { $0.contains(formatted) }
+        })
+    }
+
+    func testEscDuringProcessingNeverPastes() async {
+        transcription.isGated = true
+        await recordAndStop()
+        await waitUntil { transcription.calls == 1 }
+
+        viewModel.dismissOverlay()
+        transcription.release()
+
+        await waitUntil { viewModel.overlayManager.isHidden }
+        try? await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(paste.pasteCalls, 0)
+        XCTAssertEqual(paste.copiedPlain, [])
+        XCTAssertEqual(viewModel.state, .idle)
+    }
+
+    func testLatePasteDoesNotCloseAReopenedPill() async {
+        paste.isPasteGated = true
+        await recordAndStop()
+        await waitUntil { paste.pasteCalls == 1 }
+
+        viewModel.dismissOverlay()
+        await waitUntil { viewModel.overlayManager.isHidden }
+        viewModel.toggleCompact()
+        await waitUntil { viewModel.overlayManager.isVisible }
+        let flowId = viewModel.currentFlowId
+        XCTAssertNotNil(flowId)
+
+        paste.releasePaste()
+        try? await Task.sleep(for: .milliseconds(150))
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+        XCTAssertEqual(viewModel.currentFlowId, flowId)
+    }
+
+    func testCancelBubbleWhileProcessingStartsANewRecording() async {
+        transcription.isGated = true
+        await recordAndStop()
+        await waitUntil { transcription.calls == 1 }
+        XCTAssertEqual(viewModel.state, .transcribing)
+
+        viewModel.cancelProcessingAndRestart()
+
+        XCTAssertEqual(viewModel.state, .starting(attempt: 1))
+        transcription.release()
+        try? await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(paste.pasteCalls, 0)
+        XCTAssertEqual(paste.copiedPlain, [])
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+        XCTAssertEqual(startCount, 2)
+    }
+
+    func testErrorStaysInThePillAndNothingIsPasted() async {
+        viewModel = noKeyViewModel()
+        viewModel.toggleCompact()
+
+        XCTAssertEqual(viewModel.state, .error(.apiKeyNotConfigured))
+        await waitUntil { viewModel.overlayManager.isVisible }
+        try? await Task.sleep(for: .milliseconds(500))
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+        XCTAssertEqual(viewModel.state, .error(.apiKeyNotConfigured))
+        XCTAssertEqual(paste.pasteCalls, 0)
+    }
+
+    func testRetryInThePillPastesToo() async {
+        transcription.errors = [RecordingError.transcriptionFailed("Mock error")]
+        await recordAndStop()
+        await waitUntil { viewModel.state == .error(.transcriptionFailed("Mock error")) }
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+
+        viewModel.handleRecordingKey()
+
+        await waitUntil { viewModel.overlayManager.isHidden }
+        XCTAssertEqual(transcription.calls, 2)
+        XCTAssertEqual(paste.pastedPlain, [formatted])
+    }
+
+    func testFullModeStillOpensTheChat() async {
+        await recordAndStop(.full)
+
+        await waitUntil { viewModel.windowPhase == .postProcessing }
+        XCTAssertEqual(viewModel.windowPhase, .postProcessing)
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+        XCTAssertEqual(paste.pasteCalls, 0)
+        XCTAssertEqual(paste.copiedPlain, [])
+    }
+
+    func testNumberKeysAndEscWorkInThePill() async {
+        viewModel.toggleCompact()
+        await waitUntil { viewModel.overlayManager.isVisible }
+        let before = viewModel.selectedTextLanguage
+
+        XCTAssertTrue(viewModel.handleKeyDown(keyEvent(19, "2")))
+        XCTAssertNotEqual(viewModel.selectedTextLanguage, before)
+
+        XCTAssertTrue(viewModel.handleKeyDown(keyEvent(53, "\u{1B}")))
+        XCTAssertNil(viewModel.currentFlowId)
+    }
+
+    // MARK: - Task 4.3: expand to the full window (A8)
+
+    func testExpandKeepsTheErrorAndShowsTheFullWindow() async {
+        viewModel = noKeyViewModel()
+        viewModel.toggleCompact()
+        await waitUntil { viewModel.overlayManager.isVisible }
+        let flowId = viewModel.currentFlowId
+
+        viewModel.expandToFullWindow()
+
+        await waitUntil { viewModel.mode == .full && viewModel.overlayManager.isVisible }
+        XCTAssertEqual(viewModel.mode, .full)
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+        XCTAssertEqual(viewModel.state, .error(.apiKeyNotConfigured))
+        XCTAssertEqual(viewModel.currentFlowId, flowId)
+        let frame = try? XCTUnwrap(visiblePanel).frame
+        let expected = OverlayLayout.initialPanelFrame(visibleFrame: viewModel.overlayManager.visibleFrame)
+        XCTAssertEqual(frame?.size, expected.size)
+        XCTAssertEqual(frame?.minX ?? 0, expected.minX, accuracy: 1)
+        XCTAssertEqual(frame?.minY ?? 0, expected.minY, accuracy: 1)
+    }
+
+    func testExpandIsDroppedWhenThePillReopens() async {
+        viewModel.toggleCompact()
+        await waitUntil { viewModel.overlayManager.isVisible }
+        viewModel.state = .error(.emptyTranscription)
+
+        viewModel.expandToFullWindow()
+        viewModel.toggleCompact()
+
+        await waitUntil { viewModel.overlayManager.isVisible }
+        try? await Task.sleep(for: .milliseconds(600))
+        XCTAssertEqual(viewModel.mode, .compact)
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
+        XCTAssertEqual(startCount, 2)
+        let frame = try? XCTUnwrap(visiblePanel).frame
+        XCTAssertEqual(frame?.size, OverlayLayout.miniPanelFrame(visibleFrame: viewModel.overlayManager.visibleFrame).size)
+    }
+
+    func testExpandOutsideAnErrorDoesNothing() async {
+        viewModel.toggleCompact()
+        await waitUntil { viewModel.overlayManager.isVisible }
+
+        viewModel.expandToFullWindow()
+
+        try? await Task.sleep(for: .milliseconds(600))
+        XCTAssertEqual(viewModel.mode, .compact)
+        XCTAssertTrue(viewModel.overlayManager.isVisible)
     }
 }
