@@ -152,28 +152,32 @@ extension OverlayMenuController {
     /// Opens the `kind` menu with the view model's lists at `anchor` (SwiftUI global coordinates), or closes it.
     @MainActor
     func toggle(_ kind: OverlayMenuKind, anchor: CGRect, viewModel: RecordingViewModel) {
+        toggle(Self.model(kind, viewModel: viewModel), anchor: anchor) { [weak viewModel] id in
+            guard let viewModel else { return }
+            Self.select(id, in: kind, viewModel: viewModel)
+        }
+    }
+
+    /// The rows of the `kind` menu; the microphone and language menus list only what Settings shows (#34, #37).
+    @MainActor
+    static func model(_ kind: OverlayMenuKind, viewModel: RecordingViewModel) -> OverlayMenuModel {
         let l10n = LocalizationManager.shared
-        let model: OverlayMenuModel
         switch kind {
         case .microphone:
-            let manager = viewModel.audioDeviceManager
-            model = .microphone(
-                title: l10n.string("controlbar.menu.inputDevice"), devices: manager.devices,
-                selectedUID: manager.selectedDevice?.uid
+            return .microphone(
+                title: l10n.string("controlbar.menu.inputDevice"), devices: viewModel.menuDevices,
+                selectedUID: viewModel.audioDeviceManager.selectedDevice?.uid
             )
         case .language:
-            model = .language(
-                title: l10n.string("controlbar.menu.outputLanguage"), selected: viewModel.selectedTextLanguage
+            return .language(
+                title: l10n.string("controlbar.menu.outputLanguage"), languages: viewModel.menuLanguages,
+                selected: viewModel.selectedTextLanguage
             ) { $0.localizedDisplayName(for: l10n.currentLanguage) }
         case .prompt:
-            model = .prompt(
+            return .prompt(
                 title: l10n.string("controlbar.menu.prompt"), prompts: viewModel.promptsStore.prompts,
                 selectedID: viewModel.selectedPrompt.id
             )
-        }
-        toggle(model, anchor: anchor) { [weak viewModel] id in
-            guard let viewModel else { return }
-            Self.select(id, in: kind, viewModel: viewModel)
         }
     }
 

@@ -91,4 +91,86 @@ final class MenuVisibilityTests: XCTestCase {
         XCTAssertEqual(other.hiddenMenuLanguages, ["de", "fr"])
         XCTAssertEqual(other.hiddenMenuDeviceUIDs, [usbUID])
     }
+
+    // MARK: - Recording window (A1, A2, A6, A10)
+
+    private func key(_ keyCode: UInt16, _ characters: String) -> NSEvent {
+        NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+            context: nil, characters: characters, charactersIgnoringModifiers: characters,
+            isARepeat: false, keyCode: keyCode
+        )!
+    }
+
+    private func ids(_ model: OverlayMenuModel) -> [String] {
+        model.rows.compactMap { if case .item(let item) = $0 { item.id } else { nil } }
+    }
+
+    private func selectedIDs(_ model: OverlayMenuModel) -> [String] {
+        model.rows.compactMap { if case .item(let item) = $0, item.isSelected { item.id } else { nil } }
+    }
+
+    private func hideAllLanguages(except shown: Set<String>) {
+        settings.hiddenMenuLanguages = Set(SupportedLanguage.allCases.map(\.rawValue)).subtracting(shown)
+    }
+
+    func testByDefaultTheMenusListEverything() {
+        XCTAssertEqual(recordingViewModel.menuLanguages, SupportedLanguage.allCases)
+        XCTAssertEqual(recordingViewModel.menuDevices, deviceManager.devices)
+    }
+
+    func testLanguageMenuAndKeyTwoUseOnlyShownLanguages() {
+        hideAllLanguages(except: ["en", "ru"])
+        recordingViewModel.changeTextLanguage(.en)
+        XCTAssertEqual(ids(OverlayMenuController.model(.language, viewModel: recordingViewModel)), ["en", "ru"])
+
+        XCTAssertTrue(recordingViewModel.handleKeyDown(key(19, "2")))
+        XCTAssertEqual(recordingViewModel.selectedTextLanguage, .ru)
+        XCTAssertTrue(recordingViewModel.handleKeyDown(key(19, "2")))
+        XCTAssertEqual(recordingViewModel.selectedTextLanguage, .en)
+    }
+
+    func testMicrophoneMenuAndKeyOneUseOnlyShownDevices() {
+        settings.hiddenMenuDeviceUIDs = [usbUID]
+        deviceManager.selectDeviceForSession(uid: "")
+        XCTAssertEqual(ids(OverlayMenuController.model(.microphone, viewModel: recordingViewModel)), ["", builtInUID])
+
+        for _ in 0..<3 {
+            XCTAssertTrue(recordingViewModel.handleKeyDown(key(18, "1")))
+            XCTAssertNotEqual(deviceManager.selectedDevice?.uid, usbUID)
+        }
+
+        settings.hiddenMenuDeviceUIDs = [usbUID, builtInUID]
+        deviceManager.selectDeviceForSession(uid: "")
+        let model = OverlayMenuController.model(.microphone, viewModel: recordingViewModel)
+        XCTAssertEqual(ids(model), [""])
+        XCTAssertFalse(model.rows.contains(.divider))
+    }
+
+    func testAHiddenSelectedValueStaysInTheMenuAndTheCycle() {
+        settings.hiddenMenuLanguages = ["de"]
+        recordingViewModel.changeTextLanguage(.de)
+        let languageModel = OverlayMenuController.model(.language, viewModel: recordingViewModel)
+        XCTAssertTrue(ids(languageModel).contains("de"))
+        XCTAssertEqual(selectedIDs(languageModel), ["de"])
+        XCTAssertTrue(recordingViewModel.handleKeyDown(key(19, "2")))
+        XCTAssertNotEqual(recordingViewModel.selectedTextLanguage, .de)
+        XCTAssertFalse(recordingViewModel.menuLanguages.contains(.de))
+
+        settings.hiddenMenuDeviceUIDs = [usbUID]
+        deviceManager.selectDeviceForSession(uid: usbUID)
+        let microphoneModel = OverlayMenuController.model(.microphone, viewModel: recordingViewModel)
+        XCTAssertTrue(ids(microphoneModel).contains(usbUID))
+        XCTAssertEqual(selectedIDs(microphoneModel), [usbUID])
+        XCTAssertTrue(recordingViewModel.handleKeyDown(key(18, "1")))
+        XCTAssertNotEqual(deviceManager.selectedDevice?.uid, usbUID)
+        XCTAssertFalse(recordingViewModel.menuDevices.contains { $0.uid == usbUID })
+    }
+
+    func testKeyTwoWithOneShownLanguageChangesNothing() {
+        hideAllLanguages(except: ["en"])
+        recordingViewModel.changeTextLanguage(.en)
+        XCTAssertTrue(recordingViewModel.handleKeyDown(key(19, "2")))
+        XCTAssertEqual(recordingViewModel.selectedTextLanguage, .en)
+    }
 }
