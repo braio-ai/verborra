@@ -97,10 +97,22 @@ starts show `reusedTrigger=true` in E1.
 
 ### Recipes
 
+The test suite writes into the same log directory: its host logs `Recording ready` and `First audio buffer` with
+`origin=hotkey`, so a recipe over all files mixes synthetic starts into every group. Every recipe therefore reads only
+one measurement period: set `since` to the ISO time the period began (UTC, as in the log, for example
+`2026-12-03T09:00:00Z`) and do not run the test suite during a measurement period. The recipes read line by line and skip a line that is not
+valid JSON, so one torn line does not stop them.
+
+The task 7.0 baseline build (the commit "log start times from the shortcut on one clock") logs `bluetooth=false` for a
+headset used as System Default: it took the flag from the engine's resolved device, which for System Default is the
+engine's private aggregate. Its before values for the Bluetooth-as-System-Default group therefore come from a period in
+which the headset was the default input, filtered by that period and `selection=="default"` without the `bluetooth`
+filter; the same period must not contain built-in starts.
+
 Shortcut to Recording, built-in through System Default, engine built ahead:
 
 ```sh
-jq -rs '[.[] | select(.message=="Recording ready" and .metadata.origin=="hotkey" and .metadata.selection=="default" and .metadata.bluetooth=="false" and .metadata.warm=="true") | .metadata.hotkeyToRecordingMs | tonumber] | sort | {n: length, median: .[length/2|floor], p90: .[length*0.9|floor], max: .[-1]}' ~/Library/Application\ Support/Verborra/Logs/*.jsonl
+jq -nR --arg since "<ISO time>" '[inputs | fromjson? | select(.timestamp >= $since and .message=="Recording ready" and .metadata.origin=="hotkey" and .metadata.selection=="default" and .metadata.bluetooth=="false" and .metadata.warm=="true") | .metadata.hotkeyToRecordingMs | tonumber] | sort | {n: length, median: .[length/2|floor], p90: .[length*0.9|floor], max: .[-1]}' ~/Library/Application\ Support/Verborra/Logs/*.jsonl
 ```
 
 Shortcut to first buffer: the same recipe with `"First audio buffer"` and `hotkeyToFirstBufferMs`.
@@ -111,7 +123,7 @@ count `warm=="true"` against all.
 Timeouts in the period (must be 0):
 
 ```sh
-jq -rs '[.[] | select(.message=="Audio setup timings" and .metadata.outcome=="timeout")] | length' ~/Library/Application\ Support/Verborra/Logs/*.jsonl
+jq -nR --arg since "<ISO time>" '[inputs | fromjson? | select(.timestamp >= $since and .message=="Audio setup timings" and .metadata.outcome=="timeout")] | length' ~/Library/Application\ Support/Verborra/Logs/*.jsonl
 ```
 
 Bluetooth: the first recipe with `.metadata.bluetooth=="true"`, `.metadata.selection=="chosen"` or `"default"`, and no
