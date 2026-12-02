@@ -48,6 +48,13 @@ enum RecordingError: Equatable {
     case modelUnavailable(modelName: String, kind: ModelKind)
 }
 
+extension RecordingError {
+    /// Issue #30: the case name only, never the associated text (it can hold an API message or a device name).
+    var reportCode: String {
+        Mirror(reflecting: self).children.first?.label ?? String(describing: self)
+    }
+}
+
 // MARK: - ModelKind
 
 enum ModelKind: Equatable {

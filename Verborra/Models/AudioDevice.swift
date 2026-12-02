@@ -11,6 +11,9 @@ enum AudioDeviceTransportType: Sendable, Equatable, Hashable {
     case virtual
     case unknown
 
+    /// Issue #30: the case name, sent with error reports as `input_transport`.
+    var reportName: String { "\(self)" }
+
     var isBluetooth: Bool {
         self == .bluetooth || self == .bluetoothLE
     }
@@ -64,6 +67,12 @@ struct AudioDevice: Identifiable, Equatable, Hashable, Sendable {
 
     var id: String {
         uid.isEmpty ? "system-default" : uid
+    }
+
+    /// Issue #30: a fixed family from the name, so error reports can tell microphones apart without the name.
+    var reportFamily: String {
+        let lowered = name.lowercased()
+        return ["airpods", "beats", "iphone", "macbook", "display"].first { lowered.contains($0) } ?? "other"
     }
 
     /// Convenience: true when this entry represents "System Default".
