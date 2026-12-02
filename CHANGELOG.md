@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Compact mode: press ⌥ Space, speak, and press it again. A small glass pill records, then your text is copied and pasted into the app you were typing in. Without Accessibility access it is only copied.
 - **Settings › Hotkeys › Compact mode shortcut** changes the compact mode shortcut, or turns it off with **Clear**.
+- **Settings › Recording window › Language menu** chooses which languages the recording window's language menu and the 2 key offer, in the full window and in compact mode. Click a language to turn it on or off. The language in use always stays in the list.
+- **Settings › Recording window › Microphone menu** chooses which microphones the recording window's microphone menu and the 1 key offer. **System default** is always there, and a microphone you hide stays hidden when you plug it in again.
+
+### Changed
+
+- **Glass transparency** and **Reduce motion** moved from **Settings › General** to the new **Settings › Recording window** tab.
 
 ## [2.0.0] - 2026-12-02
 

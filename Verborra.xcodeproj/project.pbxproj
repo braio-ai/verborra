@@ -125,6 +125,7 @@
 		A1B13E74B07BF336900CF6DE /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D4D16A4431B1920C8E1D533 /* ChatMessage.swift */; };
 		A3BACA4C44740F9FE55FE882 /* AudioWaveformBarsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C577F595BDA0C9EDD8D90DC /* AudioWaveformBarsTests.swift */; };
 		A443733463DA13FE72A7A024 /* AdvancedSettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E885249FD5D279DA7A59F1 /* AdvancedSettingsTab.swift */; };
+		A8AB84DEDDEF952A889D5689 /* MenuVisibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FD9EA95EA993E507C5AD05A /* MenuVisibilityTests.swift */; };
 		A911A157ACDD1C4CCE972068 /* OverlayMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D967A2198B0FC8F598EAF1BB /* OverlayMotion.swift */; };
 		A962FC7AED93663277CC9A93 /* SystemPromptDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 150B5A5C3C4611F2FBF23C3C /* SystemPromptDefinition.swift */; };
 		AAD8010EB43DD323D3F6846E /* AudioEngineHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FF30387A9EB22EEEE32D620 /* AudioEngineHost.swift */; };
@@ -139,6 +140,7 @@
 		B76F7A2D98E7E3BB8ED29042 /* LegacyBundleIDMigratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 337A15731CA75E1A40C8D302 /* LegacyBundleIDMigratorTests.swift */; };
 		B88D638360280F035294B4D5 /* LogEntryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437410D6DBA560A3AF2922DE /* LogEntryTests.swift */; };
 		BEF6AC694BCA69D9C259EB24 /* ShortcutRecorderField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24002D5BE395729AD08E8BD7 /* ShortcutRecorderField.swift */; };
+		BFD68EE977F2060C3162A247 /* OverlayMenuFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86D6F7EA1FD2AD5C9B9AFE19 /* OverlayMenuFilterTests.swift */; };
 		C06436A777CC521B4C3DF563 /* OverlayMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67490437FAE0E4092B7A210B /* OverlayMenu.swift */; };
 		C0CD2688AEE9C5AD52256594 /* PermissionChecking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2232C3DCF0B32A5640131D14 /* PermissionChecking.swift */; };
 		C1AA64DC0101492406EE15FC /* AudioCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 834CCBC0D899101DA564A16C /* AudioCaptureService.swift */; };
@@ -318,6 +320,7 @@
 		83AE77F723FFE45B22EDBA38 /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
 		83D9E71133797DDD8137D2CF /* LoginItemServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemServiceTests.swift; sourceTree = "<group>"; };
 		84E885249FD5D279DA7A59F1 /* AdvancedSettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedSettingsTab.swift; sourceTree = "<group>"; };
+		86D6F7EA1FD2AD5C9B9AFE19 /* OverlayMenuFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayMenuFilterTests.swift; sourceTree = "<group>"; };
 		895BFB3C332F101F76236D18 /* SPSCRingBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SPSCRingBuffer.swift; sourceTree = "<group>"; };
 		8AAB57018BD80A0448C92987 /* OverlayRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayRenderTests.swift; sourceTree = "<group>"; };
 		8B8FDFE9F986BE4CF9D184B9 /* OverlayLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayLayoutTests.swift; sourceTree = "<group>"; };
@@ -333,6 +336,7 @@
 		9B24EC71FE9C8DE75B0D02D5 /* WhatsNewWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewWindow.swift; sourceTree = "<group>"; };
 		9DF192A7036444B7450A5FCE /* PromptsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptsStore.swift; sourceTree = "<group>"; };
 		9F4828F5670FE3DF7907DC62 /* AudioFileWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioFileWriter.swift; sourceTree = "<group>"; };
+		9FD9EA95EA993E507C5AD05A /* MenuVisibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuVisibilityTests.swift; sourceTree = "<group>"; };
 		A06C44D47EAF890E86846FCC /* TargetAppTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetAppTracker.swift; sourceTree = "<group>"; };
 		A1C729EBD9DDB4A35F5E6619 /* ShortcutSpeechTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutSpeechTests.swift; sourceTree = "<group>"; };
 		A1CB02AA23DC1AAC656B4610 /* ObjCExceptionCatcher.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ObjCExceptionCatcher.h; sourceTree = "<group>"; };
@@ -653,6 +657,7 @@
 				FF723D83EF9FFD5942C61388 /* AlwaysRecordTests.swift */,
 				C8BA98BDBB76C9C123947DB2 /* CompactModeTests.swift */,
 				C779D15E2F41F097136A9B79 /* DictationFlowTests.swift */,
+				9FD9EA95EA993E507C5AD05A /* MenuVisibilityTests.swift */,
 				444DCC2F54337BEACF6C3406 /* MicrophoneSwitchTests.swift */,
 				593FA0C103A47CCF99286660 /* OverlayActionsTests.swift */,
 				EFFF0C698077B6315877CB56 /* RecordingStartTests.swift */,
@@ -674,6 +679,7 @@
 				3BC89522D8FCAED5190AF112 /* ModelSelectionMigratorTests.swift */,
 				F8A84961787F297537A8343C /* OverlayGlassSettingTests.swift */,
 				8B8FDFE9F986BE4CF9D184B9 /* OverlayLayoutTests.swift */,
+				86D6F7EA1FD2AD5C9B9AFE19 /* OverlayMenuFilterTests.swift */,
 				B43CFD9B4BCD7D2C65EA4110 /* OverlayMenuTests.swift */,
 				A7CA8A1826CEBA53277DE134 /* OverlayMotionTests.swift */,
 				9A03AA445B2FA97A9624A9F3 /* OverlayPresentationTests.swift */,
@@ -994,6 +1000,7 @@
 				E226F17F2B257942CB488B13 /* LoginItemServiceTests.swift in Sources */,
 				7A6196E5565B1206D82E9A40 /* MainThreadWatchdogTests.swift in Sources */,
 				445C2D22B92EF05A76C51F09 /* MarkdownStripperTests.swift in Sources */,
+				A8AB84DEDDEF952A889D5689 /* MenuVisibilityTests.swift in Sources */,
 				5CFB3DAE56255D189BBB34F8 /* MicrophoneSwitchTests.swift in Sources */,
 				EE5D453379C3322E6FC27709 /* MiniPillMotionParityTests.swift in Sources */,
 				A1810E6E14C38307E248729F /* MiniPillRenderTests.swift in Sources */,
@@ -1006,6 +1013,7 @@
 				5029CB10EB9D8A1F939296AA /* OverlayActionsTests.swift in Sources */,
 				ADEEB8D3F94E181F92C8FF40 /* OverlayGlassSettingTests.swift in Sources */,
 				4DA408F8EC3627722A190574 /* OverlayLayoutTests.swift in Sources */,
+				BFD68EE977F2060C3162A247 /* OverlayMenuFilterTests.swift in Sources */,
 				23F316F68098E78ACA218C86 /* OverlayMenuPanelTests.swift in Sources */,
 				DDE7E59174B2E144E6E98BCD /* OverlayMenuTests.swift in Sources */,
 				4FDE5C575FDB04A887AFA1A3 /* OverlayMotionTests.swift in Sources */,

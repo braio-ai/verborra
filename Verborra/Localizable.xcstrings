@@ -916,6 +916,57 @@
         }
       }
     },
+    "settings.general.menuDevices.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All devices"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все устройства"
+          }
+        }
+      }
+    },
+    "settings.general.menuItems.count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d of %d"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d из %d"
+          }
+        }
+      }
+    },
+    "settings.general.menuLanguages.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All languages"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все языки"
+          }
+        }
+      }
+    },
     "settings.general.reduceMotion" : {
       "comment" : "Settings › General toggle: show and hide the floating window without the pop and flying buttons.",
       "localizations" : {
@@ -950,8 +1001,93 @@
         }
       }
     },
-    "settings.general.recordingWindow" : {
-      "comment" : "Settings › General section title for the floating recording window.",
+    "settings.recordingWindow.appearance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внешний вид"
+          }
+        }
+      }
+    },
+    "settings.recordingWindow.devices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone menu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меню микрофонов"
+          }
+        }
+      }
+    },
+    "settings.recordingWindow.devices.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked microphones appear in the window's microphone menu and switch with the 1 key. System default is always there, and a microphone you hide stays hidden when you plug it in again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмеченные микрофоны появляются в меню микрофонов окна и переключаются клавишей 1. Системный микрофон есть всегда, а скрытый микрофон остаётся скрытым и после повторного подключения."
+          }
+        }
+      }
+    },
+    "settings.recordingWindow.languages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language menu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меню языков"
+          }
+        }
+      }
+    },
+    "settings.recordingWindow.languages.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked languages appear in the window's language menu and switch with the 2 key. At least one stays on, and the language in use always stays in the menu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмеченные языки появляются в меню языков окна и переключаются клавишей 2. Хотя бы один язык остаётся включённым, а текущий язык всегда есть в меню."
+          }
+        }
+      }
+    },
+    "settings.tab.recordingWindow" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {

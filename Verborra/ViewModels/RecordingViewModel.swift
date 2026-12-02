@@ -294,15 +294,30 @@ final class RecordingViewModel {
         changeVoiceLanguage(next)
     }
 
+    /// What the language menu and key 2 offer: the languages not hidden in Settings, plus the selected one (#34).
+    var menuLanguages: [SupportedLanguage] {
+        OverlayMenuFilter.languages(hidden: settings.hiddenMenuLanguages, selected: selectedTextLanguage)
+    }
+
+    /// What the microphone menu and key 1 offer: System Default, the devices not hidden in Settings and the
+    /// selected one (#37).
+    var menuDevices: [AudioDevice] {
+        OverlayMenuFilter.devices(
+            audioDeviceManager.devices, hidden: settings.hiddenMenuDeviceUIDs,
+            selectedUID: audioDeviceManager.selectedDevice?.uid
+        )
+    }
+
     func cycleTextLanguage() {
-        let all = SupportedLanguage.allCases
+        let all = menuLanguages
         guard let index = all.firstIndex(of: selectedTextLanguage) else { return }
         let next = all[(index + 1) % all.count]
+        guard next != selectedTextLanguage else { return }
         changeTextLanguage(next, source: .key)
     }
 
     func cycleMicrophone() {
-        let devices = audioDeviceManager.devices
+        let devices = menuDevices
         guard !devices.isEmpty else { return }
         let currentUID = audioDeviceManager.selectedDevice?.uid
         let newUID: String

@@ -91,11 +91,12 @@ struct OverlayMenuModel: Equatable {
         return OverlayMenuModel(kind: .microphone, title: title, rows: rows)
     }
 
-    /// "Output language": every language, its code on the right.
+    /// "Output language": the given languages (every language by default), its code on the right.
     static func language(
-        title: String, selected: SupportedLanguage, name: (SupportedLanguage) -> String
+        title: String, languages: [SupportedLanguage] = SupportedLanguage.allCases, selected: SupportedLanguage,
+        name: (SupportedLanguage) -> String
     ) -> OverlayMenuModel {
-        let rows = SupportedLanguage.allCases.map { language in
+        let rows = languages.map { language in
             OverlayMenuRow.item(OverlayMenuItem(
                 id: language.rawValue, title: name(language), isSelected: language == selected,
                 trailing: .code(language.apiCode.uppercased())
@@ -114,6 +115,22 @@ struct OverlayMenuModel: Equatable {
             ))
         }
         return OverlayMenuModel(kind: .prompt, title: title, rows: [.header(title)] + rows)
+    }
+}
+
+// MARK: - OverlayMenuFilter (issues #34, #37)
+
+/// What the recording window's language and microphone menus and the 1 · 2 keys offer: everything the user did not
+/// hide in Settings, in the given order. The selected value always stays (R5), and so does System Default.
+enum OverlayMenuFilter {
+    static func languages(
+        hidden: Set<String>, selected: SupportedLanguage?, from all: [SupportedLanguage] = SupportedLanguage.allCases
+    ) -> [SupportedLanguage] {
+        all.filter { !hidden.contains($0.rawValue) || $0 == selected }
+    }
+
+    static func devices(_ devices: [AudioDevice], hidden: Set<String>, selectedUID: String?) -> [AudioDevice] {
+        devices.filter { $0.isSystemDefaultEntry || !hidden.contains($0.uid) || $0.uid == selectedUID }
     }
 }
 

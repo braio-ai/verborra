@@ -251,6 +251,8 @@ final class AppSettings {
             withMutation(keyPath: \.globalTextLanguage) {
                 globalTextLanguageRawValue = newValue.rawValue
             }
+            // A hidden language chosen as the default is shown again in the recording window (#34, R6).
+            if hiddenMenuLanguages.contains(newValue.rawValue) { hiddenMenuLanguages.remove(newValue.rawValue) }
         }
     }
 
@@ -350,6 +352,34 @@ final class AppSettings {
         set {
             withMutation(keyPath: \.overlayReduceMotion) {
                 _overlayReduceMotion = newValue
+            }
+        }
+    }
+
+    // MARK: - Recording window menus (issues #34, #37)
+
+    /// Language codes the recording window's language menu and key 2 leave out. A missing key hides nothing.
+    var hiddenMenuLanguages: Set<String> {
+        get {
+            access(keyPath: \.hiddenMenuLanguages)
+            return Set(UserDefaults.standard.stringArray(forKey: "hiddenMenuLanguages") ?? [])
+        }
+        set {
+            withMutation(keyPath: \.hiddenMenuLanguages) {
+                UserDefaults.standard.set(newValue.sorted(), forKey: "hiddenMenuLanguages")
+            }
+        }
+    }
+
+    /// Device UIDs the recording window's microphone menu and key 1 leave out, kept while a device is unplugged.
+    var hiddenMenuDeviceUIDs: Set<String> {
+        get {
+            access(keyPath: \.hiddenMenuDeviceUIDs)
+            return Set(UserDefaults.standard.stringArray(forKey: "hiddenMenuDeviceUIDs") ?? [])
+        }
+        set {
+            withMutation(keyPath: \.hiddenMenuDeviceUIDs) {
+                UserDefaults.standard.set(newValue.sorted(), forKey: "hiddenMenuDeviceUIDs")
             }
         }
     }
