@@ -2766,13 +2766,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formatting result..."
+            "value" : "Rewriting…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Идёт форматирование..."
+            "value" : "Переписывание…"
           }
         }
       }
@@ -2919,13 +2919,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recognizing speech..."
+            "value" : "Transcribing…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Идёт распознавание..."
+            "value" : "Распознавание…"
           }
         }
       }

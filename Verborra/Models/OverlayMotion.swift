@@ -169,10 +169,6 @@ struct OverlayMotion: Equatable {
         var recordDotMinOpacity = 0.45
         var recordDotMinScale = 0.8
         var spinnerPeriod = 0.9
-        /// Indeterminate bar: a 35 % segment slides 0 ↔ 65 % on (0.45, 0, 0.55, 1), autoreverse.
-        var barPeriod = 1.1
-        var barSegment = 0.35
-        var barTravel = 0.65
         /// Shimmer label: a highlight band sweeps the caption edge to edge, linear, autoreverse, no pause.
         var shimmerPeriod = 1.8
         /// The caption's colour outside the band; 1 makes the label static.
@@ -247,7 +243,7 @@ struct OverlayMotion: Equatable {
 
         motion.press.scale = 1
 
-        // The spinner and the indeterminate bar keep moving: progress must show.
+        // The spinner keeps moving: progress must show. The shimmer label turns static.
         motion.loops.recordDotMinScale = 1
         motion.loops.dotsRise = 0
         motion.loops.idleMaxScale = 1

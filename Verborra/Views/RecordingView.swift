@@ -95,14 +95,8 @@ struct RecordingView: View {
                 .frame(width: 32, height: 32)
                 .background(palette.pill, in: Circle())
 
-            VStack(alignment: .leading, spacing: 7) {
-                Text(caption)
-                    .font(.system(size: 13.5, weight: .semibold))
-                    .foregroundStyle(palette.text)
-                    .lineLimit(1)
-                IndeterminateBar()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            ShimmerText(text: caption, size: 15)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
         .accessibilityElement(children: .ignore)
