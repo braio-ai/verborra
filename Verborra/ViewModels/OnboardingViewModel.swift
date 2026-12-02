@@ -36,8 +36,9 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         guard let errorReporting else { return false }
         return errorReporting.isAvailable && !appSettings.hasAnsweredErrorReportingPrompt
     }
-    /// Issue #31: "Share anonymous usage statistics" on the completion step, ticked: on by default (ADR-0008).
-    var analyticsChoice: Bool = true
+    /// Issue #31: "Share anonymous usage statistics" on the completion step, ticked on a fresh install (ADR-0008);
+    /// a reshown onboarding starts from the stored switch, so an earlier opt-out survives.
+    var analyticsChoice: Bool
     /// Asked on the first onboarding of a build that can send.
     var asksAnalytics: Bool {
         guard let analytics else { return false }
@@ -89,6 +90,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         self.apiKeyValidationService = apiKeyValidationService
         self.errorReporting = errorReporting
         self.analytics = analytics
+        self.analyticsChoice = appSettings.isAnalyticsEnabled
         self.currentStep = .welcome
     }
 

@@ -117,6 +117,21 @@ final class AnalyticsConsentTests: XCTestCase {
         XCTAssertTrue(recorder.events.isEmpty)
     }
 
+    func testReshownOnboarding_keepsAnEarlierOptOut() {
+        // Settings › Advanced › Reset onboarding after the user switched usage statistics off.
+        UserDefaults.standard.set(false, forKey: "analyticsEnabled")
+        let settings = AppSettings(keychainService: MockKeychainService())
+        let recorder = Recorder()
+        let service = makeService(recorder: recorder)
+        let viewModel = makeViewModel(settings: settings, service: service)
+        XCTAssertFalse(viewModel.analyticsChoice)
+
+        viewModel.completeOnboarding()
+        XCTAssertFalse(settings.isAnalyticsEnabled)
+        XCTAssertFalse(service.isRunning)
+        XCTAssertTrue(recorder.events.isEmpty)
+    }
+
     func testStepChange_sendsStepViewed() {
         let events = OSAllocatedUnfairLock<[AnalyticsEvent]>(initialState: [])
         Analytics.sink.withLock { $0 = { event in events.withLock { $0.append(event) } } }
