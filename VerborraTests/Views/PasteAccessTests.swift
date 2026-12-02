@@ -54,7 +54,75 @@ final class PasteAccessTests: XCTestCase {
         XCTAssertGreaterThan(withAction.width, plain.width + 30, "the plate makes room for the button")
     }
 
+    // MARK: Paste without access
+
+    func testPasteTipTable() {
+        let granted = ControlBarView.pasteTip(hasAccessibility: true, isInputRecording: false)
+        XCTAssertEqual(granted.key, "overlay.tip.paste")
+        XCTAssertEqual(granted.keycaps, ["⌥", "V"])
+        XCTAssertFalse(granted.offersSettings)
+
+        let missing = ControlBarView.pasteTip(hasAccessibility: false, isInputRecording: false)
+        XCTAssertEqual(missing.key, "overlay.tip.pasteNoAccess")
+        XCTAssertEqual(missing.keycaps, [], "⌥ V does not paste without access")
+        XCTAssertTrue(missing.offersSettings)
+
+        let recording = ControlBarView.pasteTip(hasAccessibility: false, isInputRecording: true)
+        XCTAssertEqual(recording.key, "overlay.tip.pasteNoAccess")
+        XCTAssertEqual(recording.keycaps, [])
+        XCTAssertFalse(recording.offersSettings, "no way out of a voice input from a tooltip")
+    }
+
+    func testSettingsFromPasteKeepsTheChat() {
+        let viewModel = makeViewModel()
+        var opened: [String?] = []
+        viewModel.settingsOpener = { opened.append($0) }
+        viewModel.windowPhase = .postProcessing
+        viewModel.chatSession = ChatSession(systemPrompt: viewModel.selectedPrompt, voiceLanguage: .en, textLanguage: .ru)
+
+        viewModel.openSettings(tab: "general", keepsOverlay: true)
+        XCTAssertEqual(opened, ["general"])
+        XCTAssertEqual(viewModel.windowPhase, .postProcessing, "the window stays")
+        XCTAssertNotNil(viewModel.chatSession, "the chat stays")
+
+        viewModel.openSettings()
+        XCTAssertEqual(opened, ["general", nil])
+        XCTAssertNil(viewModel.chatSession, "the notices' Settings still closes the window")
+        XCTAssertEqual(viewModel.windowPhase, .preProcessing)
+    }
+
+    func testGeneralIsASettingsTab() {
+        XCTAssertEqual(SettingsTab(rawValue: "general"), .general)
+    }
+
+    func testPasteNoAccessLabelIsLocalized() throws {
+        for language in [SupportedLanguage.en, .ru] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language.rawValue, ofType: "lproj"))
+            let l10n = LocalizationManager(language: language, bundle: try XCTUnwrap(Bundle(path: path)))
+            let label = l10n.string("overlay.a11y.pasteNoAccess")
+            if language == .en {
+                XCTAssertEqual(label, "Paste, unavailable: needs Accessibility access")
+            } else {
+                XCTAssertNotNil(label.range(of: "\\p{Cyrillic}", options: .regularExpression), label)
+            }
+        }
+    }
+
     // MARK: Helpers
+
+    private func makeViewModel() -> RecordingViewModel {
+        let settings = AppSettings(keychainService: MockKeychainService())
+        return RecordingViewModel(
+            audioCaptureService: MockAudioCaptureService(),
+            transcriptionService: MockTranscriptionService(),
+            formattingService: MockFormattingService(),
+            pasteService: MockPasteService(),
+            settings: settings,
+            promptsStore: PromptsStore(fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("test-prompts-\(UUID().uuidString).json")),
+            audioDeviceManager: AudioDeviceManager(provider: MockAudioDeviceProvider(), settings: settings)
+        )
+    }
 
     /// Shows the probe in a real panel and returns the plate's rect in the probe's top-left coordinates.
     private func showProbe(counter: ClickCounter, action: OverlayTooltipAction?) throws -> CGRect {
