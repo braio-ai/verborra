@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **Glass transparency** and **Reduce motion** moved from **Settings › General** to the new **Settings › Recording window** tab.
+- While your recording is processed, the recording window and compact mode show a softly shimmering **Transcribing…** or **Rewriting…** instead of a sliding bar. With the system's Reduce Motion on, the label stays still.
+- When **Paste** is off because Verborra has no Accessibility access, its tooltip has a **Settings** button that opens **Settings › General**, where you can grant access. Your chat stays open.
 
 ## [2.0.0] - 2026-12-02
 
