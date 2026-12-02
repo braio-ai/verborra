@@ -58,6 +58,7 @@
 		4DE5DC3CAAECA1A62DCD8C73 /* SystemPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8628FAE5765CAFF120775D /* SystemPrompt.swift */; };
 		4FDE5C575FDB04A887AFA1A3 /* OverlayMotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7CA8A1826CEBA53277DE134 /* OverlayMotionTests.swift */; };
 		5029CB10EB9D8A1F939296AA /* OverlayActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 593FA0C103A47CCF99286660 /* OverlayActionsTests.swift */; };
+		50C5A1F7FDA799AF92A91899 /* AnalyticsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E469119B4ADBB64CF8595285 /* AnalyticsService.swift */; };
 		513D040BFA02B9D3694BB1B3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 0AAB0FFEC40A27C7E784DB2E /* Sparkle */; };
 		52C137762A17575D7F99F1BB /* ErrorReportScrubber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E76337112DE0A2486BE8D67 /* ErrorReportScrubber.swift */; };
 		5427CAE81D119F35B747A80A /* PromptsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF192A7036444B7450A5FCE /* PromptsStore.swift */; };
@@ -412,6 +413,7 @@
 		DDCFE0DEBB079EE9B7B751BD /* STTModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = STTModelTests.swift; sourceTree = "<group>"; };
 		E09750D94093FC23D0482BF6 /* MaxRecordingDuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaxRecordingDuration.swift; sourceTree = "<group>"; };
 		E463DA7595ABA44DD503C544 /* HotkeysSettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeysSettingsTab.swift; sourceTree = "<group>"; };
+		E469119B4ADBB64CF8595285 /* AnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsService.swift; sourceTree = "<group>"; };
 		E58F046E842E8CF115663922 /* LogEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogEntry.swift; sourceTree = "<group>"; };
 		E7AD243F269BF01D271A3036 /* VerborraAppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = VerborraAppIcon.icon; sourceTree = "<group>"; };
 		E8E5A4C4B34144FFF7DD51C5 /* StartTimingLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartTimingLogTests.swift; sourceTree = "<group>"; };
@@ -576,6 +578,7 @@
 		9029F789DB0442D58E6C7D1D /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				E469119B4ADBB64CF8595285 /* AnalyticsService.swift */,
 				AE4E30B4391AFCF74C8D33F9 /* APIKeyValidationService.swift */,
 				834CCBC0D899101DA564A16C /* AudioCaptureService.swift */,
 				997D4D034B29E3CFF71EFAD8 /* AudioDeviceManager.swift */,
@@ -912,6 +915,7 @@
 				10E8427991F30D793FA1A80E /* APIKeyValidationService.swift in Sources */,
 				A443733463DA13FE72A7A024 /* AdvancedSettingsTab.swift in Sources */,
 				D20941B3F95E593D78024E17 /* AnalyticsEvent.swift in Sources */,
+				50C5A1F7FDA799AF92A91899 /* AnalyticsService.swift in Sources */,
 				73ED100E5BCE954706730D2E /* AppSettings.swift in Sources */,
 				C1AA64DC0101492406EE15FC /* AudioCaptureService.swift in Sources */,
 				75B754BB26971694DB709B78 /* AudioDevice.swift in Sources */,
