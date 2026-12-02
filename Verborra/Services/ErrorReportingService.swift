@@ -225,6 +225,8 @@ final class ErrorReportingService {
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
         options.enableAutoSessionTracking = true
+        // One session per launch (D5): the SDK would start another after each 30 s without focus.
+        options.sessionTrackingIntervalMillis = UInt.max
         // Log events are captured on the service queue, whose stack says nothing about the failure.
         options.attachStacktrace = false
         options.maxBreadcrumbs = 50
@@ -302,7 +304,14 @@ final class ErrorReportingService {
     // MARK: - Live SDK
 
     static let liveBackend = Backend(
-        start: { SentrySDK.start(options: $0) },
+        start: { options in
+            SentrySDK.start(options: options)
+            // The SDK starts a session when the app becomes active; a menu bar app may never do so (D5).
+            // This is the hook the SDK offers hybrid SDKs; it is ignored when a session already runs.
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: Notification.Name("SentryHybridSdkDidBecomeActive"), object: nil)
+            }
+        },
         close: { SentrySDK.close() },
         capture: { payload, tags in
             SentrySDK.configureScope { $0.setTags(tags) }

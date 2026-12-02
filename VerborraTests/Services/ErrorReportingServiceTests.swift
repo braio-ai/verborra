@@ -298,6 +298,8 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertFalse(release.isTracingEnabled)
         XCTAssertTrue(release.enableAppHangTracking)
         XCTAssertTrue(release.enableAutoSessionTracking)
+        // One session per launch (D5): a later activation never starts a second one.
+        XCTAssertEqual(release.sessionTrackingIntervalMillis, UInt.max)
         XCTAssertTrue(release.enableCrashHandler)
         // The SDK default: <bundle id>@<CFBundleShortVersionString>+<CFBundleVersion>.
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
