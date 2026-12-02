@@ -4,8 +4,9 @@ import SwiftUI
 //
 // Voice level indicator: round-capped bars 3 pt wide with a 2.5 pt gap, in the label colour, taller bars
 // darker (opacity 22–62 %), faded at both edges. Bar heights follow the audio level through the square-root
-// curve `mapAmplitude` (014) inside a range that scales with the container: 6–30 pt in the 32 pt row of the
-// floating window. In Ready (`isIdle`) the bars ripple slowly left to right (handoff §7.4).
+// curve `mapAmplitude` (014) times `displayGain`, inside a range that scales with the container: 6–30 pt in a
+// 32 pt container, 9–45 pt in the floating window's 48 pt one (the owner asked for a larger, livelier wave).
+// In Ready (`isIdle`) the bars ripple slowly left to right (handoff §7.4).
 
 struct AudioWaveformView: View {
     let audioLevel: Float
@@ -21,6 +22,8 @@ struct AudioWaveformView: View {
     private static let idleHeight: CGFloat = 4
     private static let barWidth: CGFloat = 3
     private static let barGap: CGFloat = 2.5
+    /// Lifts quiet speech: a normal voice reaches about 90 % of the range instead of 50 %.
+    static let displayGain = 1.8
 
     var body: some View {
         GeometryReader { proxy in
@@ -83,7 +86,7 @@ struct AudioWaveformView: View {
 
     /// Bar heights for `level`: a centre-weighted envelope with a per-bar variation; all at the minimum in silence.
     static func barHeights(level: Float, count: Int, range: ClosedRange<CGFloat> = 6...30) -> [CGFloat] {
-        let display = mapAmplitude(level)
+        let display = min(mapAmplitude(level) * displayGain, 1)
         let span = range.upperBound - range.lowerBound
         return (0..<count).map { index in
             let position = count > 1 ? Double(index) / Double(count - 1) : 0.5

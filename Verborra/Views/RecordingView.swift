@@ -80,7 +80,7 @@ struct RecordingView: View {
             .frame(width: 32, height: 32)
 
             AudioWaveformView(audioLevel: viewModel.audioLevel, barCount: 40, isIdle: !isRecording)
-                .frame(height: 32)
+                .frame(height: 48)
                 .frame(maxWidth: .infinity)
 
             timer(isRecording: isRecording, palette: palette)
@@ -94,7 +94,8 @@ struct RecordingView: View {
         var remaining = viewModel.settings.maxRecordingDuration.timeInterval
         if case .recording(_, let left) = viewModel.state { remaining = left }
         let isWarning = isRecording && remaining <= 30 && remaining > 0
-        let color = !isRecording ? palette.secondaryText : isWarning ? palette.warning : palette.text
+        // Running time is muted (70 % label colour, owner's call), still a step darker than Ready's grey.
+        let color = !isRecording ? palette.secondaryText : isWarning ? palette.warning : palette.text.opacity(0.7)
         let text = Self.format(remaining)
         return Text(text)
             .font(.system(size: 14, weight: .semibold).monospacedDigit())
