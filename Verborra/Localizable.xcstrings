@@ -3117,6 +3117,74 @@
         }
       }
     },
+    "settings.advanced.analytics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage statistics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Статистика использования"
+          }
+        }
+      }
+    },
+    "settings.advanced.analytics.details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is sent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что отправляется"
+          }
+        }
+      }
+    },
+    "settings.advanced.analytics.enable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share anonymous usage statistics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять анонимную статистику использования"
+          }
+        }
+      }
+    },
+    "settings.advanced.analytics.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On by default. Sends which features you use, how long dictation takes, the app and macOS version and a random install ID. Never sent: your speech and text, prompts, vocabulary, clipboard, API key, or the names of your devices."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включено по умолчанию. Мы получаем сведения о том, какими функциями вы пользуетесь и сколько длится диктовка, а также версии приложения и macOS и случайный идентификатор установки. Никогда не отправляются: ваша речь и текст, промпты, словарь, буфер обмена, API-ключ и названия ваших устройств."
+          }
+        }
+      }
+    },
     "settings.advanced.audioSave" : {
       "extractionState" : "stale",
       "localizations" : {

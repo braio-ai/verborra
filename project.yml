@@ -33,6 +33,10 @@ packages:
   Sentry:
     url: https://github.com/getsentry/sentry-cocoa
     exactVersion: 9.36.0
+  # Issue #31 (ADR-0008): anonymous usage statistics; exact pin for the same reason as Sparkle.
+  PostHog:
+    url: https://github.com/PostHog/posthog-ios
+    exactVersion: 4.2.5
 
 targets:
   Verborra:
@@ -68,6 +72,11 @@ targets:
         # Sentry DSN for opt-in error reports (ADR-0007): not a secret, it only allows sending events.
         # Empty leaves reporting off (the toggle is disabled).
         SENTRY_DSN: "https://6b2318a0cef52006d10742991c039fb1@o4511582935580672.ingest.de.sentry.io/4512532230438992"
+        # PostHog project key for usage statistics (ADR-0008): not a secret, it only allows sending events.
+        # Empty leaves usage statistics off (the toggle is disabled).
+        POSTHOG_PROJECT_KEY: "phc_xDUVREStqBZHu8oHWRv5WkdtyGZ9Rk7r987SFuVoSTYg"
+        # The EU region of PostHog Cloud; only an https URL is used.
+        POSTHOG_HOST: "https://eu.i.posthog.com"
       configs:
         # Development signing injects get-task-allow; a Release build must not carry it (ADR-0004).
         Release:
@@ -83,6 +92,8 @@ targets:
         product: Sparkle
       - package: Sentry
         product: Sentry
+      - package: PostHog
+        product: PostHog
 
   VerborraTests:
     type: bundle.unit-test

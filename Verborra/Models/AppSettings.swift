@@ -436,6 +436,25 @@ final class AppSettings {
         }
     }
 
+    // MARK: - Usage statistics (issue #31, ADR-0008)
+
+    @ObservationIgnored
+    @AppStorage("analyticsEnabled")
+    private var _isAnalyticsEnabled: Bool = true
+
+    /// Anonymous usage statistics: on by default, turned off in onboarding or Settings › Advanced.
+    var isAnalyticsEnabled: Bool {
+        get {
+            access(keyPath: \.isAnalyticsEnabled)
+            return _isAnalyticsEnabled
+        }
+        set {
+            withMutation(keyPath: \.isAnalyticsEnabled) {
+                _isAnalyticsEnabled = newValue
+            }
+        }
+    }
+
     // MARK: - Personal Preferences (012-vocabularies)
 
     @ObservationIgnored

@@ -6,6 +6,7 @@ struct AdvancedSettingsTab: View {
     @Environment(LocalizationManager.self) private var l10n
     @Environment(AppSettings.self) private var appSettings
     @Environment(ErrorReportingService.self) private var errorReporting
+    @Environment(AnalyticsService.self) private var analytics
     @State private var showRestartNotice = false
     @State private var resolvedFolderPath: String?
     private let log = DiagnosticLogger.logger(for: .settings)
@@ -52,6 +53,30 @@ struct AdvancedSettingsTab: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if !errorReporting.isAvailable {
+                        Text(l10n.string("settings.advanced.errorReports.unavailable"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            // MARK: - Usage Statistics Section (issue #31)
+            Section(l10n.string("settings.advanced.analytics")) {
+                VStack(alignment: .leading, spacing: 4) {
+                    // Applies at once; off deletes the install ID and unsent events.
+                    Toggle(l10n.string("settings.advanced.analytics.enable"), isOn: Binding(
+                        get: { appSettings.isAnalyticsEnabled && analytics.isAvailable },
+                        set: { analytics.setEnabled($0, settings: appSettings) }
+                    ))
+                    .disabled(!analytics.isAvailable)
+                    Text(l10n.string("settings.advanced.analytics.hint"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let url = URL(string: "https://github.com/dbknv/verborra/blob/main/docs/usage-statistics.md") {
+                        Link(l10n.string("settings.advanced.analytics.details"), destination: url)
+                            .font(.caption)
+                    }
+                    if !analytics.isAvailable {
                         Text(l10n.string("settings.advanced.errorReports.unavailable"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
