@@ -292,7 +292,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showOnboardingIfNeeded() {
         if onboardingViewModel == nil {
             onboardingViewModel = OnboardingViewModel(
-                appSettings: appSettings, loginItemService: loginItemService, errorReporting: errorReportingService
+                appSettings: appSettings, loginItemService: loginItemService, errorReporting: errorReportingService,
+                analytics: analyticsService
             )
         }
         // T010 [US1]: If microphone not granted, show onboarding regardless of isOnboardingCompleted (FR-001, FR-002)
@@ -307,6 +308,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.showLaunchWhatsNewIfPending()
         }
         onboardingWindow = window
+        Analytics.capture(.onboardingStepViewed(onboardingViewModel.currentStep))
         NSApp.setActivationPolicy(.regular)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)

@@ -5,8 +5,9 @@ struct CompletionStep: View {
     @Environment(LocalizationManager.self) private var l10n
 
     var body: some View {
-        // 12, not 16: the fixed-size window needs the room for the error reports checkbox (issue #30)
-        VStack(spacing: 12) {
+        // 10, not 16: the fixed-size window needs the room for the error reports (issue #30) and usage
+        // statistics (issue #31) checkboxes
+        VStack(spacing: 10) {
             Spacer()
 
             Image(systemName: "checkmark.circle.fill")
@@ -60,7 +61,7 @@ struct CompletionStep: View {
             .padding(.top, 4)
 
             // spec 015 (FR-005): asked once, applied when the user finishes onboarding
-            if viewModel.asksLaunchAtLogin || viewModel.asksErrorReporting {
+            if viewModel.asksLaunchAtLogin || viewModel.asksErrorReporting || viewModel.asksAnalytics {
                 VStack(alignment: .leading, spacing: 4) {
                     if viewModel.asksLaunchAtLogin {
                         Toggle(l10n.string("onboarding.completion.launchAtLogin"), isOn: $viewModel.launchAtLoginChoice)
@@ -76,6 +77,12 @@ struct CompletionStep: View {
                         Toggle(l10n.string("onboarding.completion.errorReports"), isOn: $viewModel.errorReportingChoice)
                             .toggleStyle(.checkbox)
                             .help(l10n.string("settings.advanced.errorReports.hint"))
+                    }
+                    // Issue #31: ticked; nothing is sent before the user leaves this step with it ticked
+                    if viewModel.asksAnalytics {
+                        Toggle(l10n.string("settings.advanced.analytics.enable"), isOn: $viewModel.analyticsChoice)
+                            .toggleStyle(.checkbox)
+                            .help(l10n.string("settings.advanced.analytics.hint"))
                     }
                 }
             }

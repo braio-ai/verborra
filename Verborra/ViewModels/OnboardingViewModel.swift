@@ -17,7 +17,12 @@ protocol OnboardingServiceProtocol {
 @MainActor
 @Observable
 final class OnboardingViewModel: OnboardingServiceProtocol {
-    var currentStep: OnboardingStep
+    var currentStep: OnboardingStep {
+        didSet {
+            // Issue #31: dropped while usage statistics do not run (a fresh install before the last step)
+            if currentStep != oldValue { Analytics.capture(.onboardingStepViewed(currentStep)) }
+        }
+    }
     var audioLevel: Float = 0.0
     /// spec 015 (US1): "Start Verborra at login" on the completion step, on by default.
     var launchAtLoginChoice: Bool = true
@@ -31,8 +36,16 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         guard let errorReporting else { return false }
         return errorReporting.isAvailable && !appSettings.hasAnsweredErrorReportingPrompt
     }
+    /// Issue #31: "Share anonymous usage statistics" on the completion step, ticked: on by default (ADR-0008).
+    var analyticsChoice: Bool = true
+    /// Asked on the first onboarding of a build that can send.
+    var asksAnalytics: Bool {
+        guard let analytics else { return false }
+        return analytics.isAvailable && !appSettings.isOnboardingCompleted
+    }
     private let loginItemService: LoginItemServiceProtocol
     private let errorReporting: ErrorReportingService?
+    private let analytics: AnalyticsService?
     private let log = DiagnosticLogger.logger(for: .lifecycle)
 
     // T014 [US2]: Use PermissionManager instead of local state (FR-015)
@@ -67,13 +80,15 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         appSettings: AppSettings = AppSettings(),
         apiKeyValidationService: APIKeyValidationServiceProtocol = APIKeyValidationService(),
         loginItemService: LoginItemServiceProtocol? = nil,
-        errorReporting: ErrorReportingService? = nil
+        errorReporting: ErrorReportingService? = nil,
+        analytics: AnalyticsService? = nil
     ) {
         self.audioCaptureService = audioCaptureService ?? AudioCaptureService()
         self.appSettings = appSettings
         self.loginItemService = loginItemService ?? LoginItemService(intentStore: appSettings)
         self.apiKeyValidationService = apiKeyValidationService
         self.errorReporting = errorReporting
+        self.analytics = analytics
         self.currentStep = .welcome
     }
 
@@ -104,7 +119,20 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         if asksErrorReporting {
             errorReporting?.recordAnswer(errorReportingChoice, settings: appSettings)
         }
+        let asksAnalytics = asksAnalytics
         appSettings.isOnboardingCompleted = true
+        // Issue #31 (Q3): applied after onboarding is marked complete, the service's condition to start;
+        // unticked stops it before `onboarding_completed`, which is then dropped.
+        if asksAnalytics {
+            analytics?.setEnabled(analyticsChoice, settings: appSettings)
+        }
+        Analytics.capture(.onboardingCompleted(
+            apiKeySaved: appSettings.hasApiKey,
+            microphoneGranted: isMicrophoneGranted,
+            accessibilityGranted: isAccessibilityGranted,
+            launchAtLogin: loginItemService.status == .enabled,
+            errorReports: appSettings.isErrorReportingEnabled
+        ))
         stopMicTest()
     }
 

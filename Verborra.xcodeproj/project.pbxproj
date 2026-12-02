@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00AB259420524DE47042A87B /* AnalyticsConsentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE5B4CA1A9DC7CCFB081754 /* AnalyticsConsentTests.swift */; };
 		029F8AA6A9847BA2285C6479 /* RecordingViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6CB4DB54CFA9B01C794C0AB /* RecordingViewModelTests.swift */; };
 		02CB0FD17D3AE3AF49E13632 /* UpdateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 987103D2BBA43A0B4EBF9883 /* UpdateServiceTests.swift */; };
 		07C3D40F4649BEB48D117464 /* ErrorReportingConsentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98350E62C4F0FAC78694560C /* ErrorReportingConsentTests.swift */; };
@@ -401,6 +402,7 @@
 		CA9736FB7CD500ECB4F2FF3D /* LanguageResolutionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageResolutionTests.swift; sourceTree = "<group>"; };
 		CB7454C565ADD0D57224520B /* BluetoothProfileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothProfileManager.swift; sourceTree = "<group>"; };
 		CC1C453C09EFB56DCD82F31D /* DiagnosticLoggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticLoggerTests.swift; sourceTree = "<group>"; };
+		CDE5B4CA1A9DC7CCFB081754 /* AnalyticsConsentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsConsentTests.swift; sourceTree = "<group>"; };
 		D241A7F650196A2FFB05740F /* LegacyBundleIDMigrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyBundleIDMigrator.swift; sourceTree = "<group>"; };
 		D5941AF9AD1084AB84A15F27 /* Verborra-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Verborra-Bridging-Header.h"; sourceTree = "<group>"; };
 		D751C0F74891EC8ED67220FC /* FnTrackingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FnTrackingTests.swift; sourceTree = "<group>"; };
@@ -698,6 +700,7 @@
 			isa = PBXGroup;
 			children = (
 				FF723D83EF9FFD5942C61388 /* AlwaysRecordTests.swift */,
+				CDE5B4CA1A9DC7CCFB081754 /* AnalyticsConsentTests.swift */,
 				C8BA98BDBB76C9C123947DB2 /* CompactModeTests.swift */,
 				C779D15E2F41F097136A9B79 /* DictationFlowTests.swift */,
 				98350E62C4F0FAC78694560C /* ErrorReportingConsentTests.swift */,
@@ -1028,6 +1031,7 @@
 				A51AD2FA824B87FDD6951E32 /* APIErrorLogTests.swift in Sources */,
 				DDB0CE139971B539267D6EF2 /* APIKeyValidationServiceTests.swift in Sources */,
 				76874745CBE66E513DBDECD7 /* AlwaysRecordTests.swift in Sources */,
+				00AB259420524DE47042A87B /* AnalyticsConsentTests.swift in Sources */,
 				461CAEFF0105D47120E586EE /* AnalyticsEventTests.swift in Sources */,
 				927335A5CB73D531B6000109 /* AnalyticsServiceTests.swift in Sources */,
 				DBD46A6F7B83EA992C10FA1E /* AppIconTests.swift in Sources */,
