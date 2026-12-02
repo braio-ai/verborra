@@ -11,4 +11,4 @@ Accepted and proposed ADRs. An accepted ADR is binding; a proposed one is not de
 | [ADR-0005](0005-sparkle-auto-update.md) | Auto-update from GitHub Releases with Sparkle 2 | accepted | platform/updates, platform/stack, process/releases, security/app-hardening |
 | [ADR-0006](0006-audio-engine-built-ahead.md) | Build the next audio engine ahead for a non-Bluetooth input | accepted | audio/capture |
 | [ADR-0007](0007-sentry-error-reporting.md) | Opt-in crash and error reports with Sentry SaaS in the EU region | proposed | logging/error-reporting, security/privacy, platform/stack, process/releases |
-| [ADR-0008](0008-posthog-product-analytics.md) | Anonymous usage statistics with PostHog Cloud in the EU region, on by default | proposed | logging/analytics, quality/observability, security/privacy, platform/stack |
+| [ADR-0008](0008-posthog-product-analytics.md) | Anonymous usage statistics with PostHog Cloud in the EU region, on by default | accepted | logging/analytics, quality/observability, security/privacy, platform/stack |

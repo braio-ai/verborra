@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-02
 decision-makers: [project owner]
 areas: [logging/analytics, quality/observability, security/privacy, platform/stack]
