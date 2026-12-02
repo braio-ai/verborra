@@ -422,6 +422,8 @@ struct MiniPillPiece: ViewModifier {
     /// The error's 0.5 pt outline of the status piece.
     var outline: Color?
     @Environment(\.overlayMotion) private var motion
+    /// True only while hiding: the collapse scale must not be the appear's starting point.
+    @State private var collapsing = false
 
     func body(content: Content) -> some View {
         let rest = OverlayLayout.miniPieceFrames()[index]
@@ -466,17 +468,17 @@ struct MiniPillPiece: ViewModifier {
             .overlayShell(fill, cornerRadius: OverlayLayout.miniSize.height / 2)
             .modifier(ShellAxisFrame(length: size.width, axis: .horizontal, alignment: .center))
             .animation(
-                presented ? motion.animation(appear.width, delay: delay) : motion.shrink(hide.widthDuration),
+                presented ? motion.animation(appear.width, delay: delay) : motion.easeIn(mini.hideDuration),
                 value: presented
             )
             .modifier(ShellAxisFrame(length: size.height, axis: .vertical, alignment: .center))
             .animation(
-                presented ? motion.animation(appear.height, delay: delay) : motion.shrink(hide.widthDuration),
+                presented ? motion.animation(appear.height, delay: delay) : motion.easeIn(mini.hideDuration),
                 value: presented
             )
             .offset(x: travel)
             .animation(
-                presented ? motion.animation(appear.width, delay: delay) : motion.shrink(hide.widthDuration),
+                presented ? motion.animation(appear.width, delay: delay) : motion.easeIn(mini.hideDuration),
                 value: presented
             )
             .blur(radius: presented ? 0 : mini.seedBlur)
@@ -488,9 +490,20 @@ struct MiniPillPiece: ViewModifier {
             .opacity(presented ? 1 : 0)
             .animation(
                 presented ? motion.easeOut(mini.pieceOpacityDuration, delay: delay)
-                    : motion.easeIn(hide.opacityDuration, delay: hide.opacityDelay),
+                    : motion.easeIn(mini.hideDuration),
                 value: presented
             )
+            .scaleEffect(collapsing ? mini.hideEndScale : 1)
+            .animation(motion.easeIn(mini.hideDuration), value: collapsing)
             .frame(width: rest.width, height: rest.height)
+            .onChange(of: presented) { _, isPresented in
+                if isPresented {
+                    var reset = Transaction()
+                    reset.disablesAnimations = true
+                    withTransaction(reset) { collapsing = false }
+                } else {
+                    collapsing = true
+                }
+            }
     }
 }

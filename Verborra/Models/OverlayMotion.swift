@@ -148,6 +148,10 @@ struct OverlayMotion: Equatable {
         /// Hide: content opacity and blur, then its scale, ease-in.
         var contentOutDuration = 0.12
         var contentOutScaleDuration = 0.14
+        /// Hide (owner's call): each piece collapses into a point on an accelerating curve instead of easing out
+        /// at its seed, so nothing lingers as a small square at the end.
+        var hideDuration = 0.24
+        var hideEndScale = 0.02
         /// Status change: the capsule's own jelly.
         var capsuleJellyDuration = 0.75
         var capsuleJelly = [JellyKeyframe(at: 0.30, x: 1.05, y: 0.86), JellyKeyframe(at: 0.60, x: 0.98, y: 1.07)]
@@ -227,6 +231,7 @@ struct OverlayMotion: Equatable {
         motion.mini.contentBlur = 0
         motion.mini.contentStartScale = 1
         motion.mini.capsuleJelly = []
+        motion.mini.hideEndScale = 1
 
         motion.press.scale = 1
 

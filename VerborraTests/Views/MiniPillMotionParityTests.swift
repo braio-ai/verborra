@@ -69,7 +69,9 @@ final class MiniPillMotionParityTests: XCTestCase {
         let hide = OverlayMotion.standard.hide
         guard let atSeed = mini[3].frames.first(where: { $0.size == OverlayLayout.miniCapsuleSeed })
         else { return XCTFail("the piece never reached its seed") }
-        XCTAssertEqual(atSeed.time, hide.widthDuration, accuracy: 0.06, "the hide runs on the full window's shrink")
+        // Owner's call: the pill collapses faster than the full window, ending in a point, not easing out at the seed.
+        XCTAssertEqual(atSeed.time, OverlayMotion.standard.mini.hideDuration, accuracy: 0.06, "the pill's own quick hide")
+        XCTAssertLessThan(OverlayMotion.standard.mini.hideDuration, hide.widthDuration)
         XCTAssertLessThanOrEqual(atSeed.time, hide.total + 0.03, "back at the seed before the panel is ordered out")
     }
 
