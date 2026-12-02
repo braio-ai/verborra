@@ -28,15 +28,38 @@ final class ErrorReportingService {
 
     private(set) var isRunning = false
 
-    @ObservationIgnored private let dsn: String
-    @ObservationIgnored private let isDebugBuild: Bool
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let cacheDirectory: URL
-    @ObservationIgnored private let backend: Backend
-    @ObservationIgnored private let baseRedactions: () -> [String]
-    @ObservationIgnored private let now: @Sendable () -> Date
-    @ObservationIgnored private let log = DiagnosticLogger.logger(for: .lifecycle)
-    @ObservationIgnored private let queue = DispatchQueue(label: "ai.braio.verborra.errorReporting", qos: .utility)
+    /// Limit `report-events-per-fingerprint`: later events of one fingerprint in a launch become breadcrumbs.
+    nonisolated static let eventsPerFingerprint = 3
+    /// A `Recording error shown` this soon after another event repeats that event's failure (R9).
+    nonisolated static let duplicateWindow: TimeInterval = 30
+    /// Marks the breadcrumbs this service makes; `beforeBreadcrumb` drops every other one.
+    nonisolated static let breadcrumbOrigin = "verborra"
+    /// Log keys whose last value becomes a scope tag, and the tag's name.
+    nonisolated static let tagKeys: [String: String] = [
+        "mode": "mode", "model": "model", "bluetooth": "bluetooth", "warm": "warm", "selection": "selection",
+        "mechanism": "mechanism", "transport": "input_transport", "family": "input_family"
+    ]
+
+    private struct RouterState {
+        var tags: [String: String] = [:]
+        var eventCounts: [[String]: Int] = [:]
+        var lastEventAt: Date?
+    }
+
+    private let dsn: String
+    private let isDebugBuild: Bool
+    private let defaults: UserDefaults
+    private let cacheDirectory: URL
+    private let baseRedactions: @Sendable () -> [String]
+    private let log = DiagnosticLogger.logger(for: .lifecycle)
+    private let queue = DispatchQueue(label: "ai.braio.verborra.errorReporting", qos: .utility)
+    @ObservationIgnored private weak var deviceManager: AudioDeviceManager?
+    // Read on the service queue, so these are thread-safe values, never main-actor state.
+    nonisolated private let backend: Backend
+    nonisolated private let now: @Sendable () -> Date
+    nonisolated private let redactionSnapshot = OSAllocatedUnfairLock(initialState: [String]())
+    nonisolated private let routerState = OSAllocatedUnfairLock(initialState: RouterState())
+    nonisolated private let scrubber: ErrorReportScrubber
 
     init(
         dsn: String?,
@@ -54,6 +77,45 @@ final class ErrorReportingService {
         self.backend = backend
         self.baseRedactions = redactions
         self.now = now
+        let snapshot = redactionSnapshot
+        self.scrubber = ErrorReportScrubber(redactions: { snapshot.withLock { $0 } })
+        refreshRedactions()
+    }
+
+    /// The user name, full name, home folder, computer name and local host name: never sent.
+    nonisolated static func identityRedactions() -> [String] {
+        let computerName = SCDynamicStoreCopyComputerName(nil, nil) as String?
+        let hostName = SCDynamicStoreCopyLocalHostName(nil) as String?
+        return [NSUserName(), NSFullUserName(), NSHomeDirectory(), computerName, hostName]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty }
+    }
+
+    /// Keeps the names and UIDs of the input devices in the redaction list (R12). Called once `AppController` exists.
+    func watchDevices(_ manager: AudioDeviceManager) {
+        deviceManager = manager
+        refreshRedactions()
+        observeDevices(manager)
+    }
+
+    private func observeDevices(_ manager: AudioDeviceManager) {
+        withObservationTracking {
+            _ = manager.devices
+        } onChange: { [weak self, weak manager] in
+            Task { @MainActor in
+                guard let self, let manager else { return }
+                self.refreshRedactions()
+                self.observeDevices(manager)
+            }
+        }
+    }
+
+    private func refreshRedactions() {
+        let devices = (deviceManager?.devices ?? [])
+            .filter { !$0.isSystemDefaultEntry }
+            .flatMap { [$0.name, $0.uid] }
+        let list = baseRedactions() + devices
+        redactionSnapshot.withLock { $0 = list }
     }
 
     /// A DSN is built in, and a DEBUG build sends only with `errorReportingInDebug`.
@@ -74,6 +136,7 @@ final class ErrorReportingService {
             return
         }
         guard !isRunning else { return }
+        refreshRedactions()
         backend.start(Self.makeOptions(
             dsn: dsn, version: Self.bundleVersion, isDebugBuild: isDebugBuild, cacheDirectory: cacheDirectory
         ))
@@ -87,16 +150,154 @@ final class ErrorReportingService {
     // MARK: - Routing (serial queue)
 
     /// Maps one log entry to an event or a breadcrumb. Runs on the service queue; reads no main-actor state.
-    nonisolated func route(_ entry: LogEntry) {}
+    nonisolated func route(_ entry: LogEntry) {
+        guard var payload = scrubber.payload(for: entry) else { return }
+        let time = now()
+        let (kind, data, message, fingerprint) = (payload.kind, payload.data, payload.message, payload.fingerprint)
+        let (newKind, tags) = routerState.withLock { state -> (ReportPayload.Kind, [String: String]) in
+            for (key, tag) in Self.tagKeys {
+                if let value = data[key] { state.tags[tag] = value }
+            }
+            guard case .event = kind else { return (kind, state.tags) }
+            if message == "Recording error shown",
+               let last = state.lastEventAt, time.timeIntervalSince(last) < Self.duplicateWindow {
+                return (.breadcrumb(level: .error), state.tags)
+            }
+            if message == "Uncaught exception" {
+                // The crash handler reports the same exception with its stack trace.
+                return (.breadcrumb(level: .error), state.tags)
+            }
+            let count = state.eventCounts[fingerprint, default: 0] + 1
+            state.eventCounts[fingerprint] = count
+            guard count <= Self.eventsPerFingerprint else { return (.breadcrumb(level: .error), state.tags) }
+            state.lastEventAt = time
+            return (kind, state.tags)
+        }
+        payload.kind = newKind
+        backend.capture(payload, tags)
+    }
 
     // MARK: - SDK options
 
-    static func makeOptions(dsn: String, version: String, isDebugBuild: Bool, cacheDirectory: URL) -> Options {
+    nonisolated static func makeOptions(
+        dsn: String, version: String, isDebugBuild: Bool, cacheDirectory: URL
+    ) -> Options {
         let options = Options()
         options.dsn = dsn
+        options.debug = false
         options.cacheDirectoryPath = cacheDirectory.path
+        options.environment = isDebugBuild ? "debug" : (version.contains("-") ? "prerelease" : "release")
+        // Release and dist stay the SDK default: ai.braio.verborra@<version>+<build>.
+        options.sendDefaultPii = false
+        // No swizzling: the SDK never sees URLSession (no auth headers, URLs or bodies) and never
+        // turns uncaught NSExceptions into crashes (D4, R4).
+        options.enableSwizzling = false
+        options.enableUncaughtNSExceptionReporting = false
+        options.enableAutoBreadcrumbTracking = false
+        options.enableNetworkBreadcrumbs = false
+        options.enableNetworkTracking = false
+        options.enableCaptureFailedRequests = false
+        options.enableAutoPerformanceTracing = false
+        options.enableMetricKit = false
+        options.enableLogs = false
+        options.enableCrashHandler = true
+        options.enableAppHangTracking = true
+        options.enableAutoSessionTracking = true
+        // Log events are captured on the service queue, whose stack says nothing about the failure.
+        options.attachStacktrace = false
+        options.maxBreadcrumbs = 50
+        options.beforeSend = { event in
+            let event = scrub(event)
+            // A crash is sent on the next launch, when the current stage says nothing about it.
+            if event.level != .fatal, event.tags?["stage"] == nil {
+                event.tags = (event.tags ?? [:]).merging(["stage": currentStage()]) { old, _ in old }
+            }
+            return event
+        }
+        options.beforeBreadcrumb = { $0.origin == breadcrumbOrigin ? $0 : nil }
         return options
     }
+
+    /// Layer 4 of the privacy rules for SDK-made events (crash, hang): only the install ID, no host or
+    /// device name, no time zone, and no user name in paths.
+    nonisolated static func scrub(_ event: Event) -> Event {
+        event.user = event.user?.userId.map { User(userId: $0) }
+        event.serverName = nil
+        event.request = nil
+        if var context = event.context {
+            for key in context.keys {
+                context[key]?["timezone"] = nil
+            }
+            context["device"]?["name"] = nil
+            event.context = context
+        }
+        let stacks = [event.stacktrace]
+            + (event.exceptions ?? []).map(\.stacktrace)
+            + (event.threads ?? []).map(\.stacktrace)
+        for frame in stacks.compactMap({ $0 }).flatMap(\.frames) {
+            frame.package = frame.package.map(SensitiveMasker.maskHomePaths)
+            frame.fileName = frame.fileName.map(SensitiveMasker.maskHomePaths)
+        }
+        for exception in event.exceptions ?? [] {
+            exception.value = exception.value.map { SensitiveMasker.maskHomePaths(SensitiveMasker.maskSecrets($0)) }
+        }
+        for image in event.debugMeta ?? [] {
+            image.codeFile = image.codeFile.map(SensitiveMasker.maskHomePaths)
+        }
+        return event
+    }
+
+    nonisolated static func makeBreadcrumb(_ payload: ReportPayload) -> Sentry.Breadcrumb {
+        let level: ReportPayload.Level = switch payload.kind {
+        case .event(let level), .breadcrumb(let level): level
+        }
+        let crumb = Sentry.Breadcrumb(level: sentryLevel(level), category: payload.category)
+        crumb.message = payload.message
+        crumb.origin = breadcrumbOrigin
+        for (key, value) in payload.data {
+            crumb.setData(value: value, key: key)
+        }
+        if let code = payload.errorCode {
+            crumb.setData(value: code, key: "errorCode")
+        }
+        return crumb
+    }
+
+    nonisolated private static func sentryLevel(_ level: ReportPayload.Level) -> SentryLevel {
+        switch level {
+        case .error: .error
+        case .warning: .warning
+        case .info: .info
+        }
+    }
+
+    nonisolated private static func currentStage() -> String {
+        MainThreadWatchdog.hangContext.withLock { $0.stage }
+    }
+
+    // MARK: - Live SDK
+
+    static let liveBackend = Backend(
+        start: { SentrySDK.start(options: $0) },
+        close: { SentrySDK.close() },
+        capture: { payload, tags in
+            SentrySDK.configureScope { $0.setTags(tags) }
+            switch payload.kind {
+            case .breadcrumb:
+                SentrySDK.addBreadcrumb(makeBreadcrumb(payload))
+            case .event(let level):
+                let event = Event(level: sentryLevel(level))
+                event.message = SentryMessage(formatted: payload.message)
+                event.logger = payload.category
+                var eventTags = ["category": payload.category, "stage": currentStage()]
+                eventTags["error_code"] = payload.errorCode
+                event.tags = eventTags
+                event.extra = payload.data
+                event.fingerprint = payload.fingerprint
+                SentrySDK.capture(event: event)
+            }
+        }
+    )
 
     private static var bundleVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
