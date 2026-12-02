@@ -46,6 +46,7 @@
 		457450A1C873AC2EE873E544 /* OverlayMenuPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1011AD9581E90A93691449F7 /* OverlayMenuPanel.swift */; };
 		47987D4383F2CB653EE1DE29 /* SensitiveMasker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3450DD304E358D27659545E2 /* SensitiveMasker.swift */; };
 		4850A7BAAE60FACBFD71B0D1 /* TranscriptionResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13787D9040762FAFBA3A24F8 /* TranscriptionResult.swift */; };
+		4A43A73343BC49303C76DF0D /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 77AEBFDDDD4D06766427EC22 /* Sentry */; };
 		4CDA69C809C4D8C47A051A36 /* VocabulariesSettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76CA472C0B300E22FEB7693 /* VocabulariesSettingsTab.swift */; };
 		4DA408F8EC3627722A190574 /* OverlayLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8FDFE9F986BE4CF9D184B9 /* OverlayLayoutTests.swift */; };
 		4DE5DC3CAAECA1A62DCD8C73 /* SystemPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8628FAE5765CAFF120775D /* SystemPrompt.swift */; };
@@ -54,6 +55,7 @@
 		513D040BFA02B9D3694BB1B3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 0AAB0FFEC40A27C7E784DB2E /* Sparkle */; };
 		5427CAE81D119F35B747A80A /* PromptsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF192A7036444B7450A5FCE /* PromptsStore.swift */; };
 		55728D6D006598AC980EA834 /* GlobalShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A5B0094C843BD7E3437A66C /* GlobalShortcutTests.swift */; };
+		570A358FBEAC7EA240F438AB /* ErrorReportingServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD844B9ACEAC1BA401F99DD8 /* ErrorReportingServiceTests.swift */; };
 		579221F41D460304072B3AF6 /* StreamingFormattingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B09C2E5170CD701556C6A904 /* StreamingFormattingService.swift */; };
 		59D340061A332338D3E58C14 /* OverlayPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8747496268577C106289EB9 /* OverlayPresentation.swift */; };
 		5B4CB6496310973DE093D425 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 3AF8430E18A66052ADD50771 /* KeyboardShortcuts */; };
@@ -398,6 +400,7 @@
 		F8A84961787F297537A8343C /* OverlayGlassSettingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayGlassSettingTests.swift; sourceTree = "<group>"; };
 		FA0E2D750701070C3CBDC27D /* PermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionManager.swift; sourceTree = "<group>"; };
 		FA23B0AEFE61524C4396F159 /* SupportedLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportedLanguage.swift; sourceTree = "<group>"; };
+		FD844B9ACEAC1BA401F99DD8 /* ErrorReportingServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorReportingServiceTests.swift; sourceTree = "<group>"; };
 		FF723D83EF9FFD5942C61388 /* AlwaysRecordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlwaysRecordTests.swift; sourceTree = "<group>"; };
 		FFBDAAA4711355672719081F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -411,6 +414,7 @@
 				5B4CB6496310973DE093D425 /* KeyboardShortcuts in Frameworks */,
 				73B95AE98D67D4FBE6CD4462 /* Atomics in Frameworks */,
 				513D040BFA02B9D3694BB1B3 /* Sparkle in Frameworks */,
+				4A43A73343BC49303C76DF0D /* Sentry in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -583,6 +587,7 @@
 				A72502375ABC69F10861F7BB /* APIKeyValidationServiceTests.swift */,
 				08C233E2444154B84D5A79DE /* AudioCaptureHostReuseTests.swift */,
 				BBCF6A93C7F1556408711701 /* AudioCaptureStartTests.swift */,
+				FD844B9ACEAC1BA401F99DD8 /* ErrorReportingServiceTests.swift */,
 				D751C0F74891EC8ED67220FC /* FnTrackingTests.swift */,
 				5179C276B7C9E4D3CF37AAA6 /* FormattingServiceTests.swift */,
 				1B212C56916A1B3485808858 /* KeychainServiceTests.swift */,
@@ -789,6 +794,7 @@
 				3AF8430E18A66052ADD50771 /* KeyboardShortcuts */,
 				7614ED1748DEE4EBB823009F /* Atomics */,
 				0AAB0FFEC40A27C7E784DB2E /* Sparkle */,
+				77AEBFDDDD4D06766427EC22 /* Sentry */,
 			);
 			productName = Verborra;
 			productReference = A78DA76DC77161F575623010 /* Verborra.app */;
@@ -825,6 +831,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				9B391A38945456684550A53E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				2C33EE9546FB6C1D51F15D23 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
 				C57BB9963C08E926943B59D3 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				9F0560796373DDF052AE4C8A /* XCRemoteSwiftPackageReference "swift-atomics" */,
 				3F7AEB495DA873749D9990C1 /* XCRemoteSwiftPackageReference "swift-markdown" */,
@@ -985,6 +992,7 @@
 				C72955C3E7EBB1B1201EDCD7 /* DiagnosticLoggerTests.swift in Sources */,
 				90D45451B8798008C4AA9888 /* DictationFlowTests.swift in Sources */,
 				5F86A89D04E80BECDC4A8CED /* ErrorContextTests.swift in Sources */,
+				570A358FBEAC7EA240F438AB /* ErrorReportingServiceTests.swift in Sources */,
 				EEB873D7ADEB584823471E26 /* FlowTrackerTests.swift in Sources */,
 				7633D927B2787E1E2BF397D9 /* FnTrackingTests.swift in Sources */,
 				8845D2CED76E783B8AED81C7 /* FormattingServiceTests.swift in Sources */,
@@ -1231,6 +1239,7 @@
 				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra;
 				SDKROOT = macosx;
+				SENTRY_DSN = "";
 				SPARKLE_PUBLIC_ED_KEY = "h9+hZTtzCsfQaDg+J26++37Ktno+2b2wTeogfrRIfDY=";
 				SWIFT_OBJC_BRIDGING_HEADER = "Verborra/Verborra-Bridging-Header.h";
 				SWIFT_VERSION = 5.9;
@@ -1279,6 +1288,7 @@
 				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.braio.verborra;
 				SDKROOT = macosx;
+				SENTRY_DSN = "";
 				SPARKLE_PUBLIC_ED_KEY = "h9+hZTtzCsfQaDg+J26++37Ktno+2b2wTeogfrRIfDY=";
 				SWIFT_OBJC_BRIDGING_HEADER = "Verborra/Verborra-Bridging-Header.h";
 				SWIFT_VERSION = 5.9;
@@ -1318,6 +1328,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		2C33EE9546FB6C1D51F15D23 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/getsentry/sentry-cocoa";
+			requirement = {
+				kind = exactVersion;
+				version = 9.36.0;
+			};
+		};
 		3F7AEB495DA873749D9990C1 /* XCRemoteSwiftPackageReference "swift-markdown" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/swiftlang/swift-markdown";
@@ -1367,6 +1385,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9F0560796373DDF052AE4C8A /* XCRemoteSwiftPackageReference "swift-atomics" */;
 			productName = Atomics;
+		};
+		77AEBFDDDD4D06766427EC22 /* Sentry */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C33EE9546FB6C1D51F15D23 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+			productName = Sentry;
 		};
 		B07F20B99E5354C4B63E0D49 /* Markdown */ = {
 			isa = XCSwiftPackageProductDependency;

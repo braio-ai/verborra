@@ -29,6 +29,10 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.1
+  # Issue #30 (ADR-0007): opt-in crash and error reports; exact pin for the same reason as Sparkle.
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    exactVersion: 9.36.0
 
 targets:
   Verborra:
@@ -61,6 +65,8 @@ targets:
         SWIFT_OBJC_BRIDGING_HEADER: Verborra/Verborra-Bridging-Header.h
         # EdDSA public key for Sparkle updates (ADR-0005); every released build trusts it.
         SPARKLE_PUBLIC_ED_KEY: "h9+hZTtzCsfQaDg+J26++37Ktno+2b2wTeogfrRIfDY="
+        # Sentry DSN for opt-in error reports (ADR-0007); not a secret. Empty leaves reporting off.
+        SENTRY_DSN: ""
       configs:
         # Development signing injects get-task-allow; a Release build must not carry it (ADR-0004).
         Release:
@@ -74,6 +80,8 @@ targets:
         product: Atomics
       - package: Sparkle
         product: Sparkle
+      - package: Sentry
+        product: Sentry
 
   VerborraTests:
     type: bundle.unit-test
