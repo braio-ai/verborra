@@ -15,6 +15,8 @@ enum OverlayLayout {
     static let canvasMargin: CGFloat = 48
     /// The shell's bottom edge sits this share of the visible height above the bottom of the screen.
     static let bottomOffsetRatio: CGFloat = 0.02
+    /// The compact mode's pill (issue #4); the same size in every state.
+    static let miniSize = CGSize(width: 420, height: 48)
 
     static func shellSize(for phase: WindowPhase, visibleFrame: CGRect) -> CGSize {
         switch phase {
@@ -36,6 +38,13 @@ enum OverlayLayout {
             width: size.width,
             height: size.height
         )
+    }
+
+    /// The pill's canvas: centred, with the pill's bottom edge where the full window's shell has its own.
+    static func miniPanelFrame(visibleFrame: CGRect) -> CGRect {
+        let size = canvasSize(for: miniSize)
+        let shellBottom = visibleFrame.minY + visibleFrame.height * bottomOffsetRatio
+        return CGRect(x: visibleFrame.midX - size.width / 2, y: shellBottom - canvasMargin, width: size.width, height: size.height)
     }
 
     /// The canvas for `phase`, keeping the bottom edge and the horizontal centre of `current`.

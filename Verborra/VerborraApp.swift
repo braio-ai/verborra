@@ -138,7 +138,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settings: appSettings,
             promptsStore: promptsStore,
             vocabularyStore: vocabularyStore,
-            hotkeyService: hotkeyService
+            hotkeyService: hotkeyService,
+            compactHotkeyService: compactHotkeyService
         )
         // Issue #19: decided before onboarding can change isOnboardingCompleted
         launchWhatsNew = WhatsNewPolicy.sectionsForLaunch(
@@ -279,7 +280,8 @@ final class AppController {
         settings: AppSettings,
         promptsStore: PromptsStore,
         vocabularyStore: VocabularyStore,
-        hotkeyService: GlobalHotkeyService
+        hotkeyService: GlobalHotkeyService,
+        compactHotkeyService: GlobalHotkeyService
     ) {
         self.vocabularyStore = vocabularyStore
         let audioCaptureService = AudioCaptureService()
@@ -315,6 +317,10 @@ final class AppController {
 
         hotkeyService.start { [weak recordingVM] in
             recordingVM?.toggleOverlay()
+        }
+        // Issue #4: started after the main service, so the stored main shortcut is final when it yields.
+        compactHotkeyService.start { [weak recordingVM] in
+            recordingVM?.toggleCompact()
         }
 
         // Issue #28 (ADR-0006): build the next engine ahead at launch and after wake.

@@ -26,6 +26,8 @@ final class RecordingViewModel {
         }
     }
     var inputRecordingState: InputRecordingState = .idle
+    /// Issue #4: the window the last shortcut opened; changes only while no window is open.
+    private(set) var mode: DictationMode = .full
     var audioLevel: Float = 0.0
     /// `true` after the first voice-transcribed turn of the current session has been
     /// dispatched to the LLM. Reset on new session / overlay re-show. Used to gate
@@ -544,9 +546,29 @@ final class RecordingViewModel {
     // MARK: - Actions
 
     func toggleOverlay() {
+        toggle(.full)
+    }
+
+    /// Issue #4: the compact shortcut.
+    func toggleCompact() {
+        toggle(.compact)
+    }
+
+    /// One window at a time (issue #4, R3): while one mode is open, opening or hiding, the other mode's shortcut is ignored.
+    private func toggle(_ requested: DictationMode) {
         // R11: the same moment as the `Hotkey triggered` log line; one clock with the engine and buffer times.
         shortcutUptimeNs = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         guard settings.isOnboardingCompleted else { return }
+        if overlayManager.isHidden && !isPresentPending {
+            mode = requested
+            showOverlay()
+            return
+        }
+        guard requested == mode else {
+            shortcutUptimeNs = nil
+            logUserAction.info("Hotkey ignored", metadata: ["requested": requested.rawValue, "open": mode.rawValue])
+            return
+        }
         if overlayManager.isVisible {
             // Overlay visible — handle as recording key, not dismiss
             handleRecordingKey()
@@ -563,7 +585,7 @@ final class RecordingViewModel {
         }
         currentFlowId = FlowTracker.shared.beginFlow()
         FlowTracker.shared.addBreadcrumb(
-            Breadcrumb(label: "overlay_shown", category: .userAction),
+            Breadcrumb(label: "overlay_shown", category: .userAction, metadata: ["mode": mode.rawValue]),
             to: currentFlowId!
         )
 
@@ -611,11 +633,24 @@ final class RecordingViewModel {
             isPresentPending = false
             // Closed in the gap: show nothing.
             guard flowId != nil, currentFlowId == flowId else { return }
+            present(shortcutNs: shortcutNs)
+        }
+    }
+
+    /// Shows the window of the current mode, logs it and installs the key monitor.
+    private func present(shortcutNs: UInt64?) {
+        switch mode {
+        case .compact:
+            overlayManager.show(with: MiniPillView(viewModel: self), frame: OverlayLayout.miniPanelFrame(visibleFrame:))
+        case .full:
             overlayManager.show(with: OverlayContentView(viewModel: self))
-            logAudio.info("Overlay shown", metadata: ["hotkeyToWindowMs": shortcutNs.map { Self.ms(fromUptime: $0) } ?? ""])
-            overlayManager.installKeyMonitor { [weak self] event in
-                self?.handleKeyDown(event) ?? false
-            }
+        }
+        logAudio.info("Overlay shown", metadata: [
+            "hotkeyToWindowMs": shortcutNs.map { Self.ms(fromUptime: $0) } ?? "",
+            "mode": mode.rawValue
+        ])
+        overlayManager.installKeyMonitor { [weak self] event in
+            self?.handleKeyDown(event) ?? false
         }
     }
 
@@ -701,6 +736,7 @@ final class RecordingViewModel {
                     let deviceSwitchMs = (btSwitchMs ?? 0) + audioCaptureService.lastBluetoothSwitchMs
                     let info = audioCaptureService.lastStart
                     let common = [
+                        "mode": mode.rawValue,
                         "origin": origin.rawValue,
                         "selection": selectedDevice?.isSystemDefaultEntry == false ? "chosen" : "default",
                         "bluetooth": "\(info.isBluetooth)",
