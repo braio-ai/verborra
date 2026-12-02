@@ -22,7 +22,7 @@ free text.
 |---|---|---|
 | `app_launched` | `onboarding_completed`, `launch_at_login`, `ui_language` | The app starts. |
 | `update_installed` | `from_version` | The first launch after an update, with the version you had before. |
-| `onboarding_step_viewed` | `step` (`welcome`, `permissions`, `microphoneTest`, `completion`) | A step of the first setup is shown. |
+| `onboarding_step_viewed` | `step` (`welcome`, `permissions`, `microphoneTest`, `completion`) | A setup step is shown again (for example after **Reset onboarding**). A new install sends nothing before setup ends, so its steps are never sent. |
 | `onboarding_completed` | `api_key_saved`, `microphone_granted`, `accessibility_granted`, `launch_at_login`, `error_reports` | You finish the first setup; each property is only yes or no. |
 | `dictation_started` | `mode` (`compact`, `full`), `origin` (`hotkey`, `retry`, `restart`) | A dictation starts. |
 | `dictation_completed` | `mode`, `stt_model`, `llm_model`, `prompt`, `voice_language`, `text_language`, `duration_bucket`, `processing_bucket` | Your text is ready. `prompt` is the name of a built-in prompt, or `custom` for one you wrote. The durations are ranges such as `5-15s`. |

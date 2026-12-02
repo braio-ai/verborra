@@ -50,8 +50,8 @@ On a Release build (`analyticsInDebug` is needed for a Debug build):
 2. Toggle off in **Settings › Advanced**: no further PostHog connection, and the storage folder is gone.
 3. Toggle on: the 11 events arrive with only the listed properties, and no IP address, time zone or device name is
    stored. `app_launched` arrives once per launch.
-4. In PostHog the onboarding funnel and the dictation success rate (`dictation_completed` over `dictation_started`)
-   can be built as insights.
+4. In PostHog the dictation success rate (`dictation_completed` over `dictation_started`) can be built as an
+   insight. There is no onboarding funnel: a new install sends nothing before onboarding ends with the box ticked.
 5. Then set ADR-0008 to `accepted`.
 
 Screenshots for the pull request: **Settings › Advanced** with the **Usage statistics** section and the last

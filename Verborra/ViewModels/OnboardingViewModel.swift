@@ -21,6 +21,8 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         didSet {
             // Issue #31: dropped while usage statistics do not run (a fresh install before the last step)
             if currentStep != oldValue { Analytics.capture(.onboardingStepViewed(currentStep)) }
+            // The box shows the switch as it is now: Settings › Advanced may have turned it off during onboarding.
+            if currentStep.isLast { analyticsChoice = appSettings.isAnalyticsEnabled }
         }
     }
     var audioLevel: Float = 0.0
@@ -128,6 +130,8 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         if asksAnalytics {
             analytics?.setEnabled(analyticsChoice, settings: appSettings)
         }
+        // Choices written by onboarding are not setting changes: take a new snapshot of the tracked settings.
+        analytics?.watchSettings()
         Analytics.capture(.onboardingCompleted(
             apiKeySaved: appSettings.hasApiKey,
             microphoneGranted: isMicrophoneGranted,

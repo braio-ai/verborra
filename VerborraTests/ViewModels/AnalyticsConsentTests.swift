@@ -132,6 +132,32 @@ final class AnalyticsConsentTests: XCTestCase {
         XCTAssertTrue(recorder.events.isEmpty)
     }
 
+    func testLastStep_showsTheSwitchAsItIsNow() {
+        // A new install whose user switched usage statistics off in Settings › Advanced during onboarding.
+        let settings = AppSettings(keychainService: MockKeychainService())
+        let service = makeService()
+        let viewModel = makeViewModel(settings: settings, service: service)
+        XCTAssertTrue(viewModel.analyticsChoice)
+        settings.isAnalyticsEnabled = false
+        viewModel.currentStep = .completion
+        XCTAssertFalse(viewModel.analyticsChoice)
+        viewModel.completeOnboarding()
+        XCTAssertFalse(settings.isAnalyticsEnabled)
+        XCTAssertFalse(service.isRunning)
+    }
+
+    func testCompleteOnboarding_choicesAreNotSettingChanges() {
+        let settings = AppSettings(keychainService: MockKeychainService())
+        let recorder = Recorder()
+        let service = makeService(recorder: recorder)
+        service.watchSettings()
+        let viewModel = makeViewModel(settings: settings, service: service)
+        UserDefaults.standard.set(true, forKey: "launchAtLogin")
+        viewModel.completeOnboarding()
+        service.reportSettingChanges()
+        XCTAssertFalse(recorder.events.contains { $0.name == "setting_changed" })
+    }
+
     func testStepChange_sendsStepViewed() {
         let events = OSAllocatedUnfairLock<[AnalyticsEvent]>(initialState: [])
         Analytics.sink.withLock { $0 = { event in events.withLock { $0.append(event) } } }

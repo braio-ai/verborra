@@ -64,7 +64,7 @@ Every user-facing feature from now on ships with `DiagnosticLogger` entries at t
 `AnalyticsEvent` for each use and outcome (rule `quality/observability`).
 
 ## Consequences
-- Good: usage, versions, model and prompt choice, the onboarding funnel and the dictation success rate become visible.
+- Good: usage, versions, model and prompt choice, the dictation success rate and the share of new installs that keep statistics on become visible. A new install sends nothing until onboarding ends with the box ticked, so there is no onboarding funnel; `onboarding_step_viewed` comes only from an onboarding shown again to a user whose statistics already run.
 - Good: the allow-list fails closed; a property added later is not sent until the list and the public page name it.
 - Bad: a second third-party processor and about 4.2 MB more app size.
 - Bad: on by default after an update, which some users and EU regulators may object to.
