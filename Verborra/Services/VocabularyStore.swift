@@ -98,7 +98,8 @@ final class VocabularyStore {
             log.info("Vocabulary loaded", metadata: ["entriesCount": "\(entries.count)"])
         } catch {
             entries = []
-            log.debug("Vocabulary load failed or empty", metadata: ["error": error.localizedDescription])
+            // Issue #30: domain and code only; the error text holds the file path.
+            log.error("Vocabulary load failed", errorCode: PromptsStore.reportCode(error))
         }
     }
 
@@ -109,7 +110,7 @@ final class VocabularyStore {
             let data = try encoder.encode(entries)
             try data.write(to: fileURL, options: .atomic)
         } catch {
-            // Silent failure — consistent with PromptsStore pattern
+            log.error("Vocabulary save failed", errorCode: PromptsStore.reportCode(error))
         }
     }
 }

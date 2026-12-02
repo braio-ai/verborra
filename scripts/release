@@ -2,7 +2,8 @@
 # Builds, signs and publishes a Verborra release from the owner's Mac (ADR-0005, rule process/releases).
 # Usage: scripts/release <version>   <n>.<n>.<n> with an optional -suffix; a suffixed version is a prerelease.
 # Needs: the Apple Development certificate of team G292C8CN3X, the Sparkle EdDSA private key in the login
-# Keychain, and `gh` signed in. Every check runs before the tag and the upload.
+# Keychain, `gh` signed in, and sentry-cli with the Sentry auth token for the dSYM upload. Every check
+# runs before the tag and the upload. An env SENTRY_DSN overrides the DSN in project.yml (ADR-0007).
 # Stops before the build when CHANGELOG.md has no section for the version (scripts/release-notes); that section
 # becomes the release notes in the appcast, shown in the Sparkle update alert.
 set -euo pipefail
@@ -25,8 +26,10 @@ PRERELEASE=""
 NOTES=$(scripts/release-notes "$VERSION") || fail "write the [$BUILD_NUMBER] section of CHANGELOG.md first"
 
 # Release build for Apple silicon only (no Intel slice), signed with the local certificate.
+# An empty SENTRY_DSN is not passed, so it never blanks the DSN committed in project.yml.
 xcodebuild -quiet -project Verborra.xcodeproj -scheme Verborra -configuration Release -derivedDataPath build \
-  ARCHS=arm64 ONLY_ACTIVE_ARCH=NO MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" build
+  ARCHS=arm64 ONLY_ACTIVE_ARCH=NO MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+  ${SENTRY_DSN:+SENTRY_DSN=$SENTRY_DSN} build
 APP=build/Build/Products/Release/Verborra.app
 
 KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$APP/Contents/Info.plist" 2>/dev/null || true)
@@ -38,6 +41,9 @@ codesign --verify --deep --strict "$APP" || fail "the code signature does not ve
 
 ARCHS_FOUND=$(lipo -archs "$APP/Contents/MacOS/Verborra")
 [ "$ARCHS_FOUND" = "arm64" ] || fail "the binary must be arm64 only, found: $ARCHS_FOUND"
+
+# Issue #30: crash reports of a published release must symbolicate, so the upload comes before the tag.
+scripts/release-symbols "$APP" || fail "the dSYM upload to Sentry failed"
 
 rm -rf dist
 mkdir -p dist

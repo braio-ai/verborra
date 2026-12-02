@@ -242,7 +242,7 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
                     "model": model.rawValue,
                     "status": "\(status)",
                     "message": String((openAIError.message ?? body).prefix(500))
-                ],
+                ].merging(RecordingError.openAIReportParameters(in: body)) { old, _ in old },
                 errorCode: openAIError.code ?? "\(status)"
             )
             return RecordingError.modelUnavailable(modelName: model.displayName, kind: .text)
@@ -253,7 +253,7 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
                 "status": "\(status)",
                 "model": model.rawValue,
                 "body": body
-            ],
+            ].merging(RecordingError.openAIReportParameters(in: body)) { old, _ in old },
             errorCode: "\(status)"
         )
         return RecordingError.formattingFailed("Server error \(status): \(String(body.prefix(500)))")

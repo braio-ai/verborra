@@ -32,6 +32,8 @@
     <true/>
     <key>SUVerifyUpdateBeforeExtraction</key>
     <true/>
+    <key>SentryDSN</key>
+    <string>$(SENTRY_DSN)</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Verborra uses the microphone to record your voice and transcribe speech.</string>
 </dict>

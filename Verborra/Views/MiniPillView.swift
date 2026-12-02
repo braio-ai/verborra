@@ -78,9 +78,11 @@ struct MiniPillView: View {
             }
             .frame(width: OverlayLayout.miniSize.width, height: OverlayLayout.miniSize.height)
         }
-        .overlayTooltipLayer(hidden: menus.openKind != nil)
         .overlayMenuAutoClose(viewModel)
         .padding(OverlayLayout.canvasMargin)
+        // After the margin: the plates sit above the pill, inside the canvas. On the bare 48 pt pill the layer's
+        // stack grew upward past its top and its top-leading frame pushed every plate down onto its button.
+        .overlayTooltipLayer(hidden: menus.openKind != nil)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .environment(\.overlayMotion, motion)
         .environment(\.overlayShown, presented)

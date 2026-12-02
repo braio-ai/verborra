@@ -5,7 +5,8 @@ struct CompletionStep: View {
     @Environment(LocalizationManager.self) private var l10n
 
     var body: some View {
-        VStack(spacing: 16) {
+        // 12, not 16: the fixed-size window needs the room for the error reports checkbox (issue #30)
+        VStack(spacing: 12) {
             Spacer()
 
             Image(systemName: "checkmark.circle.fill")
@@ -59,14 +60,22 @@ struct CompletionStep: View {
             .padding(.top, 4)
 
             // spec 015 (FR-005): asked once, applied when the user finishes onboarding
-            if viewModel.asksLaunchAtLogin {
-                VStack(spacing: 4) {
-                    Toggle(l10n.string("onboarding.completion.launchAtLogin"), isOn: $viewModel.launchAtLoginChoice)
-                        .toggleStyle(.checkbox)
-                    if let error = viewModel.launchAtLoginError {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.red)
+            if viewModel.asksLaunchAtLogin || viewModel.asksErrorReporting {
+                VStack(alignment: .leading, spacing: 4) {
+                    if viewModel.asksLaunchAtLogin {
+                        Toggle(l10n.string("onboarding.completion.launchAtLogin"), isOn: $viewModel.launchAtLoginChoice)
+                            .toggleStyle(.checkbox)
+                        if let error = viewModel.launchAtLoginError {
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
+                    }
+                    // Issue #30: unticked; what is sent is in the tooltip and in Settings › Advanced
+                    if viewModel.asksErrorReporting {
+                        Toggle(l10n.string("onboarding.completion.errorReports"), isOn: $viewModel.errorReportingChoice)
+                            .toggleStyle(.checkbox)
+                            .help(l10n.string("settings.advanced.errorReports.hint"))
                     }
                 }
             }

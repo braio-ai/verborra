@@ -5,6 +5,7 @@ struct AdvancedSettingsTab: View {
     @Bindable var viewModel: SettingsViewModel
     @Environment(LocalizationManager.self) private var l10n
     @Environment(AppSettings.self) private var appSettings
+    @Environment(ErrorReportingService.self) private var errorReporting
     @State private var showRestartNotice = false
     @State private var resolvedFolderPath: String?
     private let log = DiagnosticLogger.logger(for: .settings)
@@ -35,6 +36,26 @@ struct AdvancedSettingsTab: View {
                 // Disable toggle if folder bookmark was lost
                 if appSettings.audioSaveFolderBookmark == nil && appSettings.isAudioSaveEnabled {
                     appSettings.isAudioSaveEnabled = false
+                }
+            }
+
+            // MARK: - Error Reports Section (issue #30)
+            Section(l10n.string("settings.advanced.errorReports")) {
+                VStack(alignment: .leading, spacing: 4) {
+                    // Applies at once; the answer also counts as the one-time consent question.
+                    Toggle(l10n.string("settings.advanced.errorReports.enable"), isOn: Binding(
+                        get: { appSettings.isErrorReportingEnabled },
+                        set: { errorReporting.recordAnswer($0, settings: appSettings) }
+                    ))
+                    .disabled(!errorReporting.isAvailable)
+                    Text(l10n.string("settings.advanced.errorReports.hint"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if !errorReporting.isAvailable {
+                        Text(l10n.string("settings.advanced.errorReports.unavailable"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 

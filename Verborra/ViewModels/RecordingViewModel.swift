@@ -10,6 +10,13 @@ final class RecordingViewModel {
 
     var state: RecordingState = .idle {
         didSet {
+            // Issue #30: one ERROR per error the window shows, so error reports see every user-visible failure.
+            if case .error(let error) = state, state != oldValue {
+                logUserAction.error("Recording error shown", parameters: [
+                    "stage": Self.watchdogStage(for: oldValue),
+                    "mode": mode.rawValue
+                ], errorCode: error.reportCode)
+            }
             if case .recording = state {
                 DiagnosticLogger.updateFilterSnapshot(isRecordingActive: true)
             } else {
@@ -379,6 +386,12 @@ final class RecordingViewModel {
         default:
             break
         }
+    }
+
+    /// The device that records: the chosen one, or for System Default the current default input.
+    private func reportDevice(_ selected: AudioDevice?) -> AudioDevice? {
+        if let selected, !selected.isSystemDefaultEntry { return selected }
+        return audioDeviceManager.devices.first { $0.isSystemDefault && !$0.isSystemDefaultEntry }
     }
 
     /// Resolve a stable UID to the numeric AudioDeviceID string that AudioCaptureService expects.
@@ -763,7 +776,9 @@ final class RecordingViewModel {
                         "btSwitchMs": "\(Int(deviceSwitchMs))",
                         "attempts": "\(attempt)",
                         "deviceName": deviceName,
-                        "deviceID": captureDeviceID ?? "default"
+                        "deviceID": captureDeviceID ?? "default",
+                        "transport": reportDevice(selectedDevice)?.transportType.reportName ?? "unknown",
+                        "family": reportDevice(selectedDevice)?.reportFamily ?? "other"
                     ]) { first, _ in first })
                     firstBufferLog = FirstBufferLog(
                         shortcutNs: shortcutNs, engineStartNs: info.engineStartUptimeNs, metadata: common

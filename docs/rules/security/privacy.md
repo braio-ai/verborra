@@ -38,6 +38,11 @@ Why: docs/speckit_archive/constitution.md:108
 The application MUST NOT collect telemetry or analytics without the user's explicit consent.
 Why: docs/speckit_archive/constitution.md:109-110
 
+### Rule: error reports only after consent, never content
+Send crash and error reports to Sentry only after the user opted in, and never with audio, dictated or selected text, transcripts, LLM output, prompts, vocabulary, clipboard content, API keys, device names or the user's name; rule `logging/error-reporting` says how.
+Why: ADR-0007
+Enforced: VerborraTests/Logging/ErrorReportScrubberTests.swift
+
 ### Rule: restore the user's clipboard after paste
 Restore the user's clipboard after paste: snapshot, paste, wait 200 ms, then restore, with a `changeCount` check.
 Why: docs/speckit_archive/specs/001-voice-input/research.md:186

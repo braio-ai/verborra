@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Settings › Hotkeys › Compact mode shortcut** changes the compact mode shortcut, or turns it off with **Clear**.
 - **Settings › Recording window › Language menu** chooses which languages the recording window's language menu and the 2 key offer, in the full window and in compact mode. Click a language to turn it on or off. The language in use always stays in the list.
 - **Settings › Recording window › Microphone menu** chooses which microphones the recording window's microphone menu and the 1 key offer. **System default** is always there, and a microphone you hide stays hidden when you plug it in again.
+- You can send anonymous crash and error reports so we can fix problems faster. They are off until you turn them on in **Settings › Advanced › Send crash and error reports**, and they never include your speech, text, prompts or API key.
 
 ### Changed
 

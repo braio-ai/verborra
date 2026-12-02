@@ -1,5 +1,5 @@
 ---
-description: Release gates - verify every selectable OpenAI model before shipping; build releases with scripts/release; every release has a CHANGELOG.md section written for users, in English
+description: Release gates - verify every selectable OpenAI model before shipping; build releases with scripts/release; upload the dSYM to Sentry; every release has a CHANGELOG.md section written for users, in English
 always: true
 ---
 
@@ -12,6 +12,10 @@ Why: docs/speckit_archive/specs/015-reliability-shortcuts-models/plan.md:227, do
 ### Rule: build a release only with scripts/release on the owner's Mac
 A release is built, signed and published only by `scripts/release <version>` on the owner's Mac (Apple Development certificate of team G292C8CN3X, Sparkle EdDSA private key in the login Keychain). The tag `v<version>` sets both `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (the version without its `-suffix`); a version with a `-suffix` is a prerelease, which `releases/latest` and so the update feed skip. Each release carries `Verborra.v<version>.zip` and `appcast.xml`.
 Why: ADR-0005
+
+### Rule: upload the dSYM to Sentry before the tag
+`scripts/release` runs `scripts/release-symbols` after the signature checks and before `git tag`; when the built app has a Sentry DSN it uploads the app's dSYM with `sentry-cli` (no source code) and stops the release when the upload fails. The auth token comes only from env `SENTRY_AUTH_TOKEN` or 1Password and reaches `sentry-cli` only through its environment.
+Why: ADR-0007
 
 ### Rule: every release has a CHANGELOG.md section written for users
 Before `scripts/release <version>`, `CHANGELOG.md` has a section `## [<version without -suffix>] - <date>`, written for users, with any action the user must take at the top. `scripts/release` stops without it. The section is the text of the Sparkle update alert and of the What's New window.

@@ -25,6 +25,8 @@ Shared numbers that rule files link to. Change a number here, not in each rule.
 | system-prompt-log-cap | 4000 characters of the system prompt in DEBUG | `logging/implementation` |
 | bluetooth-log-throttle | 100 ms per device, each device independently | `logging/implementation` |
 | main-thread-stall-threshold | 2 s of main-thread stall before a WARN | `logging/implementation` |
+| report-events-per-fingerprint | 3 error events per fingerprint per launch; later ones become breadcrumbs | `logging/error-reporting` |
+| report-free-text-cap | 160 characters of a free-text value in an error report | `logging/error-reporting` |
 | prompt-name-max-length | 30 characters (`String.count`), when a prompt is created or edited in Settings | `prompts/prompt-names` |
 | ui-language-switch | < 100 ms to switch the interface language | `ui/localization` |
 | update-check-interval | 24 h between scheduled update checks (`SUScheduledCheckInterval` = 86400) | `platform/updates` |

@@ -28,7 +28,7 @@ enum SensitiveMasker {
         var masked = headers
         for (key, value) in masked {
             let lowered = key.lowercased()
-            if lowered == "authorization" || lowered == "x-api-key" {
+            if lowered == "authorization" || lowered == "x-api-key" || lowered == "xi-api-key" {
                 if value.contains("sk-") || value.contains("Bearer") {
                     masked[key] = "Bearer \(maskAPIKey(value.replacingOccurrences(of: "Bearer ", with: "")))"
                 } else {
@@ -37,5 +37,23 @@ enum SensitiveMasker {
             }
         }
         return masked
+    }
+
+    /// Masks every `sk-…` key in free text as `sk-...XXXX` and every `Bearer <token>` as `Bearer ***` (issue #30).
+    static func maskSecrets(_ text: String) -> String {
+        var result = text.replacingOccurrences(
+            of: #"Bearer\s+\S+"#, with: "Bearer ***", options: [.regularExpression, .caseInsensitive]
+        )
+        // Collect first, then replace: each match becomes the existing `sk-...XXXX` form.
+        let keys = result.matches(of: #/sk-[A-Za-z0-9_\-]+/#).map { String($0.output) }
+        for key in Set(keys) {
+            result = result.replacingOccurrences(of: key, with: maskAPIKey(key))
+        }
+        return result
+    }
+
+    /// Replaces `/Users/<name>` with `~`, so a path carries no user name (issue #30).
+    static func maskHomePaths(_ text: String) -> String {
+        text.replacingOccurrences(of: #"/Users/[^/\s]+"#, with: "~", options: .regularExpression)
     }
 }

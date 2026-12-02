@@ -24,7 +24,15 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
     var launchAtLoginError: String?
     /// The login question is asked only on the first completed onboarding.
     var asksLaunchAtLogin: Bool { !appSettings.isOnboardingCompleted }
+    /// Issue #30: "Send crash and error reports" on the completion step, unticked: consent is never pre-given.
+    var errorReportingChoice: Bool = false
+    /// Asked when this build can report and the user has not answered yet.
+    var asksErrorReporting: Bool {
+        guard let errorReporting else { return false }
+        return errorReporting.isAvailable && !appSettings.hasAnsweredErrorReportingPrompt
+    }
     private let loginItemService: LoginItemServiceProtocol
+    private let errorReporting: ErrorReportingService?
     private let log = DiagnosticLogger.logger(for: .lifecycle)
 
     // T014 [US2]: Use PermissionManager instead of local state (FR-015)
@@ -58,12 +66,14 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         audioCaptureService: AudioCaptureServiceProtocol? = nil,
         appSettings: AppSettings = AppSettings(),
         apiKeyValidationService: APIKeyValidationServiceProtocol = APIKeyValidationService(),
-        loginItemService: LoginItemServiceProtocol? = nil
+        loginItemService: LoginItemServiceProtocol? = nil,
+        errorReporting: ErrorReportingService? = nil
     ) {
         self.audioCaptureService = audioCaptureService ?? AudioCaptureService()
         self.appSettings = appSettings
         self.loginItemService = loginItemService ?? LoginItemService(intentStore: appSettings)
         self.apiKeyValidationService = apiKeyValidationService
+        self.errorReporting = errorReporting
         self.currentStep = .welcome
     }
 
@@ -90,6 +100,9 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         if asksLaunchAtLogin {
             loginItemService.setEnabled(launchAtLoginChoice)
             launchAtLoginError = loginItemService.lastError
+        }
+        if asksErrorReporting {
+            errorReporting?.recordAnswer(errorReportingChoice, settings: appSettings)
         }
         appSettings.isOnboardingCompleted = true
         stopMicTest()

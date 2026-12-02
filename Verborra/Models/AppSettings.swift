@@ -400,6 +400,42 @@ final class AppSettings {
         }
     }
 
+    // MARK: - Error reporting (issue #30, ADR-0007)
+
+    @ObservationIgnored
+    @AppStorage("errorReportingEnabled")
+    private var _isErrorReportingEnabled: Bool = false
+
+    /// The user's consent to send crash and error reports. Off until the user turns it on.
+    var isErrorReportingEnabled: Bool {
+        get {
+            access(keyPath: \.isErrorReportingEnabled)
+            return _isErrorReportingEnabled
+        }
+        set {
+            withMutation(keyPath: \.isErrorReportingEnabled) {
+                _isErrorReportingEnabled = newValue
+            }
+        }
+    }
+
+    @ObservationIgnored
+    @AppStorage("errorReportingPromptAnswered")
+    private var _hasAnsweredErrorReportingPrompt: Bool = false
+
+    /// True once the user answered the consent question (onboarding checkbox or the one-time alert).
+    var hasAnsweredErrorReportingPrompt: Bool {
+        get {
+            access(keyPath: \.hasAnsweredErrorReportingPrompt)
+            return _hasAnsweredErrorReportingPrompt
+        }
+        set {
+            withMutation(keyPath: \.hasAnsweredErrorReportingPrompt) {
+                _hasAnsweredErrorReportingPrompt = newValue
+            }
+        }
+    }
+
     // MARK: - Personal Preferences (012-vocabularies)
 
     @ObservationIgnored
