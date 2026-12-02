@@ -30,12 +30,17 @@ Why: ADR-0007
 Enforced: VerborraTests/Logging/ErrorReportScrubberTests.swift
 
 ### Rule: scrub SDK events in beforeSend
-`beforeSend` keeps only `user.id`, drops `server_name`, the device name and the time zone, and masks home paths in frames and debug images; `beforeBreadcrumb` drops every breadcrumb the service did not make.
+`beforeSend` keeps only `user.id`, drops `server_name`, the device name, the time zone and `contexts.app.device_app_hash` (a hardware-derived device ID), and masks home paths in frames and debug images; `beforeBreadcrumb` drops every breadcrumb the service did not make.
 Why: ADR-0007
 Enforced: VerborraTests/Services/ErrorReportingServiceTests.swift
 
 ### Rule: no swizzling, tracing or logs product
 Keep `sendDefaultPii`, `enableSwizzling`, `enableUncaughtNSExceptionReporting`, automatic and network breadcrumbs, network tracking, failed-request capture, MetricKit and `enableLogs` off, and leave `tracesSampleRate` unset; keep app-hang tracking and session tracking on.
+Why: ADR-0007
+Enforced: VerborraTests/Services/ErrorReportingServiceTests.swift
+
+### Rule: one launch is one session
+Right after `SentrySDK.start`, post `SentryHybridSdkDidBecomeActive` so a launch of the menu bar app that never becomes active still starts a session, and keep `sessionTrackingIntervalMillis` at `UInt.max` so a later activation never starts a second one.
 Why: ADR-0007
 Enforced: VerborraTests/Services/ErrorReportingServiceTests.swift
 
