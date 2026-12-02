@@ -219,6 +219,8 @@ final class ErrorReportingService {
         options.enableCaptureFailedRequests = false
         options.enableAutoPerformanceTracing = false
         options.enableMetricKit = false
+        // When on, a crash report carries strings read from memory.
+        options.enableMemoryIntrospection = false
         options.enableLogs = false
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
@@ -239,7 +241,7 @@ final class ErrorReportingService {
     }
 
     /// Layer 4 of the privacy rules for SDK-made events (crash, hang): only the install ID, no host or
-    /// device name, no time zone, and no user name in paths.
+    /// device name, no device hash, no time zone, and no user name in paths.
     nonisolated static func scrub(_ event: Event) -> Event {
         event.user = event.user?.userId.map { User(userId: $0) }
         event.serverName = nil
@@ -249,6 +251,8 @@ final class ErrorReportingService {
                 context[key]?["timezone"] = nil
             }
             context["device"]?["name"] = nil
+            // SHA-1 of the en0 hardware address, model and bundle ID: a hardware ID that survives opt-out.
+            context["app"]?["device_app_hash"] = nil
             event.context = context
         }
         let stacks = [event.stacktrace]

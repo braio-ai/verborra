@@ -293,6 +293,7 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertFalse(release.enableUncaughtNSExceptionReporting)
         XCTAssertFalse(release.enableLogs)
         XCTAssertFalse(release.enableMetricKit)
+        XCTAssertFalse(release.enableMemoryIntrospection)
         XCTAssertNil(release.tracesSampleRate)
         XCTAssertFalse(release.isTracingEnabled)
         XCTAssertTrue(release.enableAppHangTracking)
@@ -331,7 +332,8 @@ final class ErrorReportingServiceTests: XCTestCase {
         event.serverName = "Someones-MacBook-Pro.local"
         event.context = [
             "device": ["name": "Someone's MacBook Pro", "timezone": "Europe/Berlin", "model": "Mac14,2"],
-            "culture": ["timezone": "Europe/Berlin", "locale": "en_US"]
+            "culture": ["timezone": "Europe/Berlin", "locale": "en_US"],
+            "app": ["device_app_hash": "0123456789abcdef", "app_version": "2.1.0"]
         ]
         let frame = Frame()
         frame.package = "/Users/someone/Applications/Verborra.app/Contents/MacOS/Verborra"
@@ -357,6 +359,8 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertNil(scrubbed.context?["device"]?["timezone"])
         XCTAssertNil(scrubbed.context?["culture"]?["timezone"])
         XCTAssertEqual(scrubbed.context?["device"]?["model"] as? String, "Mac14,2")
+        XCTAssertNil(scrubbed.context?["app"]?["device_app_hash"])
+        XCTAssertEqual(scrubbed.context?["app"]?["app_version"] as? String, "2.1.0")
         let frames = (scrubbed.exceptions?.first?.stacktrace?.frames ?? [])
             + (scrubbed.threads?.first?.stacktrace?.frames ?? [])
         XCTAssertEqual(frames.count, 2)
