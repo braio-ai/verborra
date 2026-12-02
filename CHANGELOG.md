@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-02
+
+A compact dictation mode, a Recording window settings tab, a calmer processing label, and optional crash reports and anonymous usage statistics.
+
 **Verborra now shares anonymous usage statistics, such as which features and models are used.** They never include your speech, text, prompts or API key. To turn them off, open **Settings › Advanced** and switch off **Share anonymous usage statistics**.
 
 **⌥ Space now opens the new compact mode, and the full window with the chat moves to ⌥ ⇧ Space. If you set your own shortcut earlier, it stays. You can change both in Settings › Hotkeys.**
