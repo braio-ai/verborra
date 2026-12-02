@@ -122,6 +122,8 @@ struct GeneralSettingsTab: View {
                     Text("English").tag(SupportedLanguage.en)
                     Text("Русский").tag(SupportedLanguage.ru)
                 }
+
+                menuLanguagesRow
             }
 
             Section(l10n.string("settings.general.recording")) {
@@ -134,6 +136,8 @@ struct GeneralSettingsTab: View {
                         Text(device.name).tag(device.uid)
                     }
                 }
+
+                menuDevicesRow
 
                 Picker(l10n.string("settings.general.maxDuration"), selection: $viewModel.settings.maxRecordingDuration) {
                     ForEach(MaxRecordingDuration.allCases, id: \.self) { duration in
@@ -202,6 +206,42 @@ struct GeneralSettingsTab: View {
             NSApp.activate(ignoringOtherApps: true)
         }
     }
+    /// Issue #34: which languages the recording window's language menu and key 2 offer.
+    private var menuLanguagesRow: some View {
+        LabeledContent(l10n.string("settings.general.menuLanguages")) {
+            Menu(viewModel.menuLanguagesSummary) {
+                let shown = viewModel.menuLanguages
+                ForEach(SupportedLanguage.allCases, id: \.self) { language in
+                    Toggle(language.localizedDisplayName(for: l10n.currentLanguage), isOn: Binding(
+                        get: { shown.contains(language) },
+                        set: { viewModel.setMenuLanguage(language, shown: $0) }
+                    ))
+                    .disabled(shown == [language])
+                }
+            }
+            .fixedSize()
+        }
+    }
+
+    /// Issue #37: which devices the recording window's microphone menu and key 1 offer; System Default always.
+    private var menuDevicesRow: some View {
+        LabeledContent(l10n.string("settings.general.menuDevices")) {
+            Menu(viewModel.menuDevicesSummary) {
+                let shown = viewModel.menuDevices
+                Toggle(l10n.string("settings.general.systemDefault"), isOn: .constant(true))
+                    .disabled(true)
+                ForEach(viewModel.audioDevices, id: \.uid) { device in
+                    Toggle(device.name, isOn: Binding(
+                        get: { shown.contains(device) },
+                        set: { viewModel.setMenuDevice(uid: device.uid, shown: $0) }
+                    ))
+                    .disabled(shown == [device])
+                }
+            }
+            .fixedSize()
+        }
+    }
+
     /// Issue #5: the floating window's glass tint; the open window follows it at once.
     private var recordingWindowSection: some View {
         Section(l10n.string("settings.general.recordingWindow")) {

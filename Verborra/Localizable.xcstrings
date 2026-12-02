@@ -916,6 +916,23 @@
         }
       }
     },
+    "settings.general.menuDevices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices in the recording window"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства в окне записи"
+          }
+        }
+      }
+    },
     "settings.general.menuDevices.all" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -946,6 +963,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d из %d"
+          }
+        }
+      }
+    },
+    "settings.general.menuLanguages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Languages in the recording window"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Языки в окне записи"
           }
         }
       }
