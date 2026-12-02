@@ -34,6 +34,10 @@
     <true/>
     <key>SentryDSN</key>
     <string>$(SENTRY_DSN)</string>
+    <key>PostHogProjectKey</key>
+    <string>$(POSTHOG_PROJECT_KEY)</string>
+    <key>PostHogHost</key>
+    <string>$(POSTHOG_HOST)</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Verborra uses the microphone to record your voice and transcribe speech.</string>
 </dict>
