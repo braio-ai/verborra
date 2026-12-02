@@ -77,6 +77,19 @@ final class AnalyticsEventTests: XCTestCase {
         XCTAssertEqual(AnalyticsEvent.promptKind(Self.customPrompt), "custom")
     }
 
+    /// `docs/usage-statistics.md` is the public list: it must name every event and property that can be sent.
+    func testPublishedListNamesEveryEventAndProperty() throws {
+        let doc = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/usage-statistics.md")
+        let text = try String(contentsOf: doc, encoding: .utf8)
+        for (event, keys) in AnalyticsEvent.allowedProperties {
+            for name in [event] + keys.sorted() {
+                XCTAssertTrue(text.contains("`\(name)`"), "\(name) is not in docs/usage-statistics.md")
+            }
+        }
+    }
+
     func testUpdateInstalled() {
         XCTAssertNil(AnalyticsEvent.updateInstalled(previous: nil, current: "2.1.0"))
         XCTAssertNil(AnalyticsEvent.updateInstalled(previous: "2.1.0", current: "2.1.0"))

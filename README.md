@@ -107,7 +107,8 @@ The recording limit is configurable (1 / 5 / 10 / 20 minutes; capped at 25 MB pe
 - Audio leaves your machine only to be sent to OpenAI's API for transcription and formatting.
 - Recordings are **not stored** — once the overlay closes, the audio is gone.
 - The API key sits in the system Keychain.
-- No telemetry, no analytics. Besides OpenAI, the app contacts github.com: the update check sends one HTTPS request a day for the release feed, with no system profile. Turn it off in Settings › General.
+- Besides OpenAI, the app contacts github.com: the update check sends one HTTPS request a day for the release feed, with no system profile. Turn it off in Settings › General.
+- Anonymous usage statistics go to PostHog (EU region) and are on by default; on a new Mac nothing is sent until you finish the first setup with the box ticked. They hold which features you use, how long dictation takes, the models and languages you pick, the app and macOS version and a random install ID, never your speech or text, prompts, clipboard, API key, file paths or device names. Turn them off in Settings › Advanced, which also deletes the install ID and anything unsent. The full list is in [docs/usage-statistics.md](docs/usage-statistics.md).
 - Anonymous crash and error reports go to Sentry (EU region) only if you turn them on: you are asked once, and the switch is in Settings › Advanced. A report holds the app and macOS version, the Mac model, what failed and how long it took, and a random install ID. It never holds your speech or text, prompts, vocabulary, clipboard, API key, device names or your name, and Sentry does not store your IP address. Turning reports off deletes the install ID and any unsent report.
 
 ## Tech stack

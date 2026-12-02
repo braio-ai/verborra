@@ -9,6 +9,7 @@ Open each file marked `always`, each whose paths match your files, each whose de
 | [audio/realtime](audio/realtime.md) | paths: Verborra/Services/** | Real-time audio thread: tap handler limits, ring buffer, atomics, hops to the main thread |
 | [input/shortcuts](input/shortcuts.md) | paths: Verborra/** | Global shortcuts: Fn detection, validation, Carbon and CGEventTap registration, recorder, formatting |
 | [integrations/openai](integrations/openai.md) | paths: Verborra/Services/**, Verborra/Models/** | OpenAI transcription and chat requests, per-model request options, model errors and model selection migration |
+| [logging/analytics](logging/analytics.md) | paths: Verborra/** | Anonymous usage statistics with PostHog - the only SDK owner, on by default, onboarding hold, fixed events, allow-list, scrubbing, SDK options |
 | [logging/error-reporting](logging/error-reporting.md) | paths: Verborra/**, scripts/release* | Opt-in crash and error reports with Sentry - consent, the only SDK owner, what is sent, scrubbing, SDK options |
 | [logging/events](logging/events.md) | paths: Verborra/** | Which events the app must log: Bluetooth, audio devices, recording, permissions, API, user actions, system calls, lifecycle |
 | [logging/implementation](logging/implementation.md) | paths: Verborra/** | How the logging code works: DiagnosticLogger facade, JSONL writer, file naming and rotation, flushing, masking, throttling, watchdog |
@@ -25,6 +26,7 @@ Open each file marked `always`, each whose paths match your files, each whose de
 | [prompts/prompt-names](prompts/prompt-names.md) | paths: Verborra/** | Length limit, clamping and display truncation of prompt names |
 | [prompts/system-prompts](prompts/system-prompts.md) | paths: Verborra/** | Built-in system prompts, their storage and translations, and how the LLM system prompt is assembled |
 | [quality/code](quality/code.md) | always | Code quality, testing, linting, build warnings and API error handling |
+| [quality/observability](quality/observability.md) | always | Every user-facing feature ships with diagnostic logs and usage events |
 | [security/app-hardening](security/app-hardening.md) | always | App hardening without App Sandbox: entitlements, Hardened Runtime, signing, permissions |
 | [security/input-observers](security/input-observers.md) | always | Code that observes system input: what it may log and which thread it runs on |
 | [security/privacy](security/privacy.md) | always | Privacy of audio, API key, network, telemetry, clipboard and dictation or chat history |

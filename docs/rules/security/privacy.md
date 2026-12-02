@@ -35,13 +35,18 @@ Network requests MUST use HTTPS (TLS 1.2+).
 Why: docs/speckit_archive/constitution.md:108
 
 ### Rule: no telemetry without consent
-The application MUST NOT collect telemetry or analytics without the user's explicit consent.
-Why: docs/speckit_archive/constitution.md:109-110
+The application MUST NOT collect telemetry or analytics without the user's explicit consent. One exception: anonymous usage statistics (rule `logging/analytics`) are on by default, are announced on the last onboarding step, in the release notes and in Settings › Advanced, and send nothing on a new install until onboarding ends with them ticked.
+Why: docs/speckit_archive/constitution.md:109-110, ADR-0008
 
 ### Rule: error reports only after consent, never content
 Send crash and error reports to Sentry only after the user opted in, and never with audio, dictated or selected text, transcripts, LLM output, prompts, vocabulary, clipboard content, API keys, device names or the user's name; rule `logging/error-reporting` says how.
 Why: ADR-0007
 Enforced: VerborraTests/Logging/ErrorReportScrubberTests.swift
+
+### Rule: usage statistics are anonymous and never content
+Usage statistics carry only the fixed events and values of `AnalyticsEvent` and a random install ID; never audio, dictated or selected text, transcripts, LLM output, chat text, prompt names or text, vocabulary, clipboard content, API keys, file paths, device or microphone names, the user's name or the time zone, and no person profile; rule `logging/analytics` says how.
+Why: ADR-0008
+Enforced: VerborraTests/Services/AnalyticsServiceTests.swift, VerborraTests/Models/AnalyticsEventTests.swift
 
 ### Rule: restore the user's clipboard after paste
 Restore the user's clipboard after paste: snapshot, paste, wait 200 ms, then restore, with a `changeCount` check.

@@ -26,3 +26,33 @@ Task 1 linked the static product `PostHog` 4.2.5 and built a Release app (`arm64
   storage in `~/Library/Application Support/<bundle id>/<project key>/`; setup requests `/array/<project key>/config`;
   events go to `/i/v1/analytics/events`; `close()` flushes the queues before it stops; `personProfiles = .never`
   sends `process_person_profile: false` as an option.
+
+## Owner setup (once)
+
+1. Sign in at posthog.com and create the project in the EU region (`eu.i.posthog.com`). The region cannot be changed
+   later.
+2. Project settings: turn on "Discard client IP data". Leave autocapture, heatmaps, session replay, surveys, feature
+   flags, web analytics and error tracking off.
+3. Set the shortest data retention that still shows a full release cycle.
+4. The project API key (`phc_…`) is `POSTHOG_PROJECT_KEY` in `project.yml`. It is a public, write-only key: it only
+   allows sending events. Never put a personal API key (`phx_…`) in the repository or the app. If the project key is
+   abused, rotate it in PostHog and ship the new one in an update. An empty key turns usage statistics off (the switch
+   is disabled).
+
+## Manual checks
+
+On a Release build (`analyticsInDebug` is needed for a Debug build):
+
+1. Fresh install (delete the app's UserDefaults domain and the folder `~/Library/Application Support/ai.braio.verborra/<project key>`):
+   during onboarding `nettop -m tcp -p Verborra` shows no PostHog connection and the folder is not created. Finish with
+   **Share anonymous usage statistics** ticked: `onboarding_completed` arrives. Repeat with it unticked: nothing
+   arrives, ever.
+2. Toggle off in **Settings › Advanced**: no further PostHog connection, and the storage folder is gone.
+3. Toggle on: the 11 events arrive with only the listed properties, and no IP address, time zone or device name is
+   stored. `app_launched` arrives once per launch.
+4. In PostHog the onboarding funnel and the dictation success rate (`dictation_completed` over `dictation_started`)
+   can be built as insights.
+5. Then set ADR-0008 to `accepted`.
+
+Screenshots for the pull request: **Settings › Advanced** with the **Usage statistics** section and the last
+onboarding step with the third checkbox, in English and Russian.
