@@ -24,6 +24,8 @@ Task 1 linked the static product `Sentry` 9.36.0 and built a Release app (`arm64
   and the runtime flag. The SDK code itself is linked statically into the app binary.
 - Size of `Verborra.app` before the package: 18,560 KB (binary 14,044,608 bytes).
   With the package linked but not yet called: 18,624 KB (binary 14,045,184 bytes).
+- With error reporting built in (task 7.4, Release, arm64): 22,824 KB (binary 18,337,904 bytes), so the SDK adds
+  about 4.2 MB (+23 %). Signature, Hardened Runtime flag and entitlements unchanged.
 
 ## Owner setup (once)
 
@@ -72,16 +74,21 @@ Turn reports on or off without the UI: `defaults write ai.braio.verborra errorRe
 Run a self-test: `open build/Build/Products/Release/Verborra.app --args -errorReportingSelfTest error|crash|hang`
 (it runs 3 s after launch and only while reporting is on; the crash report is sent on the next launch).
 
-- [ ] Reports off: launch the Release build once; `~/Library/Caches/ai.braio.verborra/ErrorReports` does not exist
-      and `nettop -m tcp -p Verborra` shows no connection to `sentry.io`.
+- [x] Reports off: launch the Release build once; `~/Library/Caches/ai.braio.verborra/ErrorReports` does not exist
+      and `nettop -m tcp -p Verborra` shows no connection to `sentry.io`. (2026-12-02: no connection at all in the
+      first 12 s, no cache folder.)
 - [ ] Reports on, `error`: one issue `Error reporting self-test` with release `ai.braio.verborra@<x.y.z>-sentry1+<x.y.z>`,
-      environment `prerelease` and tag `error_code` `selfTest`.
+      environment `prerelease` and tag `error_code` `selfTest`. (2026-12-02, 2.0.1-sentry1: sent, the SDK left no
+      unsent envelope; to confirm in Sentry.)
 - [ ] Reports on, `crash`: a crash issue with a symbolicated stack (function names and lines from the dSYM); the JSONL
-      log of that launch holds `Uncaught exception`.
-- [ ] Reports on, `hang`: an app hang issue with the main-thread stack and the tag `stage`.
+      log of that launch holds `Uncaught exception`. (2026-12-02: the log holds it, the crash report was written and
+      sent on the next launch, the dSYM was uploaded; symbolication to confirm in Sentry.)
+- [ ] Reports on, `hang`: an app hang issue with the main-thread stack and the tag `stage`. (2026-12-02: the watchdog
+      logged a 5.5 s stall and the SDK left no unsent envelope; to confirm in Sentry.)
 - [ ] The event JSON of each holds no IP address, user name, host or device name, time zone or home path.
 - [ ] Each launch counts one session in Release Health.
 - [ ] The onboarding checkbox starts unticked, the one-time alert shows once for an existing user, and the Settings
-      toggle turns sending on and off without a restart.
+      toggle turns sending on and off without a restart. (2026-12-02: the alert showed at the first launch with a DSN
+      and, once answered, did not show again; turning reports off deleted the cache folder at the next launch.)
 
 Then change ADR-0007 to `accepted`.
