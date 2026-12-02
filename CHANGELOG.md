@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-02
+
+A new glass recording window, and a microphone that starts the moment you press the shortcut.
+
 ### Added
 
 - **Cancel** while your recording is being processed stops it and starts a new recording right away.
