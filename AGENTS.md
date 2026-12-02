@@ -36,5 +36,6 @@ The Spec Kit specs are archived in `docs/speckit_archive/` (read only).
 - Tests: XCTest and Swift Testing in VerborraTests.
 - Bundle ID `ai.braio.verborra`, signed with team G292C8CN3X (`Apple Development`, ADR-0004); without the certificate build with `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=`.
 - `LegacyBundleIDMigrator` copies settings once from `com.apeek.Verborra` at launch and moves the API key on the first key read.
-- One global hotkey `.toggleOverlay`, default ⌥Space.
+- Two global hotkeys: `.toggleCompact` (default ⌥Space, UserDefaults `compactShortcut.v1`, can be cleared) opens the compact pill; `.toggleOverlay` (default ⌥⇧Space, `globalShortcut.v1`) opens the full window with the chat. A stored full-window ⌥Space moves to ⌥⇧Space once (`shortcutDefaultsSwapped.v1`).
+- Compact mode: `MiniPillView` (five glass pieces in the shared `OverlayPanel`, the shared glass menus and motion tokens), `RecordingViewModel.mode` (`DictationMode.compact|full`); the result is copied and pasted through `PasteService`, then the pill closes. One window at a time.
 - What's New: the app bundles `CHANGELOG.md` and shows unseen sections after an update (UserDefaults `lastSeenVersion`); `scripts/release-notes` feeds the same section into the appcast.

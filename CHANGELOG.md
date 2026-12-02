@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**⌥ Space now opens the new compact mode, and the full window with the chat moves to ⌥ ⇧ Space. If you set your own shortcut earlier, it stays. You can change both in Settings › Hotkeys.**
+
+### Added
+
+- Compact mode: press ⌥ Space, speak, and press it again. A small glass pill records, then your text is copied and pasted into the app you were typing in. Without Accessibility access it is only copied.
+- **Settings › Hotkeys › Compact mode shortcut** changes the compact mode shortcut, or turns it off with **Clear**.
+
 ## [2.0.0] - 2026-12-02
 
 A new glass recording window, and a microphone that starts the moment you press the shortcut.
