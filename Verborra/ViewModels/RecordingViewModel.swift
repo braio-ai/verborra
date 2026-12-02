@@ -16,6 +16,9 @@ final class RecordingViewModel {
                     "stage": Self.watchdogStage(for: oldValue),
                     "mode": mode.rawValue
                 ], errorCode: error.reportCode)
+                // Issue #31: an error ends the dictation for usage statistics
+                dictationOpen = false
+                Analytics.capture(.errorShown(mode: mode, stage: Self.analyticsStage(oldValue), error: error.reportCode))
             }
             if case .recording = state {
                 DiagnosticLogger.updateFilterSnapshot(isRecordingActive: true)
@@ -96,6 +99,11 @@ final class RecordingViewModel {
     private let firstBufferTimeout: Duration
     private let logAudio = DiagnosticLogger.logger(for: .audio)
     private var savedAudioData: Data?
+    // Issue #31: usage statistics of the current dictation; never its audio or text.
+    /// Set by `dictation_started`, cleared by `dictation_completed`, `dictation_cancelled` or `error_shown`.
+    @ObservationIgnored private var dictationOpen = false
+    @ObservationIgnored private var dictationRecordingSeconds: Double = 0
+    @ObservationIgnored private var dictationProcessingStartedAt: ContinuousClock.Instant?
 
     /// Issue #28: where a start came from, for the start-time log events (A5).
     private enum StartOrigin: String {
@@ -257,6 +265,7 @@ final class RecordingViewModel {
             "to": prompt.name,
             "source": source.rawValue
         ])
+        Analytics.capture(.featureUsed(.promptChanged))
     }
 
     /// Key 2: next prompt, wrapping around (contracts/floating-window-keys.md).
@@ -277,6 +286,7 @@ final class RecordingViewModel {
         // Mirror into the active session so chat continuation reflects the
         // change. `session.voiceLanguage` is captured at init time only.
         chatSession?.voiceLanguage = language
+        Analytics.capture(.featureUsed(.languageChanged))
     }
 
     func changeTextLanguage(_ language: SupportedLanguage, source: SelectionChangeSource = .menu) {
@@ -287,6 +297,7 @@ final class RecordingViewModel {
             "to": language.rawValue,
             "source": source.rawValue
         ])
+        Analytics.capture(.featureUsed(.languageChanged))
         // Mirror into the active session so chat-continuation prompt
         // assembly (`ChatSession.prepareMessagesForLLM`) uses the new
         // target language for `TranslateToTargetInstruction` instead of
@@ -357,6 +368,7 @@ final class RecordingViewModel {
             "to": audioDeviceManager.devices.first(where: { $0.uid == deviceUID })?.name ?? "System Default",
             "source": source.rawValue
         ])
+        Analytics.capture(.featureUsed(.microphoneChanged))
 
         audioDeviceManager.bluetoothProfileManager.cancelPreparation()
 
@@ -414,6 +426,7 @@ final class RecordingViewModel {
         // FR-015: no parallel requests within a single session.
         if session.lastAssistantMessage?.isStreaming == true { return }
 
+        Analytics.capture(.featureUsed(.chatMessage))
         inputText = ""
 
         // Add user message
@@ -687,6 +700,7 @@ final class RecordingViewModel {
     }
 
     private func startRecording(origin: StartOrigin) {
+        openDictation(origin: AnalyticsEvent.Origin(rawValue: origin.rawValue) ?? .hotkey)
         if !settings.hasApiKey {
             state = .error(.apiKeyNotConfigured)
             return
@@ -877,6 +891,7 @@ final class RecordingViewModel {
     /// synchronously; the audio host is torn down in the background (FR-013a).
     func cancelStart(trigger: String) {
         guard case .starting(let attempt) = state else { return }
+        cancelDictation()
         startTask?.cancel()
         startTask = nil
         audioCaptureService.cancelStart()
@@ -919,6 +934,8 @@ final class RecordingViewModel {
         }
 
         stopTimers()
+        dictationRecordingSeconds = duration
+        dictationProcessingStartedAt = .now
 
         // FR-033: Restore A2DP after stopping recording on Bluetooth device
         if let device = audioDeviceManager.selectedDevice,
@@ -1074,6 +1091,19 @@ final class RecordingViewModel {
 
     /// The end of the dictation pipeline: the chat in the full window; paste and close in the pill (issue #4).
     private func finishPipeline() async {
+        if dictationOpen {
+            dictationOpen = false
+            Analytics.capture(.dictationCompleted(.init(
+                mode: mode,
+                sttModel: settings.selectedSTTModel.rawValue,
+                llmModel: settings.selectedLLMModel.rawValue,
+                prompt: AnalyticsEvent.promptKind(selectedPrompt),
+                voiceLanguage: selectedVoiceLanguage.rawValue,
+                textLanguage: selectedTextLanguage.rawValue,
+                recordingSeconds: dictationRecordingSeconds,
+                processingSeconds: dictationProcessingStartedAt.map { Self.ms(since: $0) / 1000 } ?? 0
+            )))
+        }
         switch mode {
         case .full:
             overlayManager.setPhase(.postProcessing)
@@ -1096,10 +1126,12 @@ final class RecordingViewModel {
         do {
             try await pasteService.pastePlainText(text)
             metadata["outcome"] = "pasted"
+            Analytics.capture(.resultDelivered(mode: mode, action: .paste, format: .plain, outcome: .pasted))
         } catch {
             pasteService.copyPlainTextToClipboard(text)
             metadata["outcome"] = "copied"
             metadata["reason"] = (error as? PasteError).map { "\($0)" } ?? "other"
+            Analytics.capture(.resultDelivered(mode: mode, action: .paste, format: .plain, outcome: .copied))
         }
         logUserAction.info("Compact result delivered", metadata: metadata)
         // The paste waits ~200 ms: Esc, or a pill reopened in that time, must not be closed by this late completion.
@@ -1150,12 +1182,14 @@ final class RecordingViewModel {
     func copyMarkdown() {
         guard let text = chatSession?.lastAssistantMessage?.content, !text.isEmpty else { return }
         pasteService.copyToClipboard(text)
+        Analytics.capture(.resultDelivered(mode: mode, action: .copy, format: .markdown, outcome: .copied))
         dismissOverlay()
     }
 
     func copyPlainText() {
         guard let text = chatSession?.lastAssistantMessage?.content, !text.isEmpty else { return }
         pasteService.copyPlainTextToClipboard(text)
+        Analytics.capture(.resultDelivered(mode: mode, action: .copy, format: .plain, outcome: .copied))
         dismissOverlay()
     }
 
@@ -1165,6 +1199,7 @@ final class RecordingViewModel {
         Task { @MainActor in
             do {
                 try await pasteService.pastePlainText(text)
+                Analytics.capture(.resultDelivered(mode: mode, action: .paste, format: .plain, outcome: .pasted))
                 dismissOverlay()
             } catch let error as PasteError {
                 switch error {
@@ -1174,10 +1209,12 @@ final class RecordingViewModel {
                     state = .error(.pasteTargetUnavailable)
                 case .eventSourceUnavailable:
                     pasteService.copyPlainTextToClipboard(text)
+                    Analytics.capture(.resultDelivered(mode: mode, action: .paste, format: .plain, outcome: .copied))
                     dismissOverlay()
                 }
             } catch {
                 pasteService.copyPlainTextToClipboard(text)
+                Analytics.capture(.resultDelivered(mode: mode, action: .paste, format: .plain, outcome: .copied))
                 dismissOverlay()
             }
         }
@@ -1189,6 +1226,7 @@ final class RecordingViewModel {
         Task { @MainActor in
             do {
                 try await pasteService.pasteText(text)
+                Analytics.capture(.resultDelivered(mode: mode, action: .paste, format: .markdown, outcome: .pasted))
                 dismissOverlay()
             } catch let error as PasteError {
                 switch error {
@@ -1198,16 +1236,20 @@ final class RecordingViewModel {
                     state = .error(.pasteTargetUnavailable)
                 case .eventSourceUnavailable:
                     pasteService.copyToClipboard(text)
+                    Analytics.capture(.resultDelivered(mode: mode, action: .paste, format: .markdown, outcome: .copied))
                     dismissOverlay()
                 }
             } catch {
                 pasteService.copyToClipboard(text)
+                Analytics.capture(.resultDelivered(mode: mode, action: .paste, format: .markdown, outcome: .copied))
                 dismissOverlay()
             }
         }
     }
 
     func dismissOverlay() {
+        // Issue #31: a compact success arrives here still in `.formatting`; only the open flag decides.
+        cancelDictation()
         // T031: endFlow when the overlay closes
         if let flowId = currentFlowId {
             _ = FlowTracker.shared.endFlow(flowId)
@@ -1243,6 +1285,7 @@ final class RecordingViewModel {
         default: return
         }
         let stage = Self.watchdogStage(for: state)
+        cancelDictation()
         pipelineTask?.cancel()
         pipelineTask = nil
         streamingService?.cancelStream()
@@ -1376,6 +1419,8 @@ final class RecordingViewModel {
             savedAudioData = nil
         }
         if let audioData = savedAudioData {
+            openDictation(origin: .retry)
+            dictationProcessingStartedAt = .now
             state = .transcribing
             pipelineTask = Task { @MainActor in
                 do {
@@ -1557,6 +1602,27 @@ final class RecordingViewModel {
             return .microphoneNotAvailable
         }
         return .transcriptionFailed(error.localizedDescription)
+    }
+}
+
+// MARK: - Usage statistics (issue #31)
+
+extension RecordingViewModel {
+    private func openDictation(origin: AnalyticsEvent.Origin) {
+        dictationOpen = true
+        Analytics.capture(.dictationStarted(mode: mode, origin: origin))
+    }
+
+    /// Once per dictation, never after it completed or showed an error.
+    private func cancelDictation() {
+        guard dictationOpen else { return }
+        dictationOpen = false
+        Analytics.capture(.dictationCancelled(mode: mode, stage: Self.analyticsStage(state)))
+    }
+
+    /// The watchdog stage without the attempt: `starting.2` is `starting`.
+    nonisolated static func analyticsStage(_ state: RecordingState) -> String {
+        String(watchdogStage(for: state).prefix { $0 != "." })
     }
 }
 
