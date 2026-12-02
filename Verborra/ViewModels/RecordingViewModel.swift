@@ -388,14 +388,14 @@ final class RecordingViewModel {
         }
     }
 
-    /// Resolve a stable UID to the numeric AudioDeviceID string that AudioCaptureService expects.
-    /// Returns nil for System Default (empty UID).
     /// The device that records: the chosen one, or for System Default the current default input.
     private func reportDevice(_ selected: AudioDevice?) -> AudioDevice? {
         if let selected, !selected.isSystemDefaultEntry { return selected }
         return audioDeviceManager.devices.first { $0.isSystemDefault && !$0.isSystemDefaultEntry }
     }
 
+    /// Resolve a stable UID to the numeric AudioDeviceID string that AudioCaptureService expects.
+    /// Returns nil for System Default (empty UID).
     private func resolveDeviceIDForCapture(uid: String) -> String? {
         guard !uid.isEmpty else { return nil }
         // Find device in manager's list and return its AudioDeviceID as string
