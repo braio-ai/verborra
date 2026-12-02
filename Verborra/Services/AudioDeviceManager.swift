@@ -96,6 +96,8 @@ final class AudioDeviceManager {
 
         selectedDevice = target
         settings.selectedAudioDeviceUID = uid
+        // A hidden device chosen in Settings is shown again in the recording window (#37, R6).
+        if settings.hiddenMenuDeviceUIDs.contains(uid) { settings.hiddenMenuDeviceUIDs.remove(uid) }
 
         log.info("selectDevice", metadata: [
             "oldDeviceID": oldDevice?.uid ?? "none",
@@ -112,6 +114,16 @@ final class AudioDeviceManager {
         if target.transportType.isBluetooth && !target.isSystemDefaultEntry {
             startBluetoothPreparation(for: target, context: .deviceSwitch)
         }
+        onInputConfigurationChanged?()
+    }
+
+    /// Moves the stored Settings microphone to System Default and keeps the session device, so a recording in
+    /// progress goes on; the next window opens on System Default (#37, R7).
+    func resetStoredDeviceToSystemDefault() {
+        log.info("Stored device reset to System Default", metadata: [
+            "oldDeviceName": devices.first { $0.uid == settings.selectedAudioDeviceUID }?.name ?? "none"
+        ])
+        settings.selectedAudioDeviceUID = ""
         onInputConfigurationChanged?()
     }
 

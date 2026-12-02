@@ -916,6 +916,23 @@
         }
       }
     },
+    "settings.general.menuDevices.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All devices"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все устройства"
+          }
+        }
+      }
+    },
     "settings.general.menuItems.count" : {
       "extractionState" : "manual",
       "localizations" : {

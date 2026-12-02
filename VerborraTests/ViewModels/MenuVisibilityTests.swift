@@ -1,4 +1,5 @@
 import AppKit
+import CoreAudio
 import Observation
 import XCTest
 @testable import Verborra
@@ -253,6 +254,105 @@ final class MenuVisibilityTests: XCTestCase {
             XCTAssertEqual(entries.last?.metadata?["old"], "fr,ru")
             XCTAssertEqual(entries.last?.metadata?["new"], "ru")
             XCTAssertNil(entries.last?.metadata?["responseLanguage"])
+        }
+    }
+
+    // MARK: - Settings: devices (A7, A8, A9, A10, A11, A12)
+
+    private func connect(_ devices: [(uid: String, name: String)]) {
+        provider.mockDevices = devices.enumerated().map { index, device in
+            AudioDevice(uid: device.uid, name: device.name, audioDeviceID: AudioDeviceID(300 + index),
+                        transportType: .usb, isSystemDefault: false)
+        }
+        provider.simulateDeviceListChange()
+    }
+
+    func testSystemDefaultAndTheLastShownDeviceCannotBeHidden() {
+        settingsViewModel.setMenuDevice(uid: "", shown: false)
+        XCTAssertEqual(settings.hiddenMenuDeviceUIDs, [])
+
+        settingsViewModel.setMenuDevice(uid: usbUID, shown: false)
+        withLogCapture { capture in
+            settingsViewModel.setMenuDevice(uid: builtInUID, shown: false)
+            XCTAssertTrue(capture.entries("Recording window devices changed").isEmpty)
+        }
+        XCTAssertEqual(settings.hiddenMenuDeviceUIDs, [usbUID])
+
+        settings.hiddenMenuDeviceUIDs = []
+        connect([(usbUID, "USB Mic")])
+        settingsViewModel.setMenuDevice(uid: usbUID, shown: false)
+        XCTAssertEqual(settings.hiddenMenuDeviceUIDs, [])
+    }
+
+    func testHidingTheSettingsMicrophoneMovesTheStoredChoiceToSystemDefault() {
+        deviceManager.selectDevice(uid: usbUID)
+        var configurationChanges = 0
+        deviceManager.onInputConfigurationChanged = { configurationChanges += 1 }
+
+        settingsViewModel.setMenuDevice(uid: usbUID, shown: false)
+
+        XCTAssertEqual(settings.selectedAudioDeviceUID, "")
+        XCTAssertEqual(deviceManager.selectedDevice?.uid, usbUID, "the session device stays")
+        XCTAssertEqual(configurationChanges, 1)
+        deviceManager.selectDeviceForSession(uid: settings.selectedAudioDeviceUID)
+        XCTAssertEqual(deviceManager.selectedDevice?.uid, "")
+    }
+
+    func testChoosingAHiddenDeviceInSettingsShowsItAgain() {
+        deviceManager.selectDevice(uid: builtInUID)
+        XCTAssertNil(UserDefaults.standard.object(forKey: "hiddenMenuDeviceUIDs"), "no key written for a shown device")
+
+        settings.hiddenMenuDeviceUIDs = [usbUID, "UnpluggedUID"]
+        deviceManager.selectDevice(uid: usbUID)
+        XCTAssertEqual(settings.hiddenMenuDeviceUIDs, ["UnpluggedUID"])
+        XCTAssertTrue(settingsViewModel.menuDevices.contains { $0.uid == usbUID })
+    }
+
+    func testAHiddenDeviceStaysHiddenAfterReconnectAndANewDeviceIsShown() {
+        settingsViewModel.setMenuDevice(uid: usbUID, shown: false)
+        connect([(builtInUID, "Built-in Mic")])
+        XCTAssertEqual(settings.hiddenMenuDeviceUIDs, [usbUID])
+
+        connect([(usbUID, "USB Mic"), (builtInUID, "Built-in Mic"), ("NewMicUID", "New Mic")])
+        XCTAssertEqual(settings.hiddenMenuDeviceUIDs, [usbUID])
+        for uids in [settingsViewModel.menuDevices.map(\.uid), recordingViewModel.menuDevices.map(\.uid)] {
+            XCTAssertFalse(uids.contains(usbUID))
+            XCTAssertTrue(uids.contains("NewMicUID"))
+        }
+    }
+
+    func testDeviceSummaryReadsAllThenNamesThenCount() {
+        let l10n = LocalizationManager.shared
+        settings.hiddenMenuDeviceUIDs = ["UnpluggedUID"]
+        XCTAssertEqual(settingsViewModel.menuDevicesSummary, l10n.string("settings.general.menuDevices.all"))
+
+        settingsViewModel.setMenuDevice(uid: usbUID, shown: false)
+        XCTAssertEqual(settingsViewModel.menuDevicesSummary, "Built-in Mic")
+
+        settings.hiddenMenuDeviceUIDs = []
+        connect([("a", "A Mic"), ("b", "B Mic"), ("c", "C Mic"), ("d", "D Mic")])
+        settingsViewModel.setMenuDevice(uid: "a", shown: false)
+        settingsViewModel.setMenuDevice(uid: "b", shown: false)
+        XCTAssertEqual(settingsViewModel.menuDevicesSummary, "C Mic, D Mic")
+        settingsViewModel.setMenuDevice(uid: "b", shown: true)
+        XCTAssertEqual(settingsViewModel.menuDevicesSummary, l10n.string("settings.general.menuItems.count", args: 3, 4))
+    }
+
+    func testDeviceChangeIsLoggedWithNamesAndNoUID() {
+        withLogCapture { capture in
+            settingsViewModel.setMenuDevice(uid: usbUID, shown: false)
+            settingsViewModel.setMenuDevice(uid: usbUID, shown: true)
+            let entries = capture.entries("Recording window devices changed")
+            XCTAssertEqual(entries.count, 2)
+            XCTAssertEqual(entries.first?.category, "settings")
+            XCTAssertEqual(entries.first?.level, "INFO")
+            XCTAssertEqual(entries.first?.metadata?["old"], "")
+            XCTAssertEqual(entries.first?.metadata?["new"], "USB Mic")
+            XCTAssertEqual(entries.last?.metadata?["old"], "USB Mic")
+            XCTAssertEqual(entries.last?.metadata?["new"], "")
+            for entry in entries {
+                XCTAssertFalse((entry.metadata ?? [:]).values.contains { $0.contains(usbUID) })
+            }
         }
     }
 }
