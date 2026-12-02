@@ -326,7 +326,7 @@ final class AnalyticsServiceTests: XCTestCase {
 
         // A listed key with free text in it is dropped too.
         let freeText = try XCTUnwrap(AnalyticsService.scrub(
-            name: "error_shown", properties: ["mode": "full", "stage": "recording", "error": "Disk /Users/anna full"]
+            name: "error_shown", properties: ["mode": "full", "stage": "recording", "error": "Disk \(NSHomeDirectory()) full"]
         ))
         XCTAssertEqual(Set(freeText.keys), ["mode", "stage"])
     }
