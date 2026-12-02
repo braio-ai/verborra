@@ -181,6 +181,7 @@
 		ED2D54C2687B8936188F1C46 /* PermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0E2D750701070C3CBDC27D /* PermissionManager.swift */; };
 		EDD8FE27F33F6BAFEC5B0E14 /* WhatsNewPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D8BE9F5B4AEE73041A6E18 /* WhatsNewPolicy.swift */; };
 		EDE827B4F4C316335E9D69D0 /* AudioFileWriting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17E40CAF59B631B0848FCCE5 /* AudioFileWriting.swift */; };
+		EE5D453379C3322E6FC27709 /* MiniPillMotionParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3236733D897D811416E7B950 /* MiniPillMotionParityTests.swift */; };
 		EEB873D7ADEB584823471E26 /* FlowTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3660E7CC86C7B569FF7EA7E2 /* FlowTrackerTests.swift */; };
 		EFEA7AF5D7C8CAF0575A613C /* AudioDeviceManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F8BCEA00CE358EFE7CE9DEA /* AudioDeviceManagerTests.swift */; };
 		F217EC64A951315576AA0160 /* MiniPillTokensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DC732202FCA5686ED4A5E6 /* MiniPillTokensTests.swift */; };
@@ -249,6 +250,7 @@
 		2B76FCAA6CFAB66EB6692D93 /* PermissionStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionStatusView.swift; sourceTree = "<group>"; };
 		2C8A4656045C1D40E9F0C40E /* MicrophoneTestStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneTestStep.swift; sourceTree = "<group>"; };
 		2EE500D54C8D3D85B39C8178 /* ProcessingRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingRouterTests.swift; sourceTree = "<group>"; };
+		3236733D897D811416E7B950 /* MiniPillMotionParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPillMotionParityTests.swift; sourceTree = "<group>"; };
 		328BFA5769C3371DEC593BAE /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 		33288377C2EF099C4C5C946C /* LogFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFileManager.swift; sourceTree = "<group>"; };
 		337A15731CA75E1A40C8D302 /* LegacyBundleIDMigratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyBundleIDMigratorTests.swift; sourceTree = "<group>"; };
@@ -433,6 +435,7 @@
 			isa = PBXGroup;
 			children = (
 				6C577F595BDA0C9EDD8D90DC /* AudioWaveformBarsTests.swift */,
+				3236733D897D811416E7B950 /* MiniPillMotionParityTests.swift */,
 				46D4FA89F7D881B48E474C0E /* MiniPillRenderTests.swift */,
 				60CB84D3FA1CD87BF0B5BA4B /* OverlayMenuPanelTests.swift */,
 				09189EAF3524CA5A975B97DD /* OverlayPresenceTests.swift */,
@@ -992,6 +995,7 @@
 				7A6196E5565B1206D82E9A40 /* MainThreadWatchdogTests.swift in Sources */,
 				445C2D22B92EF05A76C51F09 /* MarkdownStripperTests.swift in Sources */,
 				5CFB3DAE56255D189BBB34F8 /* MicrophoneSwitchTests.swift in Sources */,
+				EE5D453379C3322E6FC27709 /* MiniPillMotionParityTests.swift in Sources */,
 				A1810E6E14C38307E248729F /* MiniPillRenderTests.swift in Sources */,
 				F217EC64A951315576AA0160 /* MiniPillTokensTests.swift in Sources */,
 				656CD2643DE8F8B4C8F5DE6F /* MockAudioCaptureService.swift in Sources */,

@@ -53,23 +53,21 @@ struct MiniPillView: View {
             HStack(spacing: 0) {
                 microphoneBubble
                     .modifier(MiniPillPiece(index: 0, presented: presented, fill: fill))
+                    .modifier(MenuAnchor(kind: .microphone, frames: $bubbleFrames))
                     .overlayJelly(trigger: viewModel.audioDeviceManager.selectedDevice?.uid, motion: motion)
                 gap(OverlayLayout.miniBubbleGap)
                 languageBubble
                     .modifier(MiniPillPiece(index: 1, presented: presented, fill: fill))
+                    .modifier(MenuAnchor(kind: .language, frames: $bubbleFrames))
                     .overlayJelly(trigger: viewModel.selectedTextLanguage, motion: motion)
                 gap(OverlayLayout.miniBubbleGap)
                 promptBubble
                     .modifier(MiniPillPiece(index: 2, presented: presented, fill: fill))
+                    .modifier(MenuAnchor(kind: .prompt, frames: $bubbleFrames))
                     .overlayJelly(trigger: viewModel.selectedPrompt.id, motion: motion)
                 gap(OverlayLayout.miniStatusGap)
                 statusCapsule(status)
-                    .modifier(MiniPillPiece(index: 3, presented: presented, fill: fill))
-                    .overlay {
-                        if case .notice = status {
-                            Capsule().strokeBorder(OverlayPalette(colorScheme).warning, lineWidth: 0.5)
-                        }
-                    }
+                    .modifier(MiniPillPiece(index: 3, presented: presented, fill: fill, outline: outline(status)))
                     .overlayJelly(
                         trigger: RecordingView.rowKey(for: status), keyframes: motion.mini.capsuleJelly,
                         duration: motion.mini.capsuleJellyDuration
@@ -102,6 +100,12 @@ struct MiniPillView: View {
         .onDisappear {
             permissionManager.stopMonitoring()
         }
+    }
+
+    /// The warning outline of an error (A8).
+    private func outline(_ status: OverlayStatus) -> Color? {
+        if case .notice = status { return OverlayPalette(colorScheme).warning }
+        return nil
     }
 
     private func gap(_ width: CGFloat) -> some View {
@@ -138,7 +142,6 @@ struct MiniPillView: View {
             kind: .bare, warns: warns, dimsWhenDisabled: false, isOpen: menus.openKind == kind
         ))
         .disabled(disabled)
-        .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: { bubbleFrames[kind] = $0 })
     }
 
     private var microphoneWarns: Bool {
@@ -395,6 +398,16 @@ struct MiniPillView: View {
     }
 }
 
+/// Records a bubble's rest slot, where its menu opens: the bubble itself flies in from the centre during the appear.
+private struct MenuAnchor: ViewModifier {
+    let kind: OverlayMenuKind
+    @Binding var frames: [OverlayMenuKind: CGRect]
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: { frames[kind] = $0 })
+    }
+}
+
 // MARK: - MiniPillPiece (issue #4, board 1.3)
 
 /// One glass piece of the pill. The rest slot keeps its layout size; inside it the piece grows from its seed at
@@ -406,6 +419,8 @@ struct MiniPillPiece: ViewModifier {
     let index: Int
     let presented: Bool
     let fill: OverlayShellFill
+    /// The error's 0.5 pt outline of the status piece.
+    var outline: Color?
     @Environment(\.overlayMotion) private var motion
 
     func body(content: Content) -> some View {
@@ -443,6 +458,10 @@ struct MiniPillPiece: ViewModifier {
             )
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
             .clipShape(Capsule())
+            // Inside the piece, so the outline grows, shrinks and fades with it.
+            .overlay {
+                if let outline { Capsule().strokeBorder(outline, lineWidth: 0.5) }
+            }
             // A capsule at every size: the radius is clamped to half the shorter side.
             .overlayShell(fill, cornerRadius: OverlayLayout.miniSize.height / 2)
             .modifier(ShellAxisFrame(length: size.width, axis: .horizontal, alignment: .center))

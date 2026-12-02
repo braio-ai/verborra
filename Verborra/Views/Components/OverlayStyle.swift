@@ -347,9 +347,23 @@ struct OverlayTooltipRequest {
     let keycaps: [String]
     let alignment: HorizontalAlignment
     let anchor: Anchor<CGRect>
+
+    /// The plate 8 pt above the control `anchor`, aligned to its centre, leading or trailing edge.
+    static func plateFrame(size: CGSize, anchor: CGRect, alignment: HorizontalAlignment) -> CGRect {
+        let x: CGFloat = switch alignment {
+        case .leading: anchor.minX
+        case .trailing: anchor.maxX - size.width
+        default: anchor.midX - size.width / 2
+        }
+        return CGRect(x: x, y: anchor.minY - 8 - size.height, width: size.width, height: size.height)
+    }
+
+    fileprivate func plateFrame(size: ViewDimensions, in anchor: CGRect) -> CGRect {
+        Self.plateFrame(size: CGSize(width: size.width, height: size.height), anchor: anchor, alignment: alignment)
+    }
 }
 
-private struct OverlayTooltipKey: PreferenceKey {
+struct OverlayTooltipKey: PreferenceKey {
     static var defaultValue: [OverlayTooltipRequest] { [] }
 
     static func reduce(value: inout [OverlayTooltipRequest], nextValue: () -> [OverlayTooltipRequest]) {
@@ -405,14 +419,8 @@ private struct OverlayTooltipLayer: ViewModifier {
                         let rect = proxy[request.anchor]
                         OverlayTooltipPlate(title: request.title, keycaps: request.keycaps)
                             .fixedSize()
-                            .alignmentGuide(.leading) { size in
-                                switch request.alignment {
-                                case .leading: -rect.minX
-                                case .trailing: size.width - rect.maxX
-                                default: size.width / 2 - rect.midX
-                                }
-                            }
-                            .alignmentGuide(.top) { size in size.height + 8 - rect.minY }
+                            .alignmentGuide(.leading) { -request.plateFrame(size: $0, in: rect).minX }
+                            .alignmentGuide(.top) { -request.plateFrame(size: $0, in: rect).minY }
                             .transition(.opacity)
                     }
                 }
@@ -424,7 +432,7 @@ private struct OverlayTooltipLayer: ViewModifier {
     }
 }
 
-private struct OverlayTooltipPlate: View {
+struct OverlayTooltipPlate: View {
     let title: String
     let keycaps: [String]
     @Environment(\.colorScheme) private var colorScheme
