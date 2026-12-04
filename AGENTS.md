@@ -28,6 +28,7 @@
 - Sign both targets with team G292C8CN3X (`Apple Development`): another identity makes macOS ask for permissions again.
 - Never add App Sandbox: the event tap, paste and Accessibility API need it off. Keep entitlements minimal.
 - Keep the Sparkle EdDSA public key in `project.yml`: changing it needs a release signed with the old key.
+- Keep the Sparkle EdDSA private key in the login Keychain and in 1Password: without it no update reaches installed apps.
 
 ## Before done
 - New user-facing feature: `DiagnosticLogger` entries at the right level and an `AnalyticsEvent` for each use and outcome.
