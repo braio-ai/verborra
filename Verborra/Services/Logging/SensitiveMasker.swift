@@ -1,8 +1,8 @@
 import Foundation
 
-// MARK: - SensitiveMasker (T008)
+// MARK: - SensitiveMasker
 
-/// Masks sensitive data before it is written to JSONL (FR-011, FR-016).
+/// Masks sensitive data before it is written to JSONL.
 enum SensitiveMasker {
 
     /// Masks an API key: `sk-...XXXX` (the last 4 characters).

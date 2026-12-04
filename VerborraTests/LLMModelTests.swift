@@ -1,7 +1,7 @@
 import Testing
 @testable import Verborra
 
-// MARK: - LLMModelTests (spec 015, T018)
+// MARK: - LLMModelTests
 
 @Suite("LLMModel Tests")
 struct LLMModelTests {
@@ -38,7 +38,7 @@ struct LLMModelTests {
         #expect(LLMModel.legacyDefaultRawValue == "gpt-5.1")
     }
 
-    @Test("Every model round-trips through its raw value (FR-039)")
+    @Test("Every model round-trips through its raw value")
     func roundTrip() {
         for model in LLMModel.allCases {
             #expect(LLMModel(rawValue: model.rawValue) == model)
@@ -77,7 +77,7 @@ struct LLMModelTests {
         }
     }
 
-    @Test("Every model description shows a price in English and Russian (FR-034)")
+    @Test("Every model description shows a price in English and Russian")
     @MainActor
     func descriptionsShowPrices() {
         let manager = LocalizationManager.shared

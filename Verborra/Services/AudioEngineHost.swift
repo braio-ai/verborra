@@ -4,7 +4,7 @@ import CoreAudio
 import Foundation
 import os
 
-// MARK: - AudioSetupError (spec 015, contracts/recording-start.md)
+// MARK: - AudioSetupError
 
 enum AudioSetupError: Error, Equatable {
     case deviceUnavailable(step: String)
@@ -61,7 +61,7 @@ enum AudioSetupError: Error, Equatable {
 
 // MARK: - AudioSetupTimings
 
-/// Per-attempt step timings (event E1 in contracts/diagnostic-events.md).
+/// Per-attempt step timings.
 struct AudioSetupTimings: Sendable {
     var engineCreateMs: Double = 0
     var setDeviceMs: Double = 0
@@ -270,7 +270,7 @@ enum CoreAudioQuery {
     }
 }
 
-// MARK: - AudioEngineHosting (contracts/recording-start.md)
+// MARK: - AudioEngineHosting
 
 /// What `AudioCaptureService` needs from an engine host; lets tests replace the real host.
 protocol AudioEngineHosting: AnyObject, Sendable {
@@ -295,7 +295,7 @@ extension AudioEngineHosting {
     func prewarm(deviceID: AudioDeviceID?) async -> WarmOutcome { .skipped(.disabled) }
 }
 
-// MARK: - AudioEngineHost (spec 015, T050)
+// MARK: - AudioEngineHost
 
 /// Owns one `AVAudioEngine` and runs every engine/CoreAudio call made during start and stop
 /// on its own serial queue, never on the main thread. Never touches `@MainActor` state.
@@ -331,7 +331,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
     private var warm: WarmEngine?
     /// Generation and device of the Bluetooth trigger engine in `engineBox` (only touched on `queue`).
     private var trigger: (generation: UInt64, device: AudioDeviceID)?
-    /// R3: set when a build turned this app's input on; nothing is built ahead until relaunch.
+    /// Set when a build turned this app's input on; nothing is built ahead until relaunch.
     private static let warmDisabled = ManagedAtomic<Bool>(false)
 
     /// The step running right now (for timeout logging).
@@ -581,7 +581,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         )
     }
 
-    /// Issue #28 (A9): records on this generation's Bluetooth trigger engine when, after the profile switch, the
+    /// Issue #28: records on this generation's Bluetooth trigger engine when, after the profile switch, the
     /// node rate equals the hardware rate; nil when there is none or the rates differ (the trigger is then dropped).
     private func startOnTrigger(
         generation: UInt64,

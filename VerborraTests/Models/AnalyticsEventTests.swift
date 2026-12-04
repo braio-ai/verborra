@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - AnalyticsEventTests (issue #31, A4)
+// MARK: - AnalyticsEventTests (issue #31)
 
 final class AnalyticsEventTests: XCTestCase {
     private static let customPrompt = SystemPrompt(

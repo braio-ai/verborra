@@ -100,21 +100,21 @@ final class AnalyticsServiceTests: XCTestCase {
         Analytics.sink.withLock { $0 != nil }
     }
 
-    // MARK: Info.plist (A12)
+    // MARK: Info.plist
 
     func testInfoPlistDeclaresPostHogKeys() {
         XCTAssertTrue(Bundle.main.infoDictionary?["PostHogProjectKey"] is String)
         XCTAssertTrue(Bundle.main.infoDictionary?["PostHogHost"] is String)
     }
 
-    // MARK: SDK types in a hosted test (task 1.1)
+    // MARK: SDK types in a hosted test
 
     func testHostedTestCanBuildPostHogConfig() {
         let config = PostHogConfig(projectToken: "phc_test", host: "https://eu.i.posthog.com")
         XCTAssertEqual(config.host.absoluteString, "https://eu.i.posthog.com")
     }
 
-    // MARK: Gating (A1, A2, A3)
+    // MARK: Gating
 
     func testFreshDefaults_analyticsIsOn() {
         let saved = UserDefaults.standard.object(forKey: "analyticsEnabled")
@@ -143,7 +143,7 @@ final class AnalyticsServiceTests: XCTestCase {
         XCTAssertFalse(hasSink)
     }
 
-    /// Owner answer Q3: nothing is set up before onboarding completes, even with the switch on.
+    /// Nothing is set up before onboarding completes, even with the switch on.
     func testOnboardingNotCompleted_startsNothing() throws {
         let spy = SpyBackend()
         let service = try makeService(defaults: makeDefaults(onboardingCompleted: false), spy: spy)
@@ -252,7 +252,7 @@ final class AnalyticsServiceTests: XCTestCase {
         XCTAssertNotNil(spy.captures.first?.properties["arch"])
     }
 
-    // MARK: Settings tracker (A10)
+    // MARK: Settings tracker
 
     func testReportSettingChanges_sendsOnlyChangedTrackedKeys() throws {
         let spy = SpyBackend()
@@ -289,7 +289,7 @@ final class AnalyticsServiceTests: XCTestCase {
         }
     }
 
-    // MARK: Scrub (A5)
+    // MARK: Scrub
 
     func testScrub_dropsUnknownEventsKeysAndFreeText() throws {
         XCTAssertNil(AnalyticsService.scrub(name: "$screen", properties: ["$screen_name": "Settings"]))
@@ -331,7 +331,7 @@ final class AnalyticsServiceTests: XCTestCase {
         XCTAssertEqual(Set(freeText.keys), ["mode", "stage"])
     }
 
-    // MARK: SDK options (A6)
+    // MARK: SDK options
 
     func testMakeConfig_turnsEverythingOff() {
         let config = AnalyticsService.makeConfig(projectKey: Self.key, host: Self.host)

@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - PermissionType (T001)
+// MARK: - PermissionType
 
 enum PermissionType: String, CaseIterable {
     case microphone
@@ -23,7 +23,7 @@ enum PermissionType: String, CaseIterable {
     }
 }
 
-// MARK: - PermissionStatus (T001)
+// MARK: - PermissionStatus
 
 enum PermissionStatus: String {
     case notDetermined
@@ -32,7 +32,7 @@ enum PermissionStatus: String {
     case restricted
 }
 
-// MARK: - PermissionChecking (T002)
+// MARK: - PermissionChecking
 
 protocol PermissionChecking: AnyObject {
     var microphoneStatus: PermissionStatus { get }

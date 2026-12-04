@@ -39,7 +39,7 @@ private final class FakeIntentStore: LoginItemIntentStore {
     init(_ intent: Bool?) { launchAtLoginIntent = intent }
 }
 
-// MARK: - LoginItemServiceTests (spec 015, T033)
+// MARK: - LoginItemServiceTests
 
 @MainActor
 final class LoginItemServiceTests: XCTestCase {

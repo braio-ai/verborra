@@ -1,9 +1,9 @@
 import Foundation
 
-// MARK: - ModelSelectionMigrator (spec 015, T030)
+// MARK: - ModelSelectionMigrator
 
-/// Moves users off removed models to the new default values (FR-037).
-/// Silent, no UI (FR-038): only a log entry. Idempotent: running it again changes nothing.
+/// Moves users off removed models to the new default values.
+/// Silent, no UI: only a log entry. Idempotent: running it again changes nothing.
 /// Called once per launch, before anything reads the model settings.
 enum ModelSelectionMigrator {
     enum Kind: String, Equatable {

@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - RecordingView
 
-/// The compact window's 64 pt top row (board 2.2), driven by `OverlayStatus`: Ready, Starting, Recording,
+/// The compact window's 64 pt top row, driven by `OverlayStatus`: Ready, Starting, Recording,
 /// Processing or a notice. The row swaps with the status motion and VoiceOver hears each status once.
 /// Issue #28: Starting draws the grey Ready look of the level row, which turns into Recording without a swap.
 struct RecordingView: View {
@@ -37,7 +37,7 @@ struct RecordingView: View {
     }
 
     /// One identity per layout and caption, so a swap plays on a real change but never on a timer tick.
-    /// Connecting, Ready and recording are one level row (issue #28, R6).
+    /// Connecting, Ready and recording are one level row (issue #28).
     static func rowKey(for status: OverlayStatus) -> String {
         switch status {
         case .ready, .starting, .recording: return "level"

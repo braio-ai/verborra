@@ -65,7 +65,7 @@ final class AlwaysRecordTests: XCTestCase {
         XCTAssertTrue(mockAudio.startRecordingCalled)
     }
 
-    /// Q5: while the microphone connects, the shortcut cancels and closes, like Esc.
+    /// While the microphone connects, the shortcut cancels and closes, like Esc.
     func testShortcutWhileConnectingClosesTheWindow() async {
         mockAudio.startResults = [.hang]
         viewModel.showOverlay()
@@ -79,7 +79,7 @@ final class AlwaysRecordTests: XCTestCase {
         XCTAssertEqual(transcription.calls, 0)
     }
 
-    /// Q4: Cancel while processing drops the recording and records again.
+    /// Cancel while processing drops the recording and records again.
     func testCancelProcessingAndRestartStartsANewRecording() async {
         viewModel.state = .transcribing
 
@@ -100,7 +100,7 @@ final class AlwaysRecordTests: XCTestCase {
         XCTAssertFalse(mockAudio.startRecordingCalled)
     }
 
-    // MARK: - Capture before the window (A6, R14)
+    // MARK: - Capture before the window
 
     func testStartIsRequestedBeforeTheWindowIsPresented() async {
         mockAudio.startResults = [.hang]
@@ -140,7 +140,7 @@ final class AlwaysRecordTests: XCTestCase {
         XCTAssertEqual(viewModel.state, .starting(attempt: 1))
     }
 
-    /// A4: a 413 keeps the file; Retry must start a new recording instead of sending it again.
+    /// a 413 keeps the file; Retry must start a new recording instead of sending it again.
     func testRetryAfterTooLargeStartsANewRecording() async {
         transcription.error = RecordingError.fileSizeLimitReached
         viewModel.state = .recording(duration: 3, remaining: 57)
@@ -157,7 +157,7 @@ final class AlwaysRecordTests: XCTestCase {
         XCTAssertEqual(transcription.calls, 1)
     }
 
-    // MARK: - Engine built ahead (A7)
+    // MARK: - Engine built ahead
 
     /// Every input change asks for a build, always for the microphone chosen in Settings.
     func testInputChangesRequestABuild() {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - PersonalPreferencesSettingsTab (012-vocabularies)
+// MARK: - PersonalPreferencesSettingsTab
 
 /// The Personal Preferences tab: title, description, an auto-growing text field
 /// with a placeholder, debounced save after 0.5 s + save on onDisappear.

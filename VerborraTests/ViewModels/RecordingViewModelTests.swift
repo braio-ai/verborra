@@ -292,7 +292,7 @@ final class RecordingViewModelTests: XCTestCase {
         XCTAssertTrue(handled)
     }
 
-    // MARK: - Floating-window selections (spec 015, T062)
+    // MARK: - Floating-window selections
 
     private func key(_ keyCode: UInt16, _ characters: String) -> NSEvent {
         NSEvent.keyEvent(
@@ -336,7 +336,7 @@ final class RecordingViewModelTests: XCTestCase {
         viewModel.changePrompt(viewModel.promptsStore.prompts[0])
         let language = viewModel.selectedTextLanguage
 
-        // spec 015 (R29): 1 microphone, 2 output language, 3 prompt
+        // 1 microphone, 2 output language, 3 prompt
         XCTAssertTrue(viewModel.handleKeyDown(key(19, "2")))
         XCTAssertNotEqual(viewModel.selectedTextLanguage, language)
         XCTAssertEqual(viewModel.selectedPrompt.name, viewModel.promptsStore.prompts[0].name, "2 doesn't touch the prompt")

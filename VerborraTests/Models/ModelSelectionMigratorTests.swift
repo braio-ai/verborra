@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - ModelSelectionMigratorTests (spec 015, T029)
+// MARK: - ModelSelectionMigratorTests
 
 final class ModelSelectionMigratorTests: XCTestCase {
     private var suiteName: String!

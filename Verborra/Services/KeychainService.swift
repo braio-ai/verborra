@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-// MARK: - KeychainServiceProtocol (T010)
+// MARK: - KeychainServiceProtocol
 
 protocol KeychainServiceProtocol {
     func save(_ value: String, forKey key: String) throws

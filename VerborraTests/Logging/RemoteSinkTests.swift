@@ -3,7 +3,7 @@ import os
 import XCTest
 @testable import Verborra
 
-// MARK: - RemoteSinkTests (issue #30, A6)
+// MARK: - RemoteSinkTests (issue #30)
 
 /// XCTest, not Swift Testing: XCTest classes run one after another, so no other test changes the
 /// process-wide filter snapshot or `remoteSink` while these run.

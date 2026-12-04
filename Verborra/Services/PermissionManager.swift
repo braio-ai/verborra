@@ -2,18 +2,18 @@ import AVFoundation
 import AppKit
 import Foundation
 
-// MARK: - PermissionManager (T003)
+// MARK: - PermissionManager
 
 @Observable
 final class PermissionManager: PermissionChecking {
     static let shared = PermissionManager()
     private let log = DiagnosticLogger.logger(for: .permissions)
 
-    // Observable properties (T003)
+    // Observable properties
     private(set) var microphoneStatus: PermissionStatus = .notDetermined
     private(set) var accessibilityStatus: PermissionStatus = .notDetermined
 
-    // Internal state (T003)
+    // Internal state
     private var monitoringCount = 0
     private var pollingTimer: Timer?
     private var isRequestInProgress = false
@@ -35,7 +35,7 @@ final class PermissionManager: PermissionChecking {
 
     // MARK: - Status Checks
 
-    /// T004: Check microphone status without side effects (R1)
+    /// Check microphone status without side effects
     func checkMicrophoneStatus() {
         let previousStatus = microphoneStatus
         let status = AVCaptureDevice.authorizationStatus(for: .audio)
@@ -51,7 +51,7 @@ final class PermissionManager: PermissionChecking {
         @unknown default:
             microphoneStatus = .notDetermined
         }
-        // T043: Log when the status changes
+        // Log when the status changes
         if microphoneStatus != previousStatus {
             log.info("Microphone status changed", metadata: [
                 "from": "\(previousStatus)",
@@ -60,7 +60,7 @@ final class PermissionManager: PermissionChecking {
         }
     }
 
-    /// T005: Check accessibility status without side effects (R2)
+    /// Check accessibility status without side effects
     func checkAccessibilityStatus() {
         let previousStatus = accessibilityStatus
         let trusted = AXIsProcessTrusted()
@@ -71,7 +71,7 @@ final class PermissionManager: PermissionChecking {
         } else {
             accessibilityStatus = .notDetermined
         }
-        // T043: Log when the status changes
+        // Log when the status changes
         if accessibilityStatus != previousStatus {
             log.info("Accessibility status changed", metadata: [
                 "from": "\(previousStatus)",
@@ -82,7 +82,7 @@ final class PermissionManager: PermissionChecking {
 
     // MARK: - Access Requests
 
-    /// T006/T033: Request microphone access — three-branch logic (R3, FR-016–FR-020)
+    /// Request microphone access — three-branch logic
     func requestMicrophoneAccess() {
         guard !isRequestInProgress else { return }
 
@@ -101,8 +101,8 @@ final class PermissionManager: PermissionChecking {
                 }
             }
         case .denied:
-            // T033: Show instruction alert instead of opening System Settings directly
-            // TCC cache prevents detecting permission changes without app restart (R8)
+            // Show instruction alert instead of opening System Settings directly
+            // TCC cache prevents detecting permission changes without app restart
             showMicrophoneDeniedAlert()
         case .restricted:
             openSystemSettings(for: .microphone)
@@ -111,9 +111,9 @@ final class PermissionManager: PermissionChecking {
         }
     }
 
-    // MARK: - Microphone Denied Alert (T034, T035)
+    // MARK: - Microphone Denied Alert
 
-    /// T034/T035: Show NSAlert explaining restart requirement for .denied microphone (R9, R10)
+    /// Show NSAlert explaining restart requirement for .denied microphone
     private func showMicrophoneDeniedAlert() {
         let l10n = LocalizationManager.shared
 
@@ -127,16 +127,16 @@ final class PermissionManager: PermissionChecking {
         let response = alert.runModal()
 
         if response == .alertFirstButtonReturn {
-            // T035: Open System Settings, then quit after short delay (R10)
+            // Open System Settings, then quit after short delay
             openSystemSettings(for: .microphone)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 NSApp.terminate(nil)
             }
         }
-        // .alertSecondButtonReturn (Cancel) — do nothing (FR-019)
+        // .alertSecondButtonReturn (Cancel) — do nothing
     }
 
-    /// T007: Request accessibility access — two-branch logic (R4)
+    /// Request accessibility access — two-branch logic
     func requestAccessibilityAccess() {
         guard !isRequestInProgress else { return }
 
@@ -161,9 +161,9 @@ final class PermissionManager: PermissionChecking {
         isRequestInProgress = false
     }
 
-    // MARK: - Monitoring (T008)
+    // MARK: - Monitoring
 
-    /// T008: Start monitoring — reference counting pattern (R5)
+    /// Start monitoring — reference counting pattern
     func startMonitoring() {
         monitoringCount += 1
         if monitoringCount == 1 {
@@ -171,7 +171,7 @@ final class PermissionManager: PermissionChecking {
         }
     }
 
-    /// T008: Stop monitoring — reference counting pattern (R5)
+    /// Stop monitoring — reference counting pattern
     func stopMonitoring() {
         monitoringCount = max(monitoringCount - 1, 0)
         if monitoringCount == 0 {
@@ -193,7 +193,7 @@ final class PermissionManager: PermissionChecking {
         pollingTimer = nil
     }
 
-    /// T009: Detect status changes and publish via @Observable (R6)
+    /// Detect status changes and publish via @Observable
     private func pollStatuses() {
         let previousMic = microphoneStatus
         let previousAcc = accessibilityStatus
@@ -201,12 +201,12 @@ final class PermissionManager: PermissionChecking {
         checkMicrophoneStatus()
         checkAccessibilityStatus()
 
-        // T009: Status change detection — PermissionManager only publishes changes,
+        // Status change detection — PermissionManager only publishes changes,
         // UI layer is responsible for calling NSApp.activate via .onChange(of:)
         _ = (previousMic != microphoneStatus || previousAcc != accessibilityStatus)
     }
 
-    /// T028: Open system settings with error handling
+    /// Open system settings with error handling
     private func openSystemSettings(for type: PermissionType) {
         guard let url = URL(string: type.systemSettingsURL) else { return }
         NSWorkspace.shared.open(url)

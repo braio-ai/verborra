@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - HotkeysSettingsTab (spec 015, T076)
+// MARK: - HotkeysSettingsTab
 
 struct HotkeysSettingsTab: View {
     @Bindable var viewModel: SettingsViewModel

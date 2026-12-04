@@ -3,7 +3,7 @@ import Foundation
 // MARK: - OverlayNotice (issue #5)
 
 /// An error as the floating window shows it: an orange slot with a symbol, a title, an optional hint and at
-/// most one action (plan "Error map"). The full message stays in the tooltip and the accessibility label.
+/// most one action. The full message stays in the tooltip and the accessibility label.
 struct OverlayNotice: Equatable {
     enum Action: Equatable {
         case openSettings
@@ -18,7 +18,7 @@ struct OverlayNotice: Equatable {
     let hint: String?
     let fullMessage: String
     let action: Action?
-    /// The microphone pill turns orange (E1, E2).
+    /// The microphone pill turns orange.
     let tintsMicrophone: Bool
     /// Only for `actionTitle`; tests pass their own language.
     var l10n: LocalizationManagerProtocol = LocalizationManager.shared
@@ -49,7 +49,7 @@ struct OverlayNotice: Equatable {
             && lhs.tintsMicrophone == rhs.tintsMicrophone
     }
 
-    /// The notice for `error`, or for a missing microphone permission, which wins over any state (E1).
+    /// The notice for `error`, or for a missing microphone permission, which wins over any state.
     static func make(
         error: RecordingError?,
         microphoneGranted: Bool,
@@ -68,7 +68,7 @@ struct OverlayNotice: Equatable {
         var hint = spec.hint
         var action = spec.action
         if phase == .postProcessing {
-            // E20: voice input in the chat keeps no audio, so "Recording saved" would be false.
+            // Voice input in the chat keeps no audio, so "Recording saved" would be false.
             if error == .networkUnavailable { hint = nil }
             // A retry belongs to the pre-processing pipeline; in the chat every non-Settings action is OK.
             switch action {
@@ -191,7 +191,7 @@ enum OverlayStatus: Equatable {
 
 // MARK: - OverlayPrimaryAction (issue #5)
 
-/// The tinted button of the bottom row (plan "Match table").
+/// The tinted button of the bottom row.
 enum OverlayPrimaryAction: Equatable {
     /// Issue #28: the window always records, so before processing Done is the only action; it works only while recording.
     case done(enabled: Bool)

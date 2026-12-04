@@ -57,7 +57,7 @@ final class WhatsNewPolicyTests: XCTestCase {
         sections.map(\.version)
     }
 
-    // MARK: Sections (A1)
+    // MARK: Sections
 
     func testSections_skipUnreleasedAndKeepFileOrder() {
         let sections = WhatsNewPolicy.sections(in: sample)
@@ -73,7 +73,7 @@ final class WhatsNewPolicyTests: XCTestCase {
         XCTAssertEqual(WhatsNewPolicy.sections(in: sample, newerThan: "2.2.0", upTo: "2.1.0"), [])
     }
 
-    // MARK: Launch decision (A2, A3, A4)
+    // MARK: Launch decision
 
     func testLaunch_freshInstall_storesVersionAndShowsNothing() {
         let defaults = makeDefaults()
@@ -105,7 +105,7 @@ final class WhatsNewPolicyTests: XCTestCase {
         XCTAssertEqual(launch(), [])
     }
 
-    // MARK: Bundled changelog (A5)
+    // MARK: Bundled changelog
 
     func testBundledChangelog_hasReleasedSections() throws {
         let found = versions(WhatsNewPolicy.sections(in: WhatsNewPolicy.bundledChangelog()))
@@ -116,7 +116,7 @@ final class WhatsNewPolicyTests: XCTestCase {
         XCTAssertFalse(WhatsNewPolicy.currentVersion().isEmpty)
     }
 
-    // MARK: Native rendering (A6)
+    // MARK: Native rendering
 
     func testBlocks_headingsListsBoldCode() throws {
         let blocks = ReleaseNotes.blocks(
@@ -141,7 +141,7 @@ final class WhatsNewPolicyTests: XCTestCase {
         XCTAssertTrue(paragraph.runs.contains { $0.link == URL(string: "https://example.com") })
     }
 
-    // MARK: Window and menu (A7, A8)
+    // MARK: Window and menu
 
     func testWhatsNewStrings_existInEnglishAndRussian() throws {
         let keys = ["menu.whatsNew", "whatsNew.title", "whatsNew.continue", "whatsNew.releaseLink"]
@@ -171,7 +171,7 @@ final class WhatsNewPolicyTests: XCTestCase {
         )
     }
 
-    // MARK: Sparkle appcast notes (A9)
+    // MARK: Sparkle appcast notes
 
     private func runReleaseNotes(_ version: String, in root: URL) throws -> (status: Int32, output: String) {
         let process = Process()

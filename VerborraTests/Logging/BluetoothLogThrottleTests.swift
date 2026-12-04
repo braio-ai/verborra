@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Verborra
 
-// MARK: - BluetoothLogThrottleTests (T066)
+// MARK: - BluetoothLogThrottleTests
 
 /// Shares `BluetoothLogThrottle.shared`; `reset()` in a parallel test would clear another test's state.
 @Suite(.serialized)

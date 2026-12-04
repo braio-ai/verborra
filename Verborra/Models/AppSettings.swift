@@ -3,7 +3,7 @@ import CoreAudio
 import Foundation
 import SwiftUI
 
-// MARK: - AppSettings (T013)
+// MARK: - AppSettings
 
 @Observable
 final class AppSettings {
@@ -44,7 +44,7 @@ final class AppSettings {
         }
     }
 
-    // MARK: - Audio Device UID (009-audio-device-selector)
+    // MARK: - Audio Device UID
 
     @ObservationIgnored
     @AppStorage("selectedAudioDeviceUID")
@@ -172,7 +172,7 @@ final class AppSettings {
         }
     }
 
-    /// The user's intent to launch at login (spec 015, US1). `nil` means the user has not
+    /// The user's intent to launch at login. `nil` means the user has not
     /// chosen yet; callers treat it as "on". The real state lives in `LoginItemService`.
     var launchAtLoginIntent: Bool? {
         get {
@@ -251,7 +251,7 @@ final class AppSettings {
             withMutation(keyPath: \.globalTextLanguage) {
                 globalTextLanguageRawValue = newValue.rawValue
             }
-            // A hidden language chosen as the default is shown again in the recording window (#34, R6).
+            // A hidden language chosen as the default is shown again in the recording window (#34).
             if hiddenMenuLanguages.contains(newValue.rawValue) { hiddenMenuLanguages.remove(newValue.rawValue) }
         }
     }
@@ -281,7 +281,7 @@ final class AppSettings {
         }
     }
 
-    // MARK: - Logging (T014)
+    // MARK: - Logging
 
     @ObservationIgnored
     @AppStorage("logLevel")
@@ -318,7 +318,7 @@ final class AppSettings {
 
     // MARK: - Recording window (issue #5)
 
-    /// Tuned by eye on the running app (manual check M10).
+    /// Tuned by eye on the running app.
     static let defaultOverlayGlassOpacity = 0.08
 
     @ObservationIgnored
@@ -455,7 +455,7 @@ final class AppSettings {
         }
     }
 
-    // MARK: - Personal Preferences (012-vocabularies)
+    // MARK: - Personal Preferences
 
     @ObservationIgnored
     @AppStorage("personalPreferencesText")

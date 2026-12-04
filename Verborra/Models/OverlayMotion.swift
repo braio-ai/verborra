@@ -46,7 +46,7 @@ struct OverlayMotion: Equatable {
     struct Appear: Equatable {
         var width = SpringSpec(response: 0.52, damping: 0.42)
         var height = SpringSpec(response: 0.37, damping: 0.36)
-        /// Corner radius 12 → 22: board 2.3 plays the height spring's 0.9 s curve in 0.45 s.
+        /// Corner radius 12 → 22: it plays the height spring's 0.9 s curve in 0.45 s.
         var corner = SpringSpec(response: 0.185, damping: 0.36)
         var seedScale = SpringSpec(response: 0.26, damping: 0.38)
         var seedStartScale = 0.5
@@ -132,7 +132,7 @@ struct OverlayMotion: Equatable {
         ]
     }
 
-    /// The compact mode's pill (issue #4, board 1.3). Geometry uses `appear.width`, `appear.height`, the `hide`
+    /// The compact mode's pill (issue #4). Geometry uses `appear.width`, `appear.height`, the `hide`
     /// curve and delays; these are the pill's own tokens. Piece order: microphone, language, prompt, status, action.
     struct Mini: Equatable {
         var pieceDelays = [0.09, 0.06, 0.03, 0, 0.03]

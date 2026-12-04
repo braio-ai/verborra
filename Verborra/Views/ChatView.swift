@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - ChatView
 
-/// The chat list (board 3.2): System and Transcription rows, then AI bubbles on the left and the user's on the
+/// The chat list: System and Transcription rows, then AI bubbles on the left and the user's on the
 /// right, at most 84 % of the width.
 struct ChatView: View {
     let messages: [ChatMessage]

@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - VocabularyStore (012-vocabularies)
+// MARK: - VocabularyStore
 
 /// Storage and management of vocabulary entries (CRUD + JSON persistence).
 /// Same pattern as PromptsStore.

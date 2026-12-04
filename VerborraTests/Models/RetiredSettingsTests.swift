@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - RetiredSettingsTests (issue #28, A1)
+// MARK: - RetiredSettingsTests (issue #28)
 
 /// The window always records when it opens; the old "record on open" setting is deleted at launch.
 final class RetiredSettingsTests: XCTestCase {

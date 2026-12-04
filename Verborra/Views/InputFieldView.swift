@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - InputFieldView
 
-/// The chat's message field (board 3.2): 1–5 lines, a placeholder and Send. Voice input starts from the
+/// The chat's message field: 1–5 lines, a placeholder and Send. Voice input starts from the
 /// bottom bar's Continue; while it records the field shows the waveform, the remaining time and a stop button,
 /// and a spinner while it transcribes.
 struct InputFieldView: View {

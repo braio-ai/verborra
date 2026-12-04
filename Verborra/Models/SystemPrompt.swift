@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - SystemPrompt (T008, T040, 013-extended)
+// MARK: - SystemPrompt
 
 struct SystemPrompt: Codable, Identifiable, Equatable {
     let id: UUID
@@ -100,7 +100,7 @@ struct SystemPrompt: Codable, Identifiable, Equatable {
     }
 }
 
-// MARK: - MigrationPrompt (T042)
+// MARK: - MigrationPrompt
 
 /// Helper struct to read v1 fields (voiceLanguage, textLanguage) during migration
 struct MigrationPrompt: Codable {
@@ -114,7 +114,7 @@ struct MigrationPrompt: Codable {
     var systemId: String?
 }
 
-// MARK: - Prompt name limit (spec 015, US10, research R32)
+// MARK: - Prompt name limit
 
 extension SystemPrompt {
     /// Maximum prompt name length in user-visible characters (`String.count`, grapheme clusters).

@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - SystemPromptBuilder (014 — single source of truth for system-prompt assembly)
+// MARK: - SystemPromptBuilder (single source of truth for system-prompt assembly)
 //
 // NOTE: This file is still named `PromptEnhancer.swift` for build-system
 // reasons (the Xcode project explicitly references it; renaming the file
@@ -141,7 +141,7 @@ enum SystemPromptBuilder {
     }
 }
 
-// MARK: - DoNotAnswerInstruction (013, 014 simplified)
+// MARK: - DoNotAnswerInstruction
 
 /// Behavioural directive injected by `SystemPromptBuilder` when the active
 /// prompt has `answerQuestionsInFirstMessage == false` AND the current message
@@ -163,7 +163,7 @@ enum DoNotAnswerInstruction {
     """
 }
 
-// MARK: - AnswerQuestionInstruction (014.1 — toggle ON)
+// MARK: - AnswerQuestionInstruction (toggle ON)
 
 /// Behavioural directive injected by `SystemPromptBuilder` when the active
 /// prompt has `answerQuestionsInFirstMessage == true` AND the current message
@@ -180,7 +180,7 @@ enum AnswerQuestionInstruction {
     """
 }
 
-// MARK: - TranslateToTargetInstruction (014)
+// MARK: - TranslateToTargetInstruction
 
 /// Response-language override appended by `SystemPromptBuilder` at the END of
 /// every assembled prompt — last position gives it the highest weight on
@@ -196,7 +196,7 @@ enum TranslateToTargetInstruction {
     /// to the user rather than just clean up the input), only the
     /// output-language rule is emitted. When `false` (dictation echo mode),
     /// the additional translate-and-return-only-the-translation rule is
-    /// appended — this is the historical FR-011 behaviour and is incompatible
+    /// appended — this is the historical behaviour and is incompatible
     /// with answering questions in the first turn.
     static func text(for language: SupportedLanguage, allowAnswering: Bool = false) -> String {
         let target = language.localizedDisplayName(for: .en)

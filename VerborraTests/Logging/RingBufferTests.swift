@@ -1,7 +1,7 @@
 import Testing
 @testable import Verborra
 
-// MARK: - RingBufferTests (T019)
+// MARK: - RingBufferTests
 
 struct RingBufferTests {
 

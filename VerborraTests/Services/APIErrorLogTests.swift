@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Verborra
 
-// MARK: - APIErrorLogTests (issue #30, A16)
+// MARK: - APIErrorLogTests (issue #30)
 
 final class APIErrorLogTests: XCTestCase {
     private static let quotaBody = Data(#"""

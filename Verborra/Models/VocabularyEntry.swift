@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - VocabularyEntry (012-vocabularies)
+// MARK: - VocabularyEntry
 
 /// A vocabulary entry: a target word and a set of alternative spellings.
 /// Used for auto-replacement in LLM prompts.

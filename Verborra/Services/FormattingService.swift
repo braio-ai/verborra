@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - FormattingServiceProtocol (T021)
+// MARK: - FormattingServiceProtocol
 
 protocol FormattingServiceProtocol {
     /// Sends an already-assembled system prompt to the chat completions API.
@@ -35,7 +35,7 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
         textLanguage: SupportedLanguage,
         model: LLMModel
     ) async throws -> String {
-        // T040: INFO — request start
+        // INFO — request start
         log.info("Chat Completions API request", metadata: [
             "url": baseURL,
             "method": "POST",
@@ -54,7 +54,7 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
             throw RecordingError.apiKeyNotConfigured
         }
 
-        // 014: callers pass an already-assembled prompt (via
+        // Callers pass an already-assembled prompt (via
         // `SystemPromptBuilder`). The service does NOT enhance it further.
         // `temperature` and `reasoning_effort` are set per exact model — see the
         // tables in `LLMModel.supportsTemperature` / `LLMModel.reasoningEffort`.
@@ -80,7 +80,7 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
         request.timeoutInterval = 30
         request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
 
-        // T040: DEBUG — headers, request body
+        // DEBUG — headers, request body
         log.debug("Chat Completions request body", metadata: [
             "headers": SensitiveMasker.maskHeaders(request.allHTTPHeaderFields ?? [:]).description,
             "model": model.rawValue,
@@ -154,7 +154,7 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                     // this model. Only the default (1) value is supported." instead of
                     // just the HTTP status code.
                     let message = String(data: data, encoding: .utf8) ?? "Status \(httpResponse.statusCode)"
-                    // spec 015 (FR-040): the model isn't available — say so, never fall back to another model
+                    // The model isn't available — say so, never fall back to another model
                     if RecordingError.isModelUnavailable(status: httpResponse.statusCode, body: message) {
                         let openAIError = RecordingError.openAIError(in: message)
                         log.error(

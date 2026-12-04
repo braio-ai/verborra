@@ -3,10 +3,10 @@ import Carbon.HIToolbox
 import Foundation
 import Observation
 
-// MARK: - ShortcutModifiers (spec 015, T008)
+// MARK: - ShortcutModifiers
 
 /// Modifiers of the global shortcut. `fn` is stored separately: Carbon has no bit for it,
-/// such shortcuts are handled by the event tap (research R5).
+/// such shortcuts are handled by the event tap.
 struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
     let rawValue: UInt8
 
@@ -62,7 +62,7 @@ struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
     }
 
     /// From CGEvent flags **without** `.maskSecondaryFn`: macOS also sets this bit for arrows/F-keys,
-    /// so the event tap detects Fn itself, from the flagsChanged event (research R6).
+    /// so the event tap detects Fn itself, from the flagsChanged event.
     init(cgFlags: CGEventFlags) {
         var result: ShortcutModifiers = []
         if cgFlags.contains(.maskControl) { result.insert(.control) }
@@ -73,7 +73,7 @@ struct ShortcutModifiers: OptionSet, Codable, Hashable, Sendable {
     }
 }
 
-// MARK: - GlobalShortcut (spec 015, T008)
+// MARK: - GlobalShortcut
 
 /// The global keyboard shortcut that opens and closes the floating window.
 struct GlobalShortcut: Codable, Equatable, Sendable {
@@ -82,9 +82,9 @@ struct GlobalShortcut: Codable, Equatable, Sendable {
 
     /// ⌥Space: the old default value of KeyboardShortcuts.
     static let `default` = GlobalShortcut(keyCode: UInt16(kVK_Space), modifiers: [.option])
-    /// ⌥⇧Space: the full window's default (issue #4, R11).
+    /// ⌥⇧Space: the full window's default (issue #4).
     static let fullDefault = GlobalShortcut(keyCode: UInt16(kVK_Space), modifiers: [.option, .shift])
-    /// ⌥Space: the compact mode's default (issue #4, R11).
+    /// ⌥Space: the compact mode's default (issue #4).
     static let compactDefault = GlobalShortcut.default
 
     /// Modifier key codes (54–63) and Fn/Globe (179) cannot be the main key.
@@ -99,7 +99,7 @@ struct GlobalShortcut: Codable, Equatable, Sendable {
     }
 }
 
-// MARK: - ShortcutFormatter (spec 015, T008)
+// MARK: - ShortcutFormatter
 
 /// String form of shortcuts for the UI: modifier symbols and the key name, separated by a space.
 enum ShortcutFormatter {
@@ -197,7 +197,7 @@ enum ShortcutFormatter {
     }
 }
 
-// MARK: - GlobalShortcutStore (spec 015, T009)
+// MARK: - GlobalShortcutStore
 
 /// Stores a global shortcut in UserDefaults (JSON). The main store (`globalShortcut.v1`) moves the value
 /// over from KeyboardShortcuts (`KeyboardShortcuts_toggleOverlay`) at the first launch; the compact store
@@ -279,7 +279,7 @@ final class GlobalShortcutStore {
         defaults.set(Data(), forKey: storageKey)
     }
 
-    /// Moves a stored full-window ⌥Space to ⌥⇧Space once (issue #4, R11): compact mode takes ⌥Space.
+    /// Moves a stored full-window ⌥Space to ⌥⇧Space once (issue #4): compact mode takes ⌥Space.
     func swapDefaultsOnce() {
         guard !defaults.bool(forKey: Self.defaultsSwappedKey) else { return }
         defaults.set(true, forKey: Self.defaultsSwappedKey)

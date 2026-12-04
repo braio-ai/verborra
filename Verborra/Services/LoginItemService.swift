@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import ServiceManagement
 
-// MARK: - LoginItemStatus (spec 015, T036)
+// MARK: - LoginItemStatus
 
 /// The real state of the login item in the system (mirrors `SMAppService.Status`).
 enum LoginItemStatus: String {
@@ -49,7 +49,7 @@ protocol LoginItemIntentStore: AnyObject {
 
 extension AppSettings: LoginItemIntentStore {}
 
-// MARK: - LoginItemServiceProtocol (contracts/login-item.md)
+// MARK: - LoginItemServiceProtocol
 
 @MainActor
 protocol LoginItemServiceProtocol: AnyObject {
@@ -65,7 +65,7 @@ protocol LoginItemServiceProtocol: AnyObject {
 
 // MARK: - LoginItemService
 
-/// The only place where the app calls `SMAppService` (FR-001…FR-006).
+/// The only place where the app calls `SMAppService`.
 /// The system is the source of truth: the UI shows `status`, not the stored intent.
 @MainActor
 @Observable

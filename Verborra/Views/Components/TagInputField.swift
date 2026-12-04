@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - TagInputField (012-vocabularies)
+// MARK: - TagInputField
 
 /// Tag input component: a TextField + a FlowLayout of tags with a remove cross.
 /// Enter creates a tag from the typed text. Supports multi-word phrases.

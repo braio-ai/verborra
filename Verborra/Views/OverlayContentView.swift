@@ -14,7 +14,7 @@ struct OverlayContentView: View {
     @Environment(\.colorScheme) private var colorScheme
     /// Follows `OverlayManager.isShown` one frame late, so the appear motion plays from the seed.
     @State private var presented = false
-    /// False once the compact content has left for the chat (board 2.4).
+    /// False once the compact content has left for the chat.
     @State private var compactMounted = true
 
     private var motion: OverlayMotion {
@@ -40,7 +40,7 @@ struct OverlayContentView: View {
             surfaces(motion: motion)
                 .frame(width: size.width, height: size.height, alignment: .bottom)
                 .mask {
-                    // Content opens from the centre in an ellipse (board 2.3).
+                    // Content opens from the centre in an ellipse.
                     Ellipse()
                         .scaleEffect(x: 1.5, y: 2.8)
                         .scaleEffect(presented ? 1 : appear.revealStartScale)
@@ -64,7 +64,7 @@ struct OverlayContentView: View {
             presented = isShown
         }
         .onDisappear {
-            viewModel.cleanup()  // T025: FR-020 — stop timers and recording
+            viewModel.cleanup()  // stop timers and recording
             permissionManager.stopMonitoring()
         }
     }
@@ -74,7 +74,7 @@ struct OverlayContentView: View {
     @ViewBuilder
     private func surfaces(motion: OverlayMotion) -> some View {
         ZStack(alignment: .bottom) {
-            // The compact content stays mounted through its exit (board 2.4) and is removed once it is gone; a
+            // The compact content stays mounted through its exit and is removed once it is gone; a
             // removal transition would lay it out in the chat-sized box and slide it to the centre.
             if compactMounted {
                 compactSurface(motion: motion)
@@ -202,7 +202,7 @@ struct OverlayContentView: View {
             )
             .frame(maxHeight: .infinity)
 
-            // Errors raised in the chat (paste, voice input) are shown here; none is silent (E18–E20).
+            // Errors raised in the chat (paste, voice input) are shown here; none is silent.
             if case .notice(let notice) = chatStatus {
                 OverlayNoticeRow(notice: notice) { RecordingView.perform($0, on: viewModel) }
                     .frame(height: 64)
@@ -235,7 +235,7 @@ struct OverlayContentView: View {
     }
 }
 
-// MARK: - Morph transitions (board 2.4)
+// MARK: - Morph transitions
 
 /// The compact content leaves when `out`: fades, blurs, moves up 24 and shrinks to 0.96.
 private struct CompactLeave: ViewModifier {

@@ -92,7 +92,7 @@ final class ScriptedEngineHost: AudioEngineHosting, @unchecked Sendable {
     }
 }
 
-// MARK: - AudioCaptureStartTests (issue #28, A6, A4)
+// MARK: - AudioCaptureStartTests (issue #28)
 
 /// The facade reports Recording when the engine has started, without waiting for a buffer.
 @MainActor
@@ -155,7 +155,7 @@ final class AudioCaptureStartTests: XCTestCase {
         XCTAssertEqual(reported, .disconnected)
     }
 
-    // MARK: - Engine built ahead (A7)
+    // MARK: - Engine built ahead
 
     /// The engine is rebuilt after every teardown path, for the Settings microphone, never while recording.
     func testPrewarmReachesTheHostAfterEveryTeardown() async throws {

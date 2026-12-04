@@ -3,10 +3,10 @@ import CoreGraphics
 import Foundation
 import os
 
-// MARK: - FnTracker (spec 015, T070)
+// MARK: - FnTracker
 
 /// Tracks whether Fn/Globe is physically held. macOS also sets `.maskSecondaryFn` on arrow,
-/// F-key and Home/End events, so that flag alone can't tell an Fn shortcut apart (research R6).
+/// F-key and Home/End events, so that flag alone can't tell an Fn shortcut apart.
 struct FnTracker {
     private(set) var fnHeld = false
 
@@ -35,7 +35,7 @@ struct FnTracker {
     }
 }
 
-// MARK: - FnEventTap (spec 015, T072)
+// MARK: - FnEventTap
 
 /// Global listener for shortcuts that include Fn (Carbon hotkeys can't express Fn).
 /// Runs a `CGEventTap` on its own thread and run loop, so a busy main thread can't make macOS

@@ -26,7 +26,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         }
     }
     var audioLevel: Float = 0.0
-    /// spec 015 (US1): "Start Verborra at login" on the completion step, on by default.
+    /// "Start Verborra at login" on the completion step, on by default.
     var launchAtLoginChoice: Bool = true
     var launchAtLoginError: String?
     /// The login question is asked only on the first completed onboarding.
@@ -51,7 +51,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
     private let analytics: AnalyticsService?
     private let log = DiagnosticLogger.logger(for: .lifecycle)
 
-    // T014 [US2]: Use PermissionManager instead of local state (FR-015)
+    // Use PermissionManager instead of local state
     var isMicrophoneGranted: Bool {
         PermissionManager.shared.microphoneStatus == .granted
     }
@@ -59,7 +59,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         PermissionManager.shared.accessibilityStatus == .granted
     }
 
-    // API key validation (US1)
+    // API key validation
     var apiKeyInput: String = ""
     var apiKeyValidationState: APIKeyValidationState = .idle
     let appSettings: AppSettings
@@ -113,7 +113,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
     }
 
     func completeOnboarding() {
-        // spec 015 (FR-005): ask once — apply the choice before onboarding is marked complete.
+        // Ask once — apply the choice before onboarding is marked complete.
         // Onboarding is shown again when the microphone permission is missing; don't override
         // an earlier choice then. A failure is logged but doesn't block finishing onboarding.
         if asksLaunchAtLogin {
@@ -125,7 +125,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         }
         let asksAnalytics = asksAnalytics
         appSettings.isOnboardingCompleted = true
-        // Issue #31 (Q3): applied after onboarding is marked complete, the service's condition to start;
+        // Issue #31: applied after onboarding is marked complete, the service's condition to start;
         // unticked stops it before `onboarding_completed`, which is then dropped.
         if asksAnalytics {
             analytics?.setEnabled(analyticsChoice, settings: appSettings)
@@ -147,7 +147,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         currentStep = .welcome
     }
 
-    // MARK: - API Key Validation (US1)
+    // MARK: - API Key Validation
 
     var hasValidApiKey: Bool {
         apiKeyValidationState == .success
@@ -181,7 +181,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
             guard let self else { return }
             do {
                 try await audioCaptureService.startRecording(deviceID: nil, maxDuration: .oneMinute)
-                // T027: Timer already on main thread — use updateLevelsFromAtomic (FR-019)
+                // Timer already on main thread — use updateLevelsFromAtomic
                 levelTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
                     MainActor.assumeIsolated {
                         guard let self else { return }
@@ -189,7 +189,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
                         self.audioLevel = self.audioCaptureService.audioLevel
                     }
                 }
-                // T028: Subscribe to device errors
+                // Subscribe to device errors
                 audioCaptureService.onDeviceError = { @Sendable [weak self] _, _ in
                     guard let self else { return }
                     self.stopMicTest()
@@ -208,7 +208,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         audioLevel = 0
     }
 
-    /// T029: Cleanup resources when onboarding window closes (FR-020)
+    /// Cleanup resources when onboarding window closes
     func cleanup() {
         stopMicTest()
     }

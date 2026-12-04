@@ -3,7 +3,7 @@ import XCTest
 
 final class LocalizationManagerTests: XCTestCase {
 
-    // MARK: - T029: detectSystemLanguage tests
+    // MARK: - detectSystemLanguage tests
 
     func testDetectSystemLanguage_supportedLanguage_returnsMatching() {
         let detected = LocalizationManager.detectSystemLanguage()
@@ -24,7 +24,7 @@ final class LocalizationManagerTests: XCTestCase {
         XCTAssertFalse(LocalizationManager.isUILanguage(.ja))
     }
 
-    // MARK: - T031: Language persistence tests
+    // MARK: - Language persistence tests
 
     func testLanguageChange_updatesUserDefaults() {
         let manager = LocalizationManager.shared
@@ -46,7 +46,7 @@ final class LocalizationManagerTests: XCTestCase {
                        "Should return key itself when no translation found")
     }
 
-    // MARK: - T032: UI language independence
+    // MARK: - UI language independence
 
     func testUILanguage_independentFromGlobalVoiceTextLanguage() {
         let settings = AppSettings()

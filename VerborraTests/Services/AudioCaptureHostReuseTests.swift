@@ -29,10 +29,10 @@ private final class FakeEngineHost: AudioEngineHosting, @unchecked Sendable {
     func stop() async {}
 }
 
-// MARK: - AudioCaptureHostReuseTests (spec 015, US9, T101)
+// MARK: - AudioCaptureHostReuseTests
 
 /// The audio host is reused while healthy, so a queued teardown runs before the next start on the
-/// same serial queue (FR-050). It is replaced only after one of its calls timed out (research R31).
+/// same serial queue. It is replaced only after one of its calls timed out.
 @MainActor
 final class AudioCaptureHostReuseTests: XCTestCase {
     private var hosts: [FakeEngineHost] = []

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - VocabulariesSettingsTab (012-vocabularies)
+// MARK: - VocabulariesSettingsTab
 
 /// The Vocabularies tab in Settings: title, description, the Add Replacement button,
 /// a list of entry cards (read-only, chronological order).

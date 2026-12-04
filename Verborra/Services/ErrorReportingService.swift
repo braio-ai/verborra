@@ -30,7 +30,7 @@ final class ErrorReportingService {
 
     /// Limit `report-events-per-fingerprint`: later events of one fingerprint in a launch become breadcrumbs.
     nonisolated static let eventsPerFingerprint = 3
-    /// A `Recording error shown` this soon after another event repeats that event's failure (R9).
+    /// A `Recording error shown` this soon after another event repeats that event's failure.
     nonisolated static let duplicateWindow: TimeInterval = 30
     /// Marks the breadcrumbs this service makes; `beforeBreadcrumb` drops every other one.
     nonisolated static let breadcrumbOrigin = "verborra"
@@ -91,7 +91,7 @@ final class ErrorReportingService {
             .filter { !$0.isEmpty }
     }
 
-    /// Keeps the names and UIDs of the input devices in the redaction list (R12). Called once `AppController` exists.
+    /// Keeps the names and UIDs of the input devices in the redaction list. Called once `AppController` exists.
     func watchDevices(_ manager: AudioDeviceManager) {
         deviceManager = manager
         refreshRedactions()
@@ -147,7 +147,7 @@ final class ErrorReportingService {
         log.info("Error reporting started")
     }
 
-    // MARK: - Consent (A4)
+    // MARK: - Consent
 
     /// The one-time question for users who finished onboarding before reporting existed.
     func needsPrompt(onboardingCompleted: Bool, answered: Bool) -> Bool {
@@ -210,7 +210,7 @@ final class ErrorReportingService {
         // Release and dist stay the SDK default: ai.braio.verborra@<version>+<build>.
         options.sendDefaultPii = false
         // No swizzling: the SDK never sees URLSession (no auth headers, URLs or bodies) and never
-        // turns uncaught NSExceptions into crashes (D4, R4).
+        // turns uncaught NSExceptions into crashes.
         options.enableSwizzling = false
         options.enableUncaughtNSExceptionReporting = false
         options.enableAutoBreadcrumbTracking = false
@@ -225,7 +225,7 @@ final class ErrorReportingService {
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
         options.enableAutoSessionTracking = true
-        // One session per launch (D5): the SDK would start another after each 30 s without focus.
+        // One session per launch: the SDK would start another after each 30 s without focus.
         options.sessionTrackingIntervalMillis = UInt.max
         // Log events are captured on the service queue, whose stack says nothing about the failure.
         options.attachStacktrace = false
@@ -306,7 +306,7 @@ final class ErrorReportingService {
     static let liveBackend = Backend(
         start: { options in
             SentrySDK.start(options: options)
-            // The SDK starts a session when the app becomes active; a menu bar app may never do so (D5).
+            // The SDK starts a session when the app becomes active; a menu bar app may never do so.
             // This is the hook the SDK offers hybrid SDKs; it is ignored when a session already runs.
             DispatchQueue.main.async {
                 NotificationCenter.default.post(name: Notification.Name("SentryHybridSdkDidBecomeActive"), object: nil)

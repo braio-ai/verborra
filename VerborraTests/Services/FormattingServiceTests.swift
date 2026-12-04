@@ -81,7 +81,7 @@ final class FormattingServiceTests: XCTestCase {
         }
     }
 
-    // MARK: - V018: Extended Tests
+    // MARK: - Extended Tests
 
     func testRequestBodyContainsCorrectFields() async throws {
         let responseJSON = """
@@ -110,7 +110,7 @@ final class FormattingServiceTests: XCTestCase {
         XCTAssertEqual(messages[1]["content"], "hello")
     }
 
-    /// 014: callers assemble the prompt (SystemPromptBuilder adds the language); the service sends it unchanged.
+    /// Callers assemble the prompt (SystemPromptBuilder adds the language); the service sends it unchanged.
     func testSystemPromptIsSentUnchanged() async throws {
         let responseJSON = """
         {
@@ -188,7 +188,7 @@ final class FormattingServiceTests: XCTestCase {
         XCTAssertEqual(MockURLProtocol.requestCount, 1, "Should not retry on 401")
     }
 
-    // MARK: - Request shape per model (spec 015, T021)
+    // MARK: - Request shape per model
 
     private func requestBody(for model: LLMModel) async throws -> [String: Any] {
         MockURLProtocol.reset()
@@ -222,7 +222,7 @@ final class FormattingServiceTests: XCTestCase {
         XCTAssertEqual(body["max_completion_tokens"] as? Int, 4000)
     }
 
-    // MARK: - Model unavailable (spec 015, T089)
+    // MARK: - Model unavailable
 
     private func formatError(status: Int, body: String) async -> Error? {
         MockURLProtocol.reset()

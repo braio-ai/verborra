@@ -127,7 +127,7 @@ final class CompactModeTests: XCTestCase {
         NSApp.windows.compactMap { $0 as? OverlayPanel }.first { $0.isVisible }
     }
 
-    // MARK: - Task 3: open, one window at a time, logs (A4, A9, A11)
+    // MARK: - Task 3: open, one window at a time, logs
 
     func testCompactShortcutOpensThePillAndStartsRecording() async {
         viewModel.toggleCompact()
@@ -221,7 +221,7 @@ final class CompactModeTests: XCTestCase {
         XCTAssertEqual(frame.minY, OverlayLayout.initialPanelFrame(visibleFrame: visible).minY)
     }
 
-    // MARK: - Task 4: copy, paste, close; cancel; errors (A5–A8)
+    // MARK: - Copy, paste, close; cancel; errors
 
     private let formatted = "Formatted text."
 
@@ -383,7 +383,7 @@ final class CompactModeTests: XCTestCase {
         XCTAssertNil(viewModel.currentFlowId)
     }
 
-    // MARK: - Task 4.3: expand to the full window (A8)
+    // MARK: - Task 4.3: expand to the full window
 
     func testExpandKeepsTheErrorAndShowsTheFullWindow() async {
         viewModel = noKeyViewModel()

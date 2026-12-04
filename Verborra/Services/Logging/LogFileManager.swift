@@ -1,8 +1,8 @@
 import Foundation
 
-// MARK: - LogFileManager (T012)
+// MARK: - LogFileManager
 
-/// Log file management: directory, rotation, cleanup (FR-005, FR-006, FR-015).
+/// Log file management: directory, rotation, cleanup.
 final class LogFileManager: @unchecked Sendable {
     static let shared = LogFileManager()
 
@@ -58,7 +58,7 @@ final class LogFileManager: @unchecked Sendable {
         return nil
     }
 
-    /// Deletes log files older than the given number of hours (FR-006).
+    /// Deletes log files older than the given number of hours.
     func cleanupOldLogs(retentionHours: Int) {
         let dir = logsDirectoryURL()
         guard let files = try? fileManager.contentsOfDirectory(

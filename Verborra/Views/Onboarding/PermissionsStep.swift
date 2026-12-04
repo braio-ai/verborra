@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - PermissionsStep (T012, T022)
+// MARK: - PermissionsStep
 
 struct PermissionsStep: View {
     @Bindable var viewModel: OnboardingViewModel
@@ -22,10 +22,10 @@ struct PermissionsStep: View {
                 .multilineTextAlignment(.center)
 
             VStack(spacing: 12) {
-                // T022 [US3]: Accessibility via PermissionStatusView
+                // Accessibility via PermissionStatusView
                 PermissionStatusView(permissionType: .accessibility)
 
-                // T012 [US2]: Microphone via PermissionStatusView
+                // Microphone via PermissionStatusView
                 PermissionStatusView(permissionType: .microphone)
             }
             .padding(.horizontal, 20)
@@ -34,13 +34,13 @@ struct PermissionsStep: View {
         }
         .padding(.horizontal, 40)
         .onAppear {
-            // T012 [US2]: Start monitoring via PermissionManager (FR-006)
+            // Start monitoring via PermissionManager
             permissionManager.startMonitoring()
         }
         .onDisappear {
             permissionManager.stopMonitoring()
         }
-        // T016 [US2]: Activate window on permission status change (FR-014)
+        // Activate window on permission status change
         .onChange(of: permissionManager.microphoneStatus) { _, _ in
             NSApp.activate(ignoringOtherApps: true)
         }

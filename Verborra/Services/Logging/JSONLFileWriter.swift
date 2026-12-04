@@ -1,8 +1,8 @@
 import Foundation
 
-// MARK: - JSONLFileWriter (T011)
+// MARK: - JSONLFileWriter
 
-/// Asynchronously writes LogEntry to a JSONL file through a serial queue (FR-004, FR-019, FR-021, FR-022).
+/// Asynchronously writes LogEntry to a JSONL file through a serial queue.
 final class JSONLFileWriter: @unchecked Sendable {
     static let shared = JSONLFileWriter()
 
@@ -28,7 +28,7 @@ final class JSONLFileWriter: @unchecked Sendable {
     }
 
     /// Writes an entry to the JSONL file. Does not block the calling thread.
-    /// On ERROR, flushes at once (FR-021).
+    /// On ERROR, flushes at once.
     func write(entry: LogEntry) {
         queue.async { [weak self] in
             guard let self, !isDisabled else { return }
@@ -89,7 +89,7 @@ final class JSONLFileWriter: @unchecked Sendable {
             try fileHandle?.write(contentsOf: data)
             try fileHandle?.write(contentsOf: newline)
         } catch {
-            // Disk full — switch to os_log only (T053)
+            // Disk full — switch to os_log only
             handleDiskError()
         }
     }
@@ -128,7 +128,7 @@ final class JSONLFileWriter: @unchecked Sendable {
         flushTimer = timer
     }
 
-    /// T053: Handles a write error (disk full). Turns off file output and tries a cleanup.
+    /// Handles a write error (disk full). Turns off file output and tries a cleanup.
     private func handleDiskError() {
         isDisabled = true
         fileHandle?.closeFile()

@@ -3,12 +3,12 @@ import SwiftUI
 import XCTest
 @testable import Verborra
 
-// MARK: - MiniPillMotionParityTests (issue #4, task 7, R12)
+// MARK: - MiniPillMotionParityTests (issue #4)
 
 /// The control stage of the compact pill: it must move like the full window (same tokens, same modifiers) and put
 /// every tooltip and menu where it belongs. Frame recorders as `OverlayShellRenderTests`; a real `OverlayPanel` for
 /// the menus. Hover cannot be synthesised in the test host (AppKit's tracking areas follow the real cursor), so the
-/// tooltip rects come from the layer's own placement function at the pieces' rest frames (R15).
+/// tooltip rects come from the layer's own placement function at the pieces' rest frames.
 @MainActor
 final class MiniPillMotionParityTests: XCTestCase {
     private let margin = OverlayLayout.canvasMargin
@@ -102,7 +102,7 @@ final class MiniPillMotionParityTests: XCTestCase {
             let seed = index == 3 ? OverlayLayout.miniCapsuleSeed : OverlayLayout.miniBubbleSeed
             return recorder.frames.first { $0.size.width > seed.width + 1 }?.time ?? .infinity
         }
-        // Status first, then prompt and action, language, microphone (board 1.3 delays).
+        // Status first, then prompt and action, language, microphone.
         XCTAssertLessThan(growth[3], growth[2])
         XCTAssertEqual(growth[2], growth[4], accuracy: 0.02, "prompt and action start together")
         XCTAssertLessThan(growth[2], growth[1])

@@ -1,8 +1,8 @@
 import Foundation
 
-// MARK: - LogEntry (T004)
+// MARK: - LogEntry
 
-/// One log entry. Serialized to JSONL (FR-009, FR-019).
+/// One log entry. Serialized to JSONL.
 struct LogEntry: Codable, Sendable {
     let timestamp: String
     let level: String
@@ -12,7 +12,7 @@ struct LogEntry: Codable, Sendable {
     let metadata: [String: String]?
     let error: ErrorContext?
 
-    /// Creates a LogEntry with the current time in ISO 8601 with milliseconds and time zone (FR-018).
+    /// Creates a LogEntry with the current time in ISO 8601 with milliseconds and time zone.
     init(
         level: LogLevel,
         category: LogCategory,
@@ -31,7 +31,7 @@ struct LogEntry: Codable, Sendable {
     }
 
     /// Creates a LogEntry with an arbitrary level label. Used only for WARN,
-    /// which is not one of the user-facing LogLevel modes (spec 015, research R12).
+    /// which is not one of the user-facing LogLevel modes.
     init(
         severityLabel: String,
         category: LogCategory,
@@ -55,9 +55,9 @@ struct LogEntry: Codable, Sendable {
     }()
 }
 
-// MARK: - ErrorContext (T005)
+// MARK: - ErrorContext
 
-/// Error context for self-contained diagnostics (FR-010).
+/// Error context for self-contained diagnostics.
 struct ErrorContext: Codable, Sendable {
     let description: String
     let method: String
@@ -67,7 +67,7 @@ struct ErrorContext: Codable, Sendable {
     let breadcrumbs: [Breadcrumb]
 }
 
-// MARK: - AppState (T006)
+// MARK: - AppState
 
 /// A snapshot of the app state at the time of the error.
 struct AppState: Codable, Sendable {
@@ -77,7 +77,7 @@ struct AppState: Codable, Sendable {
     let currentOperation: String?
 }
 
-// MARK: - Breadcrumb (T007)
+// MARK: - Breadcrumb
 
 /// One step in the chain of actions (a ring buffer element, capacity 20).
 struct Breadcrumb: Codable, Sendable {

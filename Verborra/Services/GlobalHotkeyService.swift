@@ -11,7 +11,7 @@ extension KeyboardShortcuts.Name {
     static let toggleCompact = Self("toggleCompact")
 }
 
-// MARK: - HotkeyRegistrationStatus (spec 015, T073)
+// MARK: - HotkeyRegistrationStatus
 
 enum HotkeyRegistrationStatus: Equatable {
     enum Mechanism: String {
@@ -27,7 +27,7 @@ enum HotkeyRegistrationStatus: Equatable {
     case off
 }
 
-// MARK: - GlobalHotkeyServiceProtocol (contracts/global-shortcut.md)
+// MARK: - GlobalHotkeyServiceProtocol
 
 @MainActor
 protocol GlobalHotkeyServiceProtocol: AnyObject {

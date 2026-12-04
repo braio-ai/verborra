@@ -117,13 +117,13 @@ final class ChatSessionTests: XCTestCase {
     }
 }
 
-// MARK: - ChatSessionPayloadTests (013-T007, T013)
+// MARK: - ChatSessionPayloadTests
 
 /// Tests for `ChatSession.prepareMessagesForLLM` covering:
-///   - FR-003 / FR-003a / FR-004 — do-not-answer injection (CON-3..CON-4, CON-7)
-///   - FR-005 — full session history is included for continuation messages
-///   - FR-006 — edited content is read at call time (CON-5)
-///   - FR-007 — pair truncation when budget is exceeded (CON-6, SC-008)
+///   - do-not-answer injection
+///   - full session history is included for continuation messages
+///   - edited content is read at call time
+///   - pair truncation when budget is exceeded
 ///   - INV-3..INV-5 — system always first, last is `user`, no orphan assistant at the head
 final class ChatSessionPayloadTests: XCTestCase {
 
@@ -182,7 +182,7 @@ final class ChatSessionPayloadTests: XCTestCase {
         XCTAssertFalse(payload.first!.content.contains(DoNotAnswerInstruction.text))
     }
 
-    /// CON-4 / CON-7: subsequent voice turns must not re-inject the instruction.
+    /// Subsequent voice turns must not re-inject the instruction.
     func testInjection_whenNotFirstVoiceTurn_doesNotAddInstruction() {
         let session = makeSession(voice: .en)
         session.addMessage(ChatMessage(role: .transcription, content: "anything"))
@@ -196,7 +196,7 @@ final class ChatSessionPayloadTests: XCTestCase {
         XCTAssertFalse(payload.first!.content.contains("## Response Instruction"))
     }
 
-    /// FR-005 refinement: continuation messages must NOT inherit the
+    /// Continuation messages must NOT inherit the
     /// dictation-oriented system prompt — the user is chatting about the
     /// formatted output, not asking for more formatting. A minimal chat-mode
     /// system message replaces it.
@@ -271,7 +271,7 @@ final class ChatSessionPayloadTests: XCTestCase {
         XCTAssertEqual(payload.last?.content, "u2")
     }
 
-    /// FR-005: full history is included when within budget.
+    /// Full history is included when within budget.
     func testFullHistory_whenWithinBudget() {
         let session = makeSession()
         let texts = ["u1", "a1", "u2", "a2", "u3"]
@@ -293,7 +293,7 @@ final class ChatSessionPayloadTests: XCTestCase {
 
     // MARK: - Edited content
 
-    /// FR-006: `prepareMessagesForLLM` reads current `message.content`, not a cached snapshot.
+    /// `prepareMessagesForLLM` reads current `message.content`, not a cached snapshot.
     func testEditedContent_isReflectedInPayload() {
         let session = makeSession()
         let user1 = ChatMessage(role: .user, content: "remember 42")
@@ -311,12 +311,12 @@ final class ChatSessionPayloadTests: XCTestCase {
             answerQuestionsInFirstMessage: false
         )
         // First user message in payload is at index 1 (after system).
-        XCTAssertEqual(payload[1].content, "remember 99", "Edited content must be sent in the payload (FR-006/SC-007)")
+        XCTAssertEqual(payload[1].content, "remember 99", "Edited content must be sent in the payload")
     }
 
-    // MARK: - Pair truncation (T013)
+    // MARK: - Pair truncation
 
-    /// SC-008: budget pressure drops oldest user/assistant pairs while preserving
+    /// Budget pressure drops oldest user/assistant pairs while preserving
     /// system + the newest user. No middle / tail messages are removed.
     func testPairTruncation_keepsTailAndSystem() {
         let session = makeSession()

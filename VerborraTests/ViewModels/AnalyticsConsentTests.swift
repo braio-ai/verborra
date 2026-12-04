@@ -2,7 +2,7 @@ import os
 import XCTest
 @testable import Verborra
 
-// MARK: - AnalyticsConsentTests (issue #31, A8, owner answer Q3)
+// MARK: - AnalyticsConsentTests (issue #31)
 
 @MainActor
 final class AnalyticsConsentTests: XCTestCase {
@@ -86,7 +86,7 @@ final class AnalyticsConsentTests: XCTestCase {
         let settings = AppSettings(keychainService: MockKeychainService())
         let recorder = Recorder()
         let service = makeService(recorder: recorder)
-        // Q3: on a fresh install nothing starts before onboarding completes.
+        // On a fresh install nothing starts before onboarding completes.
         service.apply(enabled: settings.isAnalyticsEnabled)
         XCTAssertFalse(service.isRunning)
         let viewModel = makeViewModel(settings: settings, service: service)

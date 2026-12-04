@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import Verborra
 
-// MARK: - OverlayMenuModelTests (issue #5, R19)
+// MARK: - OverlayMenuModelTests (issue #5)
 
 struct OverlayMenuModelTests {
     private static func device(_ uid: String, _ name: String, _ transport: AudioDeviceTransportType) -> AudioDevice {
@@ -99,7 +99,7 @@ struct OverlayMenuModelTests {
     }
 }
 
-// MARK: - OverlayMenuLayoutTests (issue #5, R19)
+// MARK: - OverlayMenuLayoutTests (issue #5)
 
 struct OverlayMenuLayoutTests {
     private let visible = CGRect(x: 0, y: 40, width: 1440, height: 820)

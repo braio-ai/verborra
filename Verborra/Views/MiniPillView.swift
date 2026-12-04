@@ -48,7 +48,7 @@ struct MiniPillView: View {
     var body: some View {
         let motion = motion
         let status = status
-        // Spacing below the smallest gap (6): the pieces blend only while they overlap in motion (D12).
+        // Spacing below the smallest gap (6): the pieces blend only while they overlap in motion.
         GlassEffectContainer(spacing: 4) {
             HStack(spacing: 0) {
                 microphoneBubble
@@ -104,7 +104,7 @@ struct MiniPillView: View {
         }
     }
 
-    /// The warning outline of an error (A8).
+    /// The warning outline of an error.
     private func outline(_ status: OverlayStatus) -> Color? {
         if case .notice = status { return OverlayPalette(colorScheme).warning }
         return nil
@@ -229,7 +229,7 @@ struct MiniPillView: View {
                 noticeRow(notice)
             }
         }
-        // The row changes at once; only the capsule jelly plays (D4).
+        // The row changes at once; only the capsule jelly plays.
         .id(RecordingView.rowKey(for: status))
         .transition(.identity)
         .frame(width: OverlayLayout.miniStatusWidth, height: OverlayLayout.miniSize.height)
@@ -284,7 +284,7 @@ struct MiniPillView: View {
         .accessibilityAddTraits(.updatesFrequently)
     }
 
-    /// The error's slot and title; a click opens the full window with the same error and its actions (A8).
+    /// The error's slot and title; a click opens the full window with the same error and its actions.
     private func noticeRow(_ notice: OverlayNotice) -> some View {
         let palette = OverlayPalette(colorScheme)
         return Button {
@@ -404,7 +404,7 @@ private struct MenuAnchor: ViewModifier {
     }
 }
 
-// MARK: - MiniPillPiece (issue #4, board 1.3)
+// MARK: - MiniPillPiece (issue #4)
 
 /// One glass piece of the pill. The rest slot keeps its layout size; inside it the piece grows from its seed at
 /// the pill's centre, width and height on their own springs (the jelly), and fades and sharpens; its content

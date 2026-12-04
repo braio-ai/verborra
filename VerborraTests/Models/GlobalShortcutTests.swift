@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import Verborra
 
-// MARK: - GlobalShortcutTests (spec 015, T010)
+// MARK: - GlobalShortcutTests
 
 @MainActor
 struct GlobalShortcutTests {

@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - PromptNameRuleTests (spec 015, US10, T113)
+// MARK: - PromptNameRuleTests
 
 @MainActor
 final class PromptNameRuleTests: XCTestCase {
@@ -43,7 +43,7 @@ final class PromptNameRuleTests: XCTestCase {
         XCTAssertEqual(PromptNameRule.display(string(31)).count, 30)
     }
 
-    // MARK: built-in names (FR-062)
+    // MARK: built-in names
 
     func testBuiltInNamesFitInEveryLanguage() {
         for definition in SystemPromptRegistry.all {
@@ -67,7 +67,7 @@ final class PromptNameRuleTests: XCTestCase {
         }
     }
 
-    // MARK: SettingsViewModel (FR-058, FR-060)
+    // MARK: SettingsViewModel
 
     private func makeSettingsViewModel() -> (SettingsViewModel, PromptsStore) {
         let settings = AppSettings(keychainService: MockKeychainService())

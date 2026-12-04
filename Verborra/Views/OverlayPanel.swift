@@ -8,7 +8,7 @@ import SwiftUI
 final class OverlayPanel: NSPanel {
     private var hostingView: NSHostingView<AnyView>?
     /// Set from the start of the hide until the next show. The window's ignore-mouse property is never assigned:
-    /// once it is, AppKit stops passing clicks through the transparent canvas margin (R18).
+    /// once it is, AppKit stops passing clicks through the transparent canvas margin.
     var dropsMouseEvents = false
 
     init() {
@@ -117,7 +117,7 @@ final class OverlayManager {
     private(set) var isShown = false
     /// The screen the window was shown on, for `OverlayLayout.shellSize`.
     private(set) var visibleFrame: CGRect = .zero
-    /// The bottom-row menus, in child panels of this window (R19).
+    /// The bottom-row menus, in child panels of this window.
     let menus = OverlayMenuController()
 
     /// False while hiding: the shortcut then reopens the window.
@@ -170,7 +170,7 @@ final class OverlayManager {
     }
 
     /// Overlay keys (1-2-3, ⌥C, Esc…) apply only to events aimed at the overlay panel, so they
-    /// never intercept typing in Settings or other windows (spec 015, FR-020).
+    /// never intercept typing in Settings or other windows.
     func installKeyMonitor(_ handler: @escaping (NSEvent) -> Bool) {
         removeKeyMonitor()
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in

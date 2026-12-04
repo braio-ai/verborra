@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - MockKeychainService (T038)
+// MARK: - MockKeychainService
 
 final class MockKeychainService: KeychainServiceProtocol {
     var storage: [String: String] = [:]
@@ -66,7 +66,7 @@ final class KeychainServiceTests: XCTestCase {
     }
 }
 
-// MARK: - V019: Real KeychainService Tests
+// MARK: - Real KeychainService Tests
 
 final class RealKeychainServiceTests: XCTestCase {
     var keychainService: KeychainService!

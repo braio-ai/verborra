@@ -2,10 +2,10 @@ import AppKit
 import XCTest
 @testable import Verborra
 
-// MARK: - MicrophoneSwitchTests (spec 015, US9, T100)
+// MARK: - MicrophoneSwitchTests
 
 /// A microphone switch during recording goes through the start path: `.starting`, retry,
-/// one 5 s budget, cancel on close/hotkey (research R31, contracts/recording-start.md).
+/// one 5 s budget, cancel on close/hotkey.
 @MainActor
 final class MicrophoneSwitchTests: XCTestCase {
     private var viewModel: RecordingViewModel!

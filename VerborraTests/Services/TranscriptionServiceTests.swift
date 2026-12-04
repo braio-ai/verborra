@@ -140,7 +140,7 @@ final class TranscriptionServiceTests: XCTestCase {
         }
     }
 
-    // MARK: - V017: Extended Tests
+    // MARK: - Extended Tests
 
     func testMultipartFormDataBody() async throws {
         let responseData = Data(#"{"text": "Hello"}"#.utf8)
@@ -226,7 +226,7 @@ final class TranscriptionServiceTests: XCTestCase {
         XCTAssertEqual(request.timeoutInterval, 60, "Request timeout should be 60 seconds")
     }
 
-    // MARK: - GPT Transcribe request shape (spec 015, T026)
+    // MARK: - GPT Transcribe request shape
 
     private func multipartBody(language: SupportedLanguage?, responseJSON: String = #"{"text": "OK"}"#) async throws -> (body: String, result: String) {
         MockURLProtocol.reset()
@@ -262,7 +262,7 @@ final class TranscriptionServiceTests: XCTestCase {
         XCTAssertEqual(result, "привет")
     }
 
-    // MARK: - Model unavailable (spec 015, T089)
+    // MARK: - Model unavailable
 
     private func transcribeError(status: Int, body: String) async -> Error? {
         MockURLProtocol.reset()

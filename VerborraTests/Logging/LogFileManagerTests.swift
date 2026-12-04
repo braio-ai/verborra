@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Verborra
 
-// MARK: - LogFileManagerTests (T023)
+// MARK: - LogFileManagerTests
 
 struct LogFileManagerTests {
 

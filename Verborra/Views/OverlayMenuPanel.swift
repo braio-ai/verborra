@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// MARK: - OverlayMenuController (issue #5, R19)
+// MARK: - OverlayMenuController (issue #5)
 
 /// Opens one bottom-row menu at a time in a borderless child panel of the overlay: the overlay canvas has only a
 /// 48 pt margin, too small for a ten-row menu. The open menu is the key window, so the overlay's key monitor (which
@@ -199,7 +199,7 @@ extension OverlayMenuController {
 
 extension View {
     /// A menu closes when its control is blocked (starting or processing), and the microphone menu on a Bluetooth
-    /// switch or hot-plug (FR-010).
+    /// switch or hot-plug.
     @MainActor
     func overlayMenuAutoClose(_ viewModel: RecordingViewModel) -> some View {
         let menus = viewModel.overlayManager.menus

@@ -1,11 +1,11 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - AudioWaveformView amplitude curve tests (014, T011)
+// MARK: - AudioWaveformView amplitude curve tests
 //
 // Pure-function tests for `AudioWaveformView.mapAmplitude(_:)`. The curve is
 // `pow(level, 0.5)` (square root) over a clamped `[0, 1]` input. The view's
-// visual behavior is verified manually (T013) — these tests pin down the
+// visual behavior is verified manually — these tests pin down the
 // numeric contract.
 
 final class AudioAmplitudeMappingTests: XCTestCase {
@@ -19,7 +19,7 @@ final class AudioAmplitudeMappingTests: XCTestCase {
     }
 
     func testConversationalLevelReachesAtLeast30Percent() {
-        // FR-003 / SC-001: at typical conversational input (~level=0.10 from
+        // At typical conversational input (~level=0.10 from
         // the existing RMS pipeline) the curve should produce a clearly
         // visible deflection — pow(0.10, 0.5) ≈ 0.3162.
         let result = AudioWaveformView.mapAmplitude(0.10)

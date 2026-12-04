@@ -34,7 +34,7 @@ extension OverlayMotion {
 // MARK: - Shell (issue #5)
 
 /// The glass shell with its size, clip, shadow and motion: it pops out of a small seed on show and shrinks back
-/// on hide (board 2.3) and grows upward from a fixed bottom edge into the chat (board 2.4). `size` is the shell
+/// on hide and grows upward from a fixed bottom edge into the chat. `size` is the shell
 /// size of `phase`; `content` fills the shell.
 struct OverlayShellContainer<Content: View>: View {
     let size: CGSize
@@ -54,8 +54,8 @@ struct OverlayShellContainer<Content: View>: View {
         let hide = motion.hide
         let morph = motion.morph
 
-        // Compact: the content stays still and the shell opens around it (board 2.3); chat: pinned to the
-        // bottom edge while the shell grows upward (board 2.4).
+        // Compact: the content stays still and the shell opens around it; chat: pinned to the
+        // bottom edge while the shell grows upward.
         let alignment: Alignment = phase == .postProcessing ? .bottom : .center
 
         // minWidth and minHeight 0: without them the frame takes a fixed child's size and the clip and glass never
@@ -165,7 +165,7 @@ extension View {
         }
     }
 
-    /// The pill jelly of a value change (board 1.4).
+    /// The pill jelly of a value change.
     func overlayJelly<T: Equatable>(trigger: T, motion: OverlayMotion) -> some View {
         overlayJelly(trigger: trigger, keyframes: motion.swap.jelly, duration: motion.swap.jellyDuration)
     }

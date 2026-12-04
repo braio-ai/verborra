@@ -1,6 +1,6 @@
 import CoreGraphics
 
-// MARK: - OverlayMenuModel (issue #5, R19)
+// MARK: - OverlayMenuModel (issue #5)
 
 /// The bottom-row pill a menu belongs to.
 enum OverlayMenuKind: Equatable {
@@ -37,7 +37,7 @@ struct OverlayMenuModel: Equatable {
     /// What VoiceOver calls the menu; the header shows the same text.
     let title: String
     let rows: [OverlayMenuRow]
-    /// Index into `rows`; nil when nothing is highlighted, as when the menu opens (board 1.2).
+    /// Index into `rows`; nil when nothing is highlighted, as when the menu opens.
     private(set) var highlighted: Int?
 
     init(kind: OverlayMenuKind, title: String, rows: [OverlayMenuRow]) {
@@ -121,7 +121,7 @@ struct OverlayMenuModel: Equatable {
 // MARK: - OverlayMenuFilter (issues #34, #37)
 
 /// What the recording window's language and microphone menus and the 1 · 2 keys offer: everything the user did not
-/// hide in Settings, in the given order. The selected value always stays (R5), and so does System Default.
+/// hide in Settings, in the given order. The selected value always stays, and so does System Default.
 enum OverlayMenuFilter {
     static func languages(
         hidden: Set<String>, selected: SupportedLanguage?, from all: [SupportedLanguage] = SupportedLanguage.allCases
@@ -134,9 +134,9 @@ enum OverlayMenuFilter {
     }
 }
 
-// MARK: - OverlayMenuLayout (issue #5, R19)
+// MARK: - OverlayMenuLayout (issue #5)
 
-/// Where an overlay menu opens: 8 pt above its pill and aligned to the pill's leading edge (board 1.2); below the
+/// Where an overlay menu opens: 8 pt above its pill and aligned to the pill's leading edge; below the
 /// pill when the screen has no room above; always inside the visible frame. Screen coordinates, origin bottom-left.
 enum OverlayMenuLayout {
     static let width: CGFloat = 232

@@ -45,7 +45,7 @@ final class RecordingViewModel {
     private var didConsumeFirstVoiceTurn: Bool = false
     /// Snapshot of `settings.globalTextLanguage` captured at `showOverlay()`,
     /// cleared at `cleanup()`. Lets the first-voice-turn diagnostic event
-    /// (014, FR-022) classify the override source: `settings-default` when the
+    /// Classify the override source: `settings-default` when the
     /// floating-window picker still matches this snapshot at submission time,
     /// `user-changed` otherwise. In-memory only; never persisted.
     private var initialTextLanguageOnOpen: SupportedLanguage?
@@ -71,27 +71,27 @@ final class RecordingViewModel {
     let overlayManager = OverlayManager()
     let targetAppTracker = TargetAppTracker()
 
-    /// AudioDeviceManager for device enumeration and selection (009-audio-device-selector)
+    /// AudioDeviceManager for device enumeration and selection
     private(set) var audioDeviceManager: AudioDeviceManager
 
     private var durationTimer: Timer?
     private var levelTimer: Timer?
     private var recordingStart: Date?
 
-    // spec 015 (US2): start orchestration
+    // Start orchestration
     private var startTask: Task<Void, Never>?
     /// Transcription and formatting of `stopRecording()` or `retryFromError()`; cancelled by Cancel and on close.
     private var pipelineTask: Task<Void, Never>?
     private var startBeganAt: ContinuousClock.Instant?
-    /// spec 015 (US9): what the current or last `.starting` is for (research R31).
+    /// What the current or last `.starting` is for.
     private(set) var startKind: StartKind = .initial
-    /// Kind of the last start that finished; `.switching` after a failed switch lets a pick start again (FR-053).
+    /// Kind of the last start that finished; `.switching` after a failed switch lets a pick start again.
     private(set) var lastStartKind: StartKind = .initial
     /// Display name of the microphone the current start targets (for `.recordingStartFailed`).
     private var startDeviceName = "System Default"
-    /// Microphone a switch started from (event E16).
+    /// Microphone a switch started from.
     private var switchFromName = "System Default"
-    /// Bluetooth device prepared by the current start; returned to A2DP on cancel or failure (FR-055).
+    /// Bluetooth device prepared by the current start; returned to A2DP on cancel or failure.
     private var preparedBluetoothDevice: AudioDevice?
     private let overallStartBudget: Duration
     private let attemptSetupTimeout: Duration
@@ -105,7 +105,7 @@ final class RecordingViewModel {
     @ObservationIgnored private var dictationRecordingSeconds: Double = 0
     @ObservationIgnored private var dictationProcessingStartedAt: ContinuousClock.Instant?
 
-    /// Issue #28: where a start came from, for the start-time log events (A5).
+    /// Issue #28: where a start came from, for the start-time log events.
     private enum StartOrigin: String {
         case hotkey, retry, `switch`, restart
     }
@@ -123,11 +123,11 @@ final class RecordingViewModel {
     private var isPresentPending = false
     private var firstBufferLog: FirstBufferLog?
 
-    // MARK: - Logging (T031, T036)
+    // MARK: - Logging
     private let logUserAction = DiagnosticLogger.logger(for: .userAction)
     /// API-category logger used for prompt-assembly diagnostics, sitting
     /// alongside the events emitted by `ChatSession.prepareMessagesForLLM`
-    /// and `FormattingService` (014, FR-022).
+    /// and `FormattingService`.
     private let logApi = DiagnosticLogger.logger(for: .api)
     private(set) var currentFlowId: UUID?
 
@@ -230,7 +230,7 @@ final class RecordingViewModel {
             self.state = .error(.deviceUnavailable)
         }
 
-        // T036: Register as the app state provider for the ERROR context
+        // Register as the app state provider for the ERROR context
         DiagnosticLogger.appStateProvider = self
         DiagnosticLogger.isRecordingActiveProvider = { [weak self] in
             guard let self else { return false }
@@ -249,7 +249,7 @@ final class RecordingViewModel {
 
     // MARK: - Prompt & Language Changes
 
-    /// Where a selection change came from, for the `.userAction` log (spec 015, FR-029).
+    /// Where a selection change came from, for the `.userAction` log.
     enum SelectionChangeSource: String {
         case menu
         case key
@@ -268,7 +268,7 @@ final class RecordingViewModel {
         Analytics.capture(.featureUsed(.promptChanged))
     }
 
-    /// Key 2: next prompt, wrapping around (contracts/floating-window-keys.md).
+    /// Key 2: next prompt, wrapping around.
     func cyclePrompt() {
         let prompts = promptsStore.prompts
         guard !prompts.isEmpty else { return }
@@ -358,7 +358,7 @@ final class RecordingViewModel {
     }
 
     /// Switch audio device by UID. Empty string = System Default.
-    /// While recording (or after a failed switch) this starts a switch through the start path (research R31):
+    /// While recording (or after a failed switch) this starts a switch through the start path:
     /// `.starting`, retry, one 5 s budget, cancel on close/hotkey. Otherwise only the selection changes.
     func switchAudioDevice(to deviceUID: String, source: SelectionChangeSource = .menu) {
         guard deviceUID != audioDeviceManager.selectedDevice?.uid else { return }
@@ -372,14 +372,14 @@ final class RecordingViewModel {
 
         audioDeviceManager.bluetoothProfileManager.cancelPreparation()
 
-        // T018: If switching FROM Bluetooth device, restore A2DP on old device
+        // If switching FROM Bluetooth device, restore A2DP on old device
         if let oldDevice = audioDeviceManager.selectedDevice,
            oldDevice.transportType.isBluetooth,
            !oldDevice.isSystemDefaultEntry {
             audioDeviceManager.bluetoothProfileManager.restoreA2DP(device: oldDevice)
         }
 
-        // FR-006: Session-only switch — does NOT change settings default
+        // Session-only switch — does NOT change settings default
         audioDeviceManager.selectDeviceForSession(uid: deviceUID)
         selectedAudioDeviceID = deviceUID.isEmpty ? nil : deviceUID
         let newName = audioDeviceManager.selectedDevice?.name ?? "System Default"
@@ -392,7 +392,7 @@ final class RecordingViewModel {
             switchFromName = previousName
             beginStart(kind: .switching(to: newName), origin: .switch)
         case .error(.recordingStartFailed) where lastStartKind != .initial:
-            // FR-053: after a failed switch, picking a microphone starts recording on it
+            // After a failed switch, picking a microphone starts recording on it
             switchFromName = previousName
             beginStart(kind: .switching(to: newName), origin: .switch)
         default:
@@ -423,7 +423,7 @@ final class RecordingViewModel {
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, let session = chatSession else { return }
 
-        // FR-015: no parallel requests within a single session.
+        // No parallel requests within a single session.
         if session.lastAssistantMessage?.isStreaming == true { return }
 
         Analytics.capture(.featureUsed(.chatMessage))
@@ -446,7 +446,6 @@ final class RecordingViewModel {
                     for: settings.selectedLLMModel,
                     systemPromptTokens: systemPromptTokens
                 )
-                // FR-004 / FR-005 / FR-006 / FR-007 / FR-008:
                 // continuation always sends full session history through prepareMessagesForLLM.
                 // `isFirstVoiceTurn` is false here — this is a chat-input message, not voice.
                 let messagesForAPI = session.prepareMessagesForLLM(
@@ -533,7 +532,7 @@ final class RecordingViewModel {
                     )
                 }
 
-                // Append to existing input text (FR-030: no auto-send)
+                // Append to existing input text (no auto-send)
                 if inputText.isEmpty {
                     inputText = rawText
                 } else {
@@ -554,7 +553,7 @@ final class RecordingViewModel {
     private func startInputTimers() {
         let maxSeconds = settings.maxRecordingDuration.timeInterval
 
-        // T022: Timer on main RunLoop — assumeIsolated safe (R-006)
+        // Timer on main RunLoop — assumeIsolated safe
         inputDurationTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, let start = self.recordingStart else { return }
@@ -567,7 +566,7 @@ final class RecordingViewModel {
             }
         }
 
-        // T023: Use updateLevelsFromAtomic() (FR-016)
+        // Use updateLevelsFromAtomic()
         inputLevelTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
@@ -595,9 +594,9 @@ final class RecordingViewModel {
         toggle(.compact)
     }
 
-    /// One window at a time (issue #4, R3): while one mode is open, opening or hiding, the other mode's shortcut is ignored.
+    /// One window at a time (issue #4): while one mode is open, opening or hiding, the other mode's shortcut is ignored.
     private func toggle(_ requested: DictationMode) {
-        // R11: the same moment as the `Hotkey triggered` log line; one clock with the engine and buffer times.
+        // The same moment as the `Hotkey triggered` log line; one clock with the engine and buffer times.
         shortcutUptimeNs = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         guard settings.isOnboardingCompleted else { return }
         if overlayManager.isHidden && !isPresentPending {
@@ -620,7 +619,7 @@ final class RecordingViewModel {
 
     func showOverlay() {
         let shortcutNs = shortcutUptimeNs
-        // T031: beginFlow when the overlay opens
+        // beginFlow when the overlay opens
         if let oldFlow = currentFlowId {
             _ = FlowTracker.shared.endFlow(oldFlow)
         }
@@ -642,7 +641,7 @@ final class RecordingViewModel {
         selectedPrompt = defaultPrompt
         selectedVoiceLanguage = settings.globalVoiceLanguage
         selectedTextLanguage = settings.globalTextLanguage
-        // FR-005/FR-007: Load default device from settings (not session state)
+        // Load default device from settings (not session state)
         let defaultUID = settings.selectedAudioDeviceUID
         audioDeviceManager.selectDeviceForSession(uid: defaultUID)
         selectedAudioDeviceID = defaultUID.isEmpty ? nil : defaultUID
@@ -654,17 +653,17 @@ final class RecordingViewModel {
             textLanguage: selectedTextLanguage,
             audioDevice: selectedAudioDeviceID
         )
-        // FR-013: every new session restarts the first-voice-turn gate.
+        // Every new session restarts the first-voice-turn gate.
         didConsumeFirstVoiceTurn = false
-        // 014 FR-013: snapshot the Settings default at window-open so the
-        // first-voice-turn diagnostic event (FR-022) can classify the
+        // Snapshot the Settings default at window-open so the
+        // first-voice-turn diagnostic event can classify the
         // override source. Reset on cleanup() — see ephemeral lifecycle.
         initialTextLanguageOnOpen = settings.globalTextLanguage
 
         targetAppTracker.startTracking()
         MainThreadWatchdog.setStage("overlayShown")
 
-        // Issue #28 (A6, R14): capture is requested first; showing the window blocks main for 56–214 ms.
+        // Issue #28: capture is requested first; showing the window blocks main for 56–214 ms.
         startRecording()
 
         let flowId = currentFlowId
@@ -706,7 +705,7 @@ final class RecordingViewModel {
             return
         }
 
-        // T032: breadcrumb
+        // breadcrumb
         if let flowId = currentFlowId {
             FlowTracker.shared.addBreadcrumb(
                 Breadcrumb(label: "recording_started", category: .audio, metadata: [
@@ -719,9 +718,9 @@ final class RecordingViewModel {
         beginStart(kind: .initial, origin: origin)
     }
 
-    /// spec 015 (US2, US9): `.starting` → up to two attempts on the same device → `.recording` or `.error`.
-    /// `.initial`: the 5 s budget starts after the Bluetooth mode switch, which has its own 5 s (FR-007).
-    /// `.switching`: one 5 s budget from the request, Bluetooth step included (FR-049).
+    /// `.starting` → up to two attempts on the same device → `.recording` or `.error`.
+    /// `.initial`: the 5 s budget starts after the Bluetooth mode switch, which has its own 5 s.
+    /// `.switching`: one 5 s budget from the request, Bluetooth step included.
     private func beginStart(kind: StartKind, origin: StartOrigin) {
         startTask?.cancel()
         let requestedAt = ContinuousClock.now
@@ -827,7 +826,7 @@ final class RecordingViewModel {
         }
     }
 
-    /// FR-031: every Bluetooth device needs stabilization — even "already HFP" can have a stale rate
+    /// Every Bluetooth device needs stabilization — even "already HFP" can have a stale rate
     /// after A2DP restore. Returns the preparation time in ms, or `nil` when the device isn't Bluetooth.
     private func prepareBluetoothIfNeeded(_ device: AudioDevice?, isSwitch: Bool) async -> Double? {
         guard let device, device.transportType.isBluetooth, !device.isSystemDefaultEntry else { return nil }
@@ -839,7 +838,7 @@ final class RecordingViewModel {
     }
 
     /// Time limits for one attempt from what is left of the 5 s budget; `nil` when nothing is left.
-    /// A switch leaves room for setup and the first buffer after the Bluetooth step (FR-049).
+    /// A switch leaves room for setup and the first buffer after the Bluetooth step.
     private func attemptTimeouts(attempt: Int, isSwitch: Bool, budgetStart: ContinuousClock.Instant) -> StartTimeouts? {
         let remaining = overallStartBudget - (ContinuousClock.now - budgetStart)
         guard remaining > .zero else { return nil }
@@ -850,8 +849,8 @@ final class RecordingViewModel {
         return StartTimeouts(setup: setup, firstBuffer: firstBuffer, bluetooth: bluetooth)
     }
 
-    /// After the last failed attempt: remember the kind (FR-053), restore A2DP on a prepared
-    /// Bluetooth target, and log the switch outcome (E16).
+    /// After the last failed attempt: remember the kind, restore A2DP on a prepared
+    /// Bluetooth target, and log the switch outcome.
     private func finishFailedStart(kind: StartKind, attempts: Int, reason: String) {
         lastStartKind = kind
         restorePreparedBluetoothDevice()
@@ -867,7 +866,7 @@ final class RecordingViewModel {
         }
     }
 
-    /// Event E16 `Microphone switch` (contracts/diagnostic-events.md, FR-057).
+    /// Event E16 `Microphone switch`.
     private func logMicrophoneSwitch(outcome: String, attempts: Int, trigger: String? = nil, reason: String? = nil) {
         guard case .switching(let target) = startKind else { return }
         var metadata = [
@@ -896,7 +895,7 @@ final class RecordingViewModel {
         startTask = nil
         audioCaptureService.cancelStart()
         audioDeviceManager.bluetoothProfileManager.cancelPreparation()
-        restorePreparedBluetoothDevice()  // FR-055
+        restorePreparedBluetoothDevice()
         state = .idle
         logUserAction.info("Recording start cancelled", metadata: [
             "attempt": "\(attempt)",
@@ -917,7 +916,7 @@ final class RecordingViewModel {
         return "\((end - start) / 1_000_000)"
     }
 
-    /// Issue #28 (A5): once per start, when the capture reports its first buffer.
+    /// Issue #28: once per start, when the capture reports its first buffer.
     private func logFirstBufferIfReady() {
         guard let log = firstBufferLog, let bufferNs = audioCaptureService.firstBufferUptimeNs else { return }
         firstBufferLog = nil
@@ -927,7 +926,7 @@ final class RecordingViewModel {
         logAudio.info("First audio buffer", metadata: metadata)
     }
 
-    // swiftlint:disable:next cyclomatic_complexity - dictation pipeline, pre-existing (013/014); refactor out of scope for 015
+    // swiftlint:disable:next cyclomatic_complexity - dictation pipeline, pre-existing
     func stopRecording() {
         guard case .recording(let duration, _) = state, duration >= 2.0 else {
             return
@@ -937,7 +936,7 @@ final class RecordingViewModel {
         dictationRecordingSeconds = duration
         dictationProcessingStartedAt = .now
 
-        // FR-033: Restore A2DP after stopping recording on Bluetooth device
+        // Restore A2DP after stopping recording on Bluetooth device
         if let device = audioDeviceManager.selectedDevice,
            device.transportType.isBluetooth,
            !device.isSystemDefaultEntry {
@@ -987,14 +986,14 @@ final class RecordingViewModel {
                 let assistantMessage = ChatMessage(role: .assistant, content: "", isStreaming: true)
                 chatSession?.addMessage(assistantMessage)
 
-                // FR-003 / FR-003a / FR-004: only the FIRST voice turn of the session
+                // Only the FIRST voice turn of the session
                 // can receive the do-not-answer injection. Capture the flag value
                 // before the await so the consumption is atomic with respect to
                 // subsequent voice recordings in this session.
                 let isFirstVoiceTurn = !didConsumeFirstVoiceTurn
                 let shouldInjectDoNotAnswer = isFirstVoiceTurn && !selectedPrompt.answerQuestionsInFirstMessage
                 let shouldInjectAnswerQuestion = isFirstVoiceTurn && selectedPrompt.answerQuestionsInFirstMessage
-                // 014: single canonical assembly via SystemPromptBuilder. Base
+                // Single canonical assembly via SystemPromptBuilder. Base
                 // prompt is taken from the English locale; output language is
                 // enforced by Translate Response Language Override at the end
                 // of the prompt.
@@ -1006,7 +1005,7 @@ final class RecordingViewModel {
                     injectDoNotAnswer: shouldInjectDoNotAnswer,
                     injectAnswerQuestion: shouldInjectAnswerQuestion
                 ))
-                // 014 FR-022: emit one structured diagnostic event per first
+                // Emit one structured diagnostic event per first
                 // voice turn of a chat session, BEFORE the LLM network call so a
                 // failed call still produces the event for triage.
                 if isFirstVoiceTurn {
@@ -1045,7 +1044,7 @@ final class RecordingViewModel {
                             chatSession?.updateLastAssistantContent(accumulated)
                         }
                     } catch let error as RecordingError where error.isModelUnavailable {
-                        // Same model would be rejected again — show the error (FR-040)
+                        // Same model would be rejected again — show the error
                         throw error
                     } catch {
                         // A cancelled request is not an SSE error: no fallback request.
@@ -1114,7 +1113,7 @@ final class RecordingViewModel {
         }
     }
 
-    /// Issue #4 (A5, A6, R5): copies the plain text, pastes it with ⌘V when it can, and closes the pill; a failed
+    /// Issue #4: copies the plain text, pastes it with ⌘V when it can, and closes the pill; a failed
     /// paste leaves the text on the clipboard without an error. Logs the outcome and length, never the text.
     private func deliverCompactResult() async {
         guard let text = chatSession?.lastAssistantMessage?.content, !text.isEmpty else {
@@ -1139,7 +1138,7 @@ final class RecordingViewModel {
         dismissOverlay()
     }
 
-    /// Issue #4 (A8): a click on the pill's error plays the pill's hide, then shows the full window with the same
+    /// Issue #4: a click on the pill's error plays the pill's hide, then shows the full window with the same
     /// error; state, session, kept audio and flow stay. Dropped when the pill reopened during the hide.
     func expandToFullWindow() {
         guard mode == .compact, case .error = state, overlayManager.isVisible else { return }
@@ -1166,14 +1165,14 @@ final class RecordingViewModel {
         state = .idle
     }
 
-    /// T025: Cleanup all resources when overlay window closes (FR-020)
+    /// Cleanup all resources when overlay window closes
     func cleanup() {
         cancelStart(trigger: "close")
         stopTimers()
         stopInputTimers()
         audioCaptureService.resetRecording()
         streamingService?.cancelStream()
-        // 014 FR-015: discard the floating-window override snapshot on close
+        // Discard the floating-window override snapshot on close
         // so the next showOverlay() re-initializes from the (possibly
         // updated) Settings default.
         initialTextLanguageOnOpen = nil
@@ -1250,7 +1249,7 @@ final class RecordingViewModel {
     func dismissOverlay() {
         // Issue #31: a compact success arrives here still in `.formatting`; only the open flag decides.
         cancelDictation()
-        // T031: endFlow when the overlay closes
+        // endFlow when the overlay closes
         if let flowId = currentFlowId {
             _ = FlowTracker.shared.endFlow(flowId)
             currentFlowId = nil
@@ -1278,7 +1277,7 @@ final class RecordingViewModel {
     }
 
     /// Cancel while transcribing or formatting (issue #5): stops the request, drops the recording and returns to
-    /// Ready with a fresh session, so the next dictation is again a first voice turn (FR-013).
+    /// Ready with a fresh session, so the next dictation is again a first voice turn.
     func cancelProcessing() {
         switch state {
         case .transcribing, .formatting: break
@@ -1306,7 +1305,7 @@ final class RecordingViewModel {
         audioCaptureService.prewarm(deviceID: resolveDeviceIDForCapture(uid: settings.selectedAudioDeviceUID))
     }
 
-    /// Cancel while transcribing or formatting (issue #28, R5): drops the recording and starts a new one at once.
+    /// Cancel while transcribing or formatting (issue #28): drops the recording and starts a new one at once.
     func cancelProcessingAndRestart() {
         switch state {
         case .transcribing, .formatting: break
@@ -1348,7 +1347,7 @@ final class RecordingViewModel {
         // Recording start/stop handled via GlobalHotkeyService → toggleOverlay → handleRecordingKey
         // No in-window recording hotkey — only the global shortcut
 
-        // Block ⌥-generated characters (ç, √) from being typed — FR-011
+        // Block ⌥-generated characters (ç, √) from being typed
         if eventModifiers == [.option, .shift] || eventModifiers == .option {
             return handleOptionKey(event.keyCode, withShift: eventModifiers.contains(.shift))
         }
@@ -1386,7 +1385,7 @@ final class RecordingViewModel {
     }
 
     /// ⌥C/⌥V copy or paste Markdown, ⌥⇧C/⌥⇧V plain text (post-processing only).
-    /// Every other ⌥ or ⌥⇧ combination is swallowed so it can't type ç, √ … (FR-011).
+    /// Every other ⌥ or ⌥⇧ combination is swallowed so it can't type ç, √ ….
     private func handleOptionKey(_ keyCode: UInt16, withShift: Bool) -> Bool {
         guard windowPhase == .postProcessing else { return true }
         switch (keyCode, withShift) {
@@ -1399,7 +1398,7 @@ final class RecordingViewModel {
         return true
     }
 
-    /// spec 015 (US4, R29): 1 microphone, 2 output language, 3 prompt — matches the bar order;
+    /// 1 microphone, 2 output language, 3 prompt — matches the bar order;
     /// pre-recording phase while idle, recording or showing an error.
     private func handleNumberKey(_ keyCode: UInt16) -> Bool {
         guard canCycleSelections else { return false }
@@ -1414,7 +1413,7 @@ final class RecordingViewModel {
 
     // swiftlint:disable:next cyclomatic_complexity - dictation pipeline, pre-existing; issue #5 adds only cancellation checks
     func retryFromError() {
-        // Issue #28 (A4): a too large or too long recording is not sent again; Retry records anew.
+        // Issue #28: a too large or too long recording is not sent again; Retry records anew.
         if state == .error(.fileSizeLimitReached) || state == .error(.recordingTooLong) {
             savedAudioData = nil
         }
@@ -1448,7 +1447,7 @@ final class RecordingViewModel {
                     let assistantMessage = ChatMessage(role: .assistant, content: "", isStreaming: true)
                     chatSession?.addMessage(assistantMessage)
 
-                    // 014: assemble once via SystemPromptBuilder. This path is a
+                    // Assemble once via SystemPromptBuilder. This path is a
                     // continuation/post-processing turn — no DoNotAnswer.
                     let inputSystemPrompt = SystemPromptBuilder.build(.init(
                         basePrompt: selectedPrompt.contentForLanguage(.en),
@@ -1472,7 +1471,7 @@ final class RecordingViewModel {
                                 chatSession?.updateLastAssistantContent(accumulated)
                             }
                         } catch let error as RecordingError where error.isModelUnavailable {
-                            // Same model would be rejected again — show the error (FR-040)
+                            // Same model would be rejected again — show the error
                             throw error
                         } catch {
                             try Task.checkCancellation()
@@ -1528,7 +1527,7 @@ final class RecordingViewModel {
         case .idle:
             startRecording()
         case .starting:
-            // Issue #28 (Q5): with no Start to return to, the shortcut cancels and closes, like Esc.
+            // Issue #28: with no Start to return to, the shortcut cancels and closes, like Esc.
             cancelStart(trigger: "hotkey")
             dismissOverlay()
         case .recording:
@@ -1545,7 +1544,7 @@ final class RecordingViewModel {
     private func startTimers() {
         let maxSeconds = settings.maxRecordingDuration.timeInterval
 
-        // T020: Timer on main RunLoop — assumeIsolated safe (R-006)
+        // Timer on main RunLoop — assumeIsolated safe
         durationTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, let start = self.recordingStart else { return }
@@ -1558,7 +1557,7 @@ final class RecordingViewModel {
             }
         }
 
-        // T021: Use updateLevelsFromAtomic() (FR-016)
+        // Use updateLevelsFromAtomic()
         levelTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
@@ -1626,7 +1625,7 @@ extension RecordingViewModel {
     }
 }
 
-// MARK: - Watchdog stage (spec 015, T058)
+// MARK: - Watchdog stage
 
 extension RecordingViewModel {
     nonisolated static func watchdogStage(for state: RecordingState) -> String {
@@ -1641,7 +1640,7 @@ extension RecordingViewModel {
     }
 }
 
-// MARK: - AppStateProvider (T036)
+// MARK: - AppStateProvider
 
 extension RecordingViewModel: @preconcurrency AppStateProvider {
     func currentAppState() -> AppState {

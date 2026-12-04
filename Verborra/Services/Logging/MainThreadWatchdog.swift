@@ -2,7 +2,7 @@ import Atomics
 import Foundation
 import os
 
-// MARK: - HangContext (spec 015, T057)
+// MARK: - HangContext
 
 /// What the app was doing, for the stall report. Written from the main thread, read from the watchdog queue.
 struct HangContext: Sendable {
@@ -52,7 +52,7 @@ struct StallDetector {
 
 // MARK: - MainThreadWatchdog
 
-/// Detects main-thread stalls (FR-011). Runs on its own queue and never calls `@MainActor` APIs
+/// Detects main-thread stalls. Runs on its own queue and never calls `@MainActor` APIs
 /// or the logger's main-thread providers — only the thread-safe `DiagnosticLogger.filterSnapshot`.
 final class MainThreadWatchdog: @unchecked Sendable {
     static let hangContext = OSAllocatedUnfairLock(

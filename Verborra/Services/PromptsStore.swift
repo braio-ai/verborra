@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - PromptsStore (T015, T042-T046)
+// MARK: - PromptsStore
 
 @Observable
 final class PromptsStore {
@@ -46,9 +46,9 @@ final class PromptsStore {
         if prompts.count != loadedCount { save() }
     }
 
-    // MARK: - Migration v1 → v2 → v3 (T042, 013-FR-009a/FR-009b)
+    // MARK: - Migration v1 → v2 → v3
 
-    // swiftlint:disable:next cyclomatic_complexity - data migrations v1→v4, pre-existing (013); splitting them risks user data
+    // swiftlint:disable:next cyclomatic_complexity - data migrations v1→v4, pre-existing; splitting them risks user data
     private func migrateIfNeeded() {
         let version = UserDefaults.standard.integer(forKey: Self.dataVersionKey)
         guard version < Self.currentDataVersion else { return }
@@ -135,7 +135,7 @@ final class PromptsStore {
         save()
     }
 
-    // MARK: - System Prompts Management (T043, T044)
+    // MARK: - System Prompts Management
 
     /// Update system prompts' name/content when UI language changes
     func updateSystemPrompts(for language: SupportedLanguage) {
@@ -150,7 +150,7 @@ final class PromptsStore {
         if changed { save() }
     }
 
-    /// Ensure all registered system prompts exist (T044)
+    /// Ensure all registered system prompts exist
     func ensureSystemPrompts() {
         let existingIds = Set(prompts.compactMap { $0.isSystem ? $0.systemId : nil })
         let language = LocalizationManager.shared.currentLanguage
@@ -167,7 +167,7 @@ final class PromptsStore {
         }
     }
 
-    // MARK: - CRUD (T046: system prompt protection)
+    // MARK: - CRUD (system prompt protection)
 
     func addPrompt(_ prompt: SystemPrompt) {
         let newPrompt = prompt

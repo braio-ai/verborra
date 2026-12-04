@@ -68,7 +68,7 @@ final class MenuVisibilityTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: - Storage (A1, A2, A6)
+    // MARK: - Storage
 
     func testNothingIsHiddenByDefault() {
         XCTAssertEqual(settings.hiddenMenuLanguages, [])
@@ -93,7 +93,7 @@ final class MenuVisibilityTests: XCTestCase {
         XCTAssertEqual(other.hiddenMenuDeviceUIDs, [usbUID])
     }
 
-    // MARK: - Recording window (A1, A2, A6, A10)
+    // MARK: - Recording window
 
     private func key(_ keyCode: UInt16, _ characters: String) -> NSEvent {
         NSEvent.keyEvent(
@@ -175,7 +175,7 @@ final class MenuVisibilityTests: XCTestCase {
         XCTAssertEqual(recordingViewModel.selectedTextLanguage, .en)
     }
 
-    // MARK: - Settings: languages (A3, A4, A10, A11, A12)
+    // MARK: - Settings: languages
 
     private func withLogCapture(_ body: (LogCapture) -> Void) {
         let capture = LogCapture()
@@ -257,7 +257,7 @@ final class MenuVisibilityTests: XCTestCase {
         }
     }
 
-    // MARK: - Settings: devices (A7, A8, A9, A10, A11, A12)
+    // MARK: - Settings: devices
 
     private func connect(_ devices: [(uid: String, name: String)]) {
         provider.mockDevices = devices.enumerated().map { index, device in

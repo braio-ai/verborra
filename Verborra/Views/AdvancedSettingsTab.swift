@@ -15,7 +15,7 @@ struct AdvancedSettingsTab: View {
         @Bindable var settings = appSettings
 
         Form {
-            // MARK: - Audio Save Section (T031)
+            // MARK: - Audio Save Section
             Section(l10n.string("settings.advanced.audioSave")) {
                 Toggle(l10n.string("settings.advanced.audioSave.enable"),
                        isOn: $settings.isAudioSaveEnabled)
@@ -84,7 +84,7 @@ struct AdvancedSettingsTab: View {
                 }
             }
 
-            // MARK: - Logging Section (T049)
+            // MARK: - Logging Section
             Section(l10n.string("settings.advanced.logging")) {
                 Picker(l10n.string("settings.advanced.logLevel"), selection: $settings.logLevel) {
                     ForEach(LogLevel.allCases, id: \.self) { level in
@@ -92,7 +92,7 @@ struct AdvancedSettingsTab: View {
                     }
                 }
                 .onChange(of: appSettings.logLevel) { oldValue, newValue in
-                    // T050: Log the level change
+                    // Log the level change
                     log.info("Log level changed", metadata: [
                         "from": oldValue.displayName,
                         "to": newValue.displayName
@@ -130,7 +130,7 @@ struct AdvancedSettingsTab: View {
             }
 
             #if DEBUG
-            // MARK: - Developer Section (spec 015, FR-045; Debug builds only)
+            // MARK: - Developer Section (Debug builds only)
             Section(l10n.string("settings.advanced.developer")) {
                 VStack(alignment: .leading, spacing: 4) {
                     // Quickstart 2.6: the watchdog must log a WARN for this stall
