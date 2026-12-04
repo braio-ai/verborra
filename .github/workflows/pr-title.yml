@@ -1,0 +1,46 @@
+name: PR title
+
+# Separate from ci.yml: `edited` reruns this check when the title changes, without rerunning the tests.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the title is a conventional commit
+        env:
+          # Passed through env, never inlined: the title is untrusted input.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # The second form is what GitHub's Revert button writes.
+          pattern='^((feat|fix|docs|chore|refactor|test|ci|build|perf|revert)(\([a-z0-9._/-]+\))?!?: .+|Revert ".+")$'
+          if ! grep -qE "$pattern" <<<"$TITLE"; then
+            echo "::error::The title becomes the commit on main. Write it like 'fix(api): retry on timeout'. Got: $TITLE"
+            exit 1
+          fi
+
+  release-label:
+    # Dependabot's token is read-only, and it labels its own pull requests `dependencies`.
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Label feat and fix pull requests so .github/release.yml can group them
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          GH_TOKEN: ${{ github.token }}
+          LABELS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels
+        run: |
+          case "$TITLE" in feat*) label=feat ;; fix*) label=fix ;; *) label= ;; esac
+          for other in feat fix; do
+            # Fails when the label is not on the pull request: that is the usual case.
+            [ "$other" = "$label" ] || gh api -X DELETE "$LABELS/$other" --silent 2>/dev/null || true
+          done
+          [ -z "$label" ] || gh api "$LABELS" -f "labels[]=$label" --silent

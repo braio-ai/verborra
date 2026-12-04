@@ -1,5 +1,4 @@
 {
-  "plansDirectory": "./docs/plans",
   "language": "english",
   "alwaysThinkingEnabled": false,
   "enableAllProjectMcpServers": true,
@@ -8,7 +7,6 @@
   ],
   "autoUpdatesChannel": "stable",
   "cleanupPeriodDays": 14,
-
   "permissions": {
     "allow": [
       "Bash(pnpm:*)",
@@ -40,18 +38,18 @@
       "Bash"
     ],
     "deny": [
-      "Read(.env*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(!**/.env.example)",
       "Read(**/credentials*)",
       "Bash(rm -rf:*)"
     ],
     "defaultMode": "acceptEdits"
   },
-
   "attribution": {
     "commit": "",
     "pr": ""
   },
-
   "env": {
     "ENABLE_TOOL_SEARCH": "auto:5",
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85",

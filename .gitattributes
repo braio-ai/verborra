@@ -1,0 +1,2 @@
+# Text files use LF on every system: CRLF breaks shell scripts and floods diffs.
+* text=auto eol=lf

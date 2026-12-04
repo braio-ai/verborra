@@ -1,0 +1,8 @@
+# Rules, decisions and automation need a person's eye: an agent must not change them alone.
+# GitHub asks these owners to review a pull request that touches the paths, but never asks its author.
+# While one account owns the paths and also opens the pull requests, this file only records the owner.
+/docs/rules/  @dbknv
+/.github/     @dbknv
+/.claude/     @dbknv
+/AGENTS.md    @dbknv
+/CLAUDE.md    @dbknv

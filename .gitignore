@@ -13,6 +13,7 @@ node_modules
 
 # Env / secrets
 .env*
+!.env.example
 
 # Logs
 **/logs/
@@ -21,19 +22,6 @@ node_modules
 # OS junk
 .DS_Store
 Thumbs.db
-
-# Generated docs (run generate-docs.sh to rebuild)
-# Auto-generated:
-docs/commands/
-docs/agents/
-docs/scripts/
-docs/adr/_index.md
-
-# Manual docs (NOT ignored):
-# - docs/index.md
-# - docs/quickstart.md
-# - docs/synthesize-roadmap.md
-# - docs/adr/*.md (except _index.md)
 
 *.tmp
 

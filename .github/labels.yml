@@ -1,0 +1,52 @@
+# Labels for this repository. `labels-sync.yml` creates and updates them; it never deletes.
+- name: P0
+  color: "b60205"
+  description: Drop everything. Production is broken or work is blocked.
+- name: P1
+  color: "d93f0b"
+  description: Next up. On the critical path of a current goal.
+- name: P2
+  color: "fbca04"
+  description: Normal queue.
+- name: P3
+  color: "c2e0c6"
+  description: Someday. Valid, but not moving a goal now.
+- name: tracker
+  color: "5319e7"
+  description: Parent issue of a large feature. Work is attached as sub-issues.
+- name: release-blocker
+  color: "000000"
+  description: Must be resolved before the next release ships.
+- name: feat
+  color: "0e8a16"
+  description: Set on a pull request from its title. Groups release notes.
+- name: fix
+  color: "1d76db"
+  description: Set on a pull request from its title. Groups release notes.
+- name: area:audio
+  color: "1d76db"
+  description: Microphone, capture, devices, Bluetooth, voice level.
+- name: area:transcription
+  color: "0e8a16"
+  description: Speech to text requests and models.
+- name: area:formatting
+  color: "5319e7"
+  description: Text post-processing, prompts, vocabularies, streaming.
+- name: area:ui
+  color: "d876e3"
+  description: Recording window, menu bar, texts, localization.
+- name: area:settings
+  color: "006b75"
+  description: Settings, onboarding, stored preferences, API key.
+- name: area:hotkeys
+  color: "24292f"
+  description: Global shortcuts and Fn key.
+- name: area:permissions
+  color: "c5def5"
+  description: Microphone and Accessibility permissions, login item.
+- name: area:logging
+  color: "0052cc"
+  description: Diagnostic logs, error reports, usage statistics.
+- name: area:release
+  color: "bfd4f2"
+  description: Build, signing, packaging, releases, docs.
