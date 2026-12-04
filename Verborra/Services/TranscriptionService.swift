@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - TranscriptionServiceProtocol (T020)
+// MARK: - TranscriptionServiceProtocol
 
 protocol TranscriptionServiceProtocol {
     func transcribe(audioData: Data, language: SupportedLanguage?, model: STTModel) async throws -> String
@@ -26,7 +26,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
     }
 
     func transcribe(audioData: Data, language: SupportedLanguage?, model: STTModel) async throws -> String {
-        // T039: INFO — request start
+        // INFO — request start
         log.info("Transcription API request", metadata: [
             "url": baseURL,
             "method": "POST",
@@ -57,7 +57,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
         // model field
         body.appendMultipart(boundary: boundary, name: "model", value: model.rawValue)
 
-        // language field: name depends on the model (FR-033)
+        // Language field: name depends on the model
         let languageFieldName: String
         switch model.languageField {
         case .singular: languageFieldName = "language"
@@ -73,7 +73,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
         body.append(Data("--\(boundary)--\r\n".utf8))
         request.httpBody = body
 
-        // T039: DEBUG — request headers and parameters
+        // DEBUG — request headers and parameters
         log.debug("Transcription API request details", metadata: [
             "headers": SensitiveMasker.maskHeaders(request.allHTTPHeaderFields ?? [:]).description,
             "model": model.rawValue,
@@ -127,7 +127,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
                 case 401:
                     throw RecordingError.apiKeyNotConfigured
                 case 400:
-                    // V009: Don't retry on 400 (client error)
+                    // Don't retry on 400 (client error)
                     let message = String(data: data, encoding: .utf8) ?? "Bad request"
                     try throwIfModelUnavailable(status: 400, body: message, model: model)
                     logFailure(
@@ -160,7 +160,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
                 }
             } catch let error as RecordingError {
                 // Retryable statuses (429, 5xx) `continue` above; any RecordingError thrown
-                // inside the loop (400, 401, 413, silence, bad response) is final (V009).
+                // inside the loop (400, 401, 413, silence, bad response) is final.
                 throw error
             } catch let error as URLError where error.code == .notConnectedToInternet || error.code == .networkConnectionLost {
                 throw RecordingError.networkUnavailable
@@ -178,7 +178,7 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
         throw lastError
     }
 
-    /// spec 015 (FR-040): the model isn't available — say so, never fall back to another model.
+    /// The model isn't available — say so, never fall back to another model.
     private func throwIfModelUnavailable(status: Int, body: String, model: STTModel) throws {
         guard RecordingError.isModelUnavailable(status: status, body: body) else { return }
         let openAIError = RecordingError.openAIError(in: body)

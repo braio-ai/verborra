@@ -1,7 +1,7 @@
 import Testing
 @testable import Verborra
 
-// MARK: - SensitiveMaskerTests (T018)
+// MARK: - SensitiveMaskerTests
 
 struct SensitiveMaskerTests {
 

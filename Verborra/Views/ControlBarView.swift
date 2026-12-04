@@ -55,7 +55,7 @@ struct ControlBarView: View {
 
     // MARK: - Shortcut text
 
-    /// The global shortcut as symbols separated by spaces, including 🌐︎ (e.g. "⌥ ␣", "🌐︎ ⌘ R") — FR-028.
+    /// The global shortcut as symbols separated by spaces, including 🌐︎ (e.g. "⌥ ␣", "🌐︎ ⌘ R").
     private var formattedShortcutLabel: String {
         ShortcutFormatter.string(GlobalShortcutStore.shared.current)
     }
@@ -124,11 +124,11 @@ struct ControlBarView: View {
         ))
     }
 
-    // MARK: - Menus (R19)
+    // MARK: - Menus
 
     private var menus: OverlayMenuController { viewModel.overlayManager.menus }
 
-    /// A pill that opens its menu 8 pt above itself; a disabled pill keeps full opacity (board 2.2).
+    /// A pill that opens its menu 8 pt above itself; a disabled pill keeps full opacity.
     private func menuPill(
         _ kind: OverlayMenuKind, warns: Bool = false, disabled: Bool, @ViewBuilder label: () -> some View
     ) -> some View {
@@ -319,7 +319,7 @@ struct ControlBarView: View {
         let resume = l10n.string("overlay.control.continue")
         switch primaryAction {
         case .done(let enabled):
-            // A notice in the top row: Done stays, quiet (board 2.2); issue #28.
+            // A notice in the top row: Done stays, quiet; issue #28.
             let quiet = if case .notice = status { true } else { false }
             return PrimaryLook(key: quiet ? "done.notice" : "done", kind: quiet ? .muted : .softRed,
                                icon: .stop, title: done,
@@ -381,7 +381,7 @@ struct ControlBarView: View {
             .padding(.trailing, 12)
             .frame(height: 28)
         }
-        // Only the chat's bottom bar rings the soft pill (board 3.2).
+        // Only the chat's bottom bar rings the soft pill.
         .buttonStyle(OverlayPillButtonStyle(kind: look.kind, ringed: windowPhase == .postProcessing))
         .disabled(!look.isEnabled)
         .animation(motion.easeOut(motion.press.hoverFade), value: look.key)

@@ -1,7 +1,7 @@
 import Testing
 @testable import Verborra
 
-// MARK: - STTModelTests (spec 015, T019)
+// MARK: - STTModelTests
 
 @Suite("STTModel Tests")
 struct STTModelTests {
@@ -30,7 +30,7 @@ struct STTModelTests {
         #expect(STTModel(rawValue: rawValue) == nil)
     }
 
-    @Test("Every model description shows a price in English and Russian (FR-034)")
+    @Test("Every model description shows a price in English and Russian")
     @MainActor
     func descriptionsShowPrices() {
         let manager = LocalizationManager.shared

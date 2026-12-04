@@ -1,51 +1,44 @@
 name: Task
-description: "Internal work: refactor, chore, docs, tests, build."
+description: Maintenance, refactoring, docs, investigation.
 type: Task
 body:
-  - type: textarea
-    id: goal
-    attributes:
-      label: Goal
-    validations:
-      required: true
-  - type: textarea
-    id: change
-    attributes:
-      label: Proposed change
-  - type: textarea
-    id: acceptance
-    attributes:
-      label: Acceptance criteria
-      description: Each line with the test or manual check that proves it.
-      value: |
-        - [ ] <criterion> → `<test or check>`
   - type: dropdown
     id: priority
     attributes:
       label: Priority
+      description: Applied as the matching `P0`–`P3` label automatically.
       options:
-        - P0 — drop everything
-        - P1 — this cycle
-        - P2 — next cycle
-        - P3 — someday
-      default: 2
+        - P0 — Drop everything
+        - P1 — Next up
+        - P2 — Normal queue
+        - P3 — Someday
     validations:
       required: true
-  - type: dropdown
-    id: areas
+  - type: textarea
+    id: outcome
     attributes:
-      label: Area(s)
-      description: The areas are listed in .github/labels.
-      multiple: true
-      options:
-        - "audio"
-        - "transcription"
-        - "formatting"
-        - "ui"
-        - "settings"
-        - "hotkeys"
-        - "permissions"
-        - "logging"
-        - "release"
+      label: Outcome
+      description: Exactly two lines, starting with "What will change:" and "Outcome:". For a reader outside engineering. No file paths or component names.
+      placeholder: |
+        What will change: Report export works for files over 100 MB.
+        Outcome: Large reports download without an error.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What needs doing, and the reason.
+      placeholder: |
+        Upgrade the HTTP client: the current version is unsupported.
+    validations:
+      required: true
+  - type: textarea
+    id: done_when
+    attributes:
+      label: Done when
+      description: A checklist. The work is finished when every box can be ticked.
+      placeholder: |
+        - [ ] A 200k-row report exports without an error
     validations:
       required: true

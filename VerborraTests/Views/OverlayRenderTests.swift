@@ -326,7 +326,7 @@ private struct RecordingShape: Shape {
 // MARK: - OverlayPanelInputTests (issue #5)
 
 /// The transparent canvas margin around the shell passes clicks to the app behind; the shell takes them. From the
-/// start of the hide until the next show the panel drops mouse events instead (R18).
+/// start of the hide until the next show the panel drops mouse events instead.
 @MainActor
 final class OverlayPanelInputTests: XCTestCase {
     private let margin = OverlayLayout.canvasMargin

@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - TranslateToTargetInstruction tests (014, simplified post-QA 2026-05-29)
+// MARK: - TranslateToTargetInstruction tests
 
 final class TranslateToTargetInstructionTests: XCTestCase {
 

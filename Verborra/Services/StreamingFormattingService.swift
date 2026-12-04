@@ -61,7 +61,7 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
         textLanguage: SupportedLanguage,
         model: LLMModel
     ) -> AsyncThrowingStream<String, Error> {
-        // 014: caller passes an already-assembled prompt (via
+        // Caller passes an already-assembled prompt (via
         // `SystemPromptBuilder`). The service does NOT enhance it further.
         let messages: [(role: String, content: String)] = [
             ("system", systemPrompt),
@@ -156,7 +156,7 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
 
     // MARK: - Private
 
-    /// Internal (not private) so tests can check the request shape (spec 015, T022).
+    /// Internal (not private) so tests can check the request shape.
     func buildRequest(messages: [(role: String, content: String)], model: LLMModel) throws -> URLRequest {
         let apiKey = apiKeyProvider()
         guard !apiKey.isEmpty else {
@@ -232,7 +232,7 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
         // supported."). Without this the log only shows the HTTP status code,
         // which is insufficient to root-cause 400/404/422 model-config errors.
         let body = await Self.collectBody(bytes, cap: 4000)
-        // spec 015 (FR-040): the model isn't available — say so, never fall back to another model
+        // The model isn't available — say so, never fall back to another model
         if RecordingError.isModelUnavailable(status: status, body: body) {
             let openAIError = RecordingError.openAIError(in: body)
             log.error(

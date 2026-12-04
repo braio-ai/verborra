@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uploads the dSYM of a built Verborra.app to Sentry, so crash stack traces are symbolicated (issue #30, ADR-0007).
+# Uploads the dSYM of a built Verborra.app to Sentry, so crash stack traces are symbolicated (issue #30).
 # Usage: scripts/release-symbols <path to Verborra.app>   scripts/release calls it before the tag.
 # The app's Info.plist decides: no SentryDSN means reporting is off in that build, so nothing is uploaded.
 # Needs: sentry-cli (brew install getsentry/tools/sentry-cli) and an organization auth token, from env

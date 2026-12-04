@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Verborra
 
-// MARK: - ErrorReportScrubberTests (issue #30, A5)
+// MARK: - ErrorReportScrubberTests (issue #30)
 
 struct ErrorReportScrubberTests {
     private static let apiKey = "sk-proj-AbCdEfGhIjKlMnOpQrStUvWx9876"

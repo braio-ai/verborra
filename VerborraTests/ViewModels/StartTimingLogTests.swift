@@ -31,7 +31,7 @@ final class LogCapture: @unchecked Sendable {
     }
 }
 
-// MARK: - StartTimingLogTests (issue #28, A5)
+// MARK: - StartTimingLogTests (issue #28)
 
 /// The start times in the log are measured from the shortcut, on one clock.
 @MainActor

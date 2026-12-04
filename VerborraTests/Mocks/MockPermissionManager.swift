@@ -1,7 +1,7 @@
 import Foundation
 @testable import Verborra
 
-// MARK: - MockPermissionManager (T030)
+// MARK: - MockPermissionManager
 
 final class MockPermissionManager: PermissionChecking {
     var microphoneStatus: PermissionStatus = .notDetermined

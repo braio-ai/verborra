@@ -2,7 +2,7 @@ import CoreGraphics
 import Testing
 @testable import Verborra
 
-// MARK: - FnTrackingTests (spec 015, T068)
+// MARK: - FnTrackingTests
 
 struct FnTrackingTests {
 

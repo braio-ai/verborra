@@ -30,11 +30,11 @@ protocol AudioDeviceProviding: Sendable {
     /// Remove all installed listeners.
     func removeAllListeners()
 
-    // MARK: - Bluetooth Profile Analysis (FR-035/037)
+    // MARK: - Bluetooth Profile Analysis
 
     /// Determine the current Bluetooth profile via composite analysis of three properties:
     /// sample rate + input stream channels + output stream channels.
-    /// Returns `.unknown` for non-Bluetooth devices. (FR-035)
+    /// Returns `.unknown` for non-Bluetooth devices.
     func bluetoothProfileState(for deviceUID: String) -> BluetoothProfileState
 
     /// Get the number of channels in stream configuration for a given scope.
@@ -44,7 +44,7 @@ protocol AudioDeviceProviding: Sendable {
     /// - Returns: Channel count (0 if no streams in this scope)
     func streamChannelCount(for deviceUID: String, scope: UInt32) -> UInt32
 
-    /// Add a listener for stream configuration changes on a specific device (FR-037).
+    /// Add a listener for stream configuration changes on a specific device.
     /// Fires when input or output stream topology changes (e.g., A2DP→HFP transition).
     func addStreamConfigChangeListener(
         for deviceUID: String,

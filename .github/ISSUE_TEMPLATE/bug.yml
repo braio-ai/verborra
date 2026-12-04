@@ -1,52 +1,83 @@
 name: Bug
-description: "Something does not work as expected."
+description: Something does not work as intended.
 type: Bug
 body:
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Applied as the matching `P0`–`P3` label automatically.
+      options:
+        - P0 — Drop everything
+        - P1 — Next up
+        - P2 — Normal queue
+        - P3 — Someday
+    validations:
+      required: true
   - type: textarea
-    id: what-happened
+    id: outcome
+    attributes:
+      label: Outcome
+      description: Exactly two lines, starting with "What will change:" and "Outcome:". For a reader outside engineering. No file paths or component names.
+      placeholder: |
+        What will change: Report export works for files over 100 MB.
+        Outcome: Large reports download without an error.
+    validations:
+      required: true
+  - type: textarea
+    id: what
     attributes:
       label: What happened
-      description: Steps to reproduce, macOS version, app version.
+      description: The symptom, in one or two sentences.
+      placeholder: |
+        Export fails with "Request timeout" for large reports.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A numbered list. The shortest sequence that always shows the bug.
+      placeholder: |
+        1. Open a report with 200k rows
+        2. Click Export
+        3. Wait 30 seconds
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
+      label: Expected
+      description: What should have happened.
+      placeholder: |
+        The file downloads.
     validations:
       required: true
-  - type: dropdown
-    id: priority
+  - type: textarea
+    id: actual
     attributes:
-      label: Priority
-      options:
-        - P0 — drop everything
-        - P1 — this cycle
-        - P2 — next cycle
-        - P3 — someday
-      default: 2
-    validations:
-      required: true
-  - type: dropdown
-    id: areas
-    attributes:
-      label: Area(s)
-      description: The areas are listed in .github/labels.
-      multiple: true
-      options:
-        - "audio"
-        - "transcription"
-        - "formatting"
-        - "ui"
-        - "settings"
-        - "hotkeys"
-        - "permissions"
-        - "logging"
-        - "release"
+      label: Actual
+      description: What happened instead.
+      placeholder: |
+        The page shows "Request timeout" and no file is saved.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Evidence / logs
-      description: Logs from ~/Library/Application Support/Verborra/Logs/. Remove API keys and private text.
+      label: Evidence
+      description: Log lines in a code block, or screenshots. Remove secrets and home folder paths. An agent adds its diagnosis and its model.
+      placeholder: |
+        ExportJob failed after 30000 ms (export.ts:88)
+        Filed by: <agent> (<model>)
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version / environment
+      description: Version or commit, OS, browser, runtime.
+      placeholder: |
+        main @ abc1234, macOS 15, Chrome 135
+    validations:
+      required: false

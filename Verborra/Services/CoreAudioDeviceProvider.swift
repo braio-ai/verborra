@@ -24,7 +24,7 @@ final class CoreAudioDeviceProvider: AudioDeviceProviding, @unchecked Sendable {
             guard hasInputStreams(deviceID: deviceID) else { return nil }
             guard let uid = deviceUID(for: deviceID) else { return nil }
             guard let name = deviceName(for: deviceID) else { return nil }
-            // FR-003: Hide macOS internal aggregate device
+            // Hide macOS internal aggregate device
             if name.hasPrefix("CADefaultDeviceAggregate") { return nil }
             let transport = transportTypeRaw(for: deviceID)
 
@@ -131,7 +131,7 @@ final class CoreAudioDeviceProvider: AudioDeviceProviding, @unchecked Sendable {
         AudioObjectAddPropertyListenerBlock(deviceID, &address, nil, block)
     }
 
-    // MARK: - Bluetooth Profile Analysis (FR-035/037)
+    // MARK: - Bluetooth Profile Analysis
 
     func bluetoothProfileState(for deviceUID: String) -> BluetoothProfileState {
         let transport = transportType(for: deviceUID)
@@ -139,7 +139,7 @@ final class CoreAudioDeviceProvider: AudioDeviceProviding, @unchecked Sendable {
 
         let sampleRate = nominalSampleRate(for: deviceUID) ?? 0
 
-        // FR-035: HFP = low sample rate (≤24kHz); high rate = A2DP
+        // HFP = low sample rate (≤24kHz); high rate = A2DP
         if sampleRate <= 24000 {
             return .hfp(sampleRate: sampleRate)
         }

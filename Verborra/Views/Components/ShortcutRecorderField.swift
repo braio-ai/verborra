@@ -2,10 +2,10 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 
-// MARK: - ShortcutRecorderNSView (spec 015, T075)
+// MARK: - ShortcutRecorderNSView
 
-/// Records a global shortcut: shows held modifiers live (FR-014), saves on the first regular key
-/// (FR-016), cancels on Esc (FR-018) and supports Fn via `FnTracker`.
+/// Records a global shortcut: shows held modifiers live, saves on the first regular key
+/// , cancels on Esc and supports Fn via `FnTracker`.
 final class ShortcutRecorderNSView: NSView {
     /// nil: no shortcut set (a cleared compact shortcut, issue #4).
     var shortcut: GlobalShortcut? = .default {

@@ -29,7 +29,7 @@ final class UpdateServiceTests: XCTestCase {
         return UserDefaults(suiteName: name)!
     }
 
-    // MARK: Info.plist (A1)
+    // MARK: Info.plist
 
     func testInfoPlist_hasUpdateKeys() throws {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
@@ -42,10 +42,10 @@ final class UpdateServiceTests: XCTestCase {
         XCTAssertEqual(info["SUAutomaticallyUpdate"] as? Bool, true)
         XCTAssertEqual(info["SUVerifyUpdateBeforeExtraction"] as? Bool, true)
         XCTAssertTrue(info["SUPublicEDKey"] is String, "SUPublicEDKey must be a String")
-        XCTAssertNil(info["SUEnableSystemProfiling"], "no system profile is sent (rule platform/updates)")
+        XCTAssertNil(info["SUEnableSystemProfiling"], "no system profile is sent")
     }
 
-    // MARK: Update policy (A2, A3)
+    // MARK: Update policy
 
     func testShouldStartUpdater() {
         XCTAssertFalse(UpdatePolicy.shouldStartUpdater(isDebugBuild: true, publicKey: "key"))
@@ -92,7 +92,7 @@ final class UpdateServiceTests: XCTestCase {
         XCTAssertEqual(UpdatePolicy.reminderInterval(defaults: defaults), 60)
     }
 
-    // MARK: Update service (A3, A4)
+    // MARK: Update service
 
     private final class Probe {
         var now = Date(timeIntervalSince1970: 1_000_000)
@@ -164,7 +164,7 @@ final class UpdateServiceTests: XCTestCase {
         XCTAssertFalse(service.standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: false))
     }
 
-    // MARK: Menu bar and Settings (A5, A6)
+    // MARK: Menu bar and Settings
 
     func testUpdateStrings_existInEnglishAndRussian() throws {
         let keys = [

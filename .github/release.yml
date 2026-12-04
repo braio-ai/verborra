@@ -1,0 +1,12 @@
+# Groups the notes written by `gh release create <tag> --generate-notes`.
+# The `feat` and `fix` labels are set from the pull request title by pr-title.yml.
+changelog:
+  categories:
+    - title: Features
+      labels: [feat]
+    - title: Fixes
+      labels: [fix]
+    - title: Dependencies
+      labels: [dependencies]
+    - title: Other
+      labels: ["*"]

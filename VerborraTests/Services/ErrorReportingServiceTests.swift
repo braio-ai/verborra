@@ -84,13 +84,13 @@ final class ErrorReportingServiceTests: XCTestCase {
         DiagnosticLogger.remoteSink.withLock { $0 != nil }
     }
 
-    // MARK: Info.plist (A10)
+    // MARK: Info.plist
 
     func testInfoPlistDeclaresSentryDSN() {
         XCTAssertTrue(Bundle.main.infoDictionary?["SentryDSN"] is String)
     }
 
-    // MARK: SDK types in a hosted test (task 1.3, R6)
+    // MARK: SDK types in a hosted test
 
     func testHostedTestCanBuildSentryEvent() {
         let event = Event(level: .error)
@@ -98,7 +98,7 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertEqual(event.serverName, "host")
     }
 
-    // MARK: Gating (A1, A2, A3)
+    // MARK: Gating
 
     func testFreshDefaults_reportingIsOffAndUnanswered() {
         let keys = ["errorReportingEnabled", "errorReportingPromptAnswered"]
@@ -166,7 +166,7 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: cache.path))
     }
 
-    // MARK: Routing (A7)
+    // MARK: Routing
 
     private final class Clock: @unchecked Sendable {
         private let lock = NSLock()
@@ -265,7 +265,7 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertEqual(spy.captures.last?.payload.data["reason"], "<redacted> (<redacted>) failed")
     }
 
-    // MARK: SDK options (A9)
+    // MARK: SDK options
 
     func testMakeOptions_privacyAndEnvironment() throws {
         let cache = URL(fileURLWithPath: "/tmp/ErrorReports")
@@ -298,7 +298,7 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertFalse(release.isTracingEnabled)
         XCTAssertTrue(release.enableAppHangTracking)
         XCTAssertTrue(release.enableAutoSessionTracking)
-        // One session per launch (D5): a later activation never starts a second one.
+        // One session per launch: a later activation never starts a second one.
         XCTAssertEqual(release.sessionTrackingIntervalMillis, UInt.max)
         XCTAssertTrue(release.enableCrashHandler)
         // The SDK default: <bundle id>@<CFBundleShortVersionString>+<CFBundleVersion>.
@@ -322,7 +322,7 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertNotNil(options.beforeBreadcrumb?(own))
     }
 
-    // MARK: SDK events (A8)
+    // MARK: SDK events
 
     func testScrub_keepsOnlyTheInstallIDAndMasksHomePaths() throws {
         let event = Event(level: .fatal)

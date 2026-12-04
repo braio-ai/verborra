@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - Language Resolution Tests (014)
+// MARK: - Language Resolution Tests
 //
 // Covers `SystemPromptBuilder.build(_:)`, the single place that assembles the
 // first-voice-turn system prompt: section order with the Response Language

@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - BluetoothLogThrottle (T065)
+// MARK: - BluetoothLogThrottle
 
 /// Throttling of Bluetooth events: 100 ms per device.
 /// Each device is throttled independently.

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - PermissionStatusView (T011) [US2] [US6]
+// MARK: - PermissionStatusView
 
 struct PermissionStatusView: View {
     let permissionType: PermissionType
@@ -53,7 +53,7 @@ struct PermissionStatusView: View {
                 .controlSize(.small)
 
             case .denied, .restricted:
-                // T037: Use same "Request" label for microphone .denied (FR-004c)
+                // Use same "Request" label for microphone .denied (FR-004c)
                 // PermissionManager handles the NSAlert + quit flow internally
                 Button(l10n.string("onboarding.permissions.request")) {
                     requestAccess()

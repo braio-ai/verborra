@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - App Entry Point (T017)
+// MARK: - App Entry Point
 
 @main
 struct VerborraApp: App {
@@ -51,9 +51,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let promptsStore = PromptsStore()
     let vocabularyStore = VocabularyStore()
     private(set) var appController: AppController?
-    /// spec 015 (US1): the only owner of SMAppService calls.
+    /// The only owner of SMAppService calls.
     private(set) lazy var loginItemService = LoginItemService(intentStore: appSettings)
-    /// spec 015 (US3): created here, not in AppController, so the Settings scene (built before
+    /// Created here, not in AppController, so the Settings scene (built before
     /// `applicationDidFinishLaunching`) gets a non-nil service for the shortcut recorder.
     let hotkeyService = GlobalHotkeyService(otherShortcut: { GlobalShortcutStore.compact.active })
     /// Issue #4: compact mode's shortcut; it yields when it equals the main one, which always registers.
@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
     /// Issue #3: the only owner of Sparkle; started after logging starts.
     let updateService = UpdateService()
-    /// Issue #30: the only owner of the Sentry SDK; idle until the user opts in (ADR-0007).
+    /// Issue #30: the only owner of the Sentry SDK; idle until the user opts in.
     let errorReportingService = ErrorReportingService(
         dsn: Bundle.main.infoDictionary?["SentryDSN"] as? String,
         isDebugBuild: AppDelegate.isDebugBuild,
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         backend: ErrorReportingService.liveBackend,
         redactions: { ErrorReportingService.identityRedactions() }
     )
-    /// Issue #31: the only owner of the PostHog SDK; on by default, idle until onboarding is done (ADR-0008).
+    /// Issue #31: the only owner of the PostHog SDK; on by default, idle until onboarding is done.
     let analyticsService = AnalyticsService(
         projectKey: AppDelegate.postHogProjectKey,
         host: Bundle.main.infoDictionary?["PostHogHost"] as? String,
@@ -97,10 +97,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Stored OpenSettingsAction captured from SwiftUI environment
     static var openSettingsAction: (() -> Void)?
 
-    // MARK: - Lifecycle (T016, T017, T064)
+    // MARK: - Lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // spec 015 (R11): log uncaught exceptions in all builds; crash on them in DEBUG only
+        // Log uncaught exceptions in all builds; crash on them in DEBUG only
         NSSetUncaughtExceptionHandler { exception in
             DiagnosticLogger.logger(for: .lifecycle).error(
                 "Uncaught exception",
@@ -117,7 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UserDefaults.standard.register(defaults: ["NSApplicationCrashOnExceptions": true])
         #endif
 
-        // T016: Initialize the logging system
+        // Initialize the logging system
         DiagnosticLogger.logLevelProvider = { [weak self] in
             self?.appSettings.logLevel ?? .info
         }
@@ -139,16 +139,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Issue #3: Sparkle checks GitHub Releases daily (stays stopped in DEBUG or without a public key)
         updateService.start()
 
-        // spec 015 (US2, FR-011): report main-thread stalls longer than 2 s
+        // Report main-thread stalls longer than 2 s
         mainThreadWatchdog.start()
 
-        // spec 015 (US3): the old in-window recording key is gone
+        // The old in-window recording key is gone
         UserDefaults.standard.removeObject(forKey: "recordingKeyCode")
         UserDefaults.standard.removeObject(forKey: "recordingModifiers")
         // Issue #28: the window always records when it opens
         AppSettings.removeRetiredAutoRecord()
 
-        // spec 015 (US7): move users off removed models before anything reads the model settings
+        // Move users off removed models before anything reads the model settings
         ModelSelectionMigrator.run()
 
         // Issue #12: users from before the English default keep their Russian languages
@@ -159,7 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Issue #4: a compact shortcut left off because it equalled the main one registers once the main one changes
         hotkeyService.onShortcutChange = { [compactHotkeyService] in compactHotkeyService.register() }
 
-        // spec 015 (US1): keep the login item in line with the user's choice (contracts/login-item.md)
+        // Keep the login item in line with the user's choice
         loginItemService.reconcileAtLaunch(onboardingCompleted: appSettings.isOnboardingCompleted)
         Analytics.capture(.appLaunched(
             onboardingCompleted: appSettings.isOnboardingCompleted,
@@ -256,14 +256,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         lifecycleLog.info("Legacy bundle ID migration", metadata: ["outcome": outcome, "keys": String(keys)])
     }
 
-    // T017
     func applicationWillTerminate(_ notification: Notification) {
         lifecycleLog.info("Application will terminate")
         JSONLFileWriter.shared.flushSync()
         JSONLFileWriter.shared.stop()
     }
 
-    // T064
     func applicationDidBecomeActive(_ notification: Notification) {
         lifecycleLog.info("Application did become active")
         loginItemService.refresh()
@@ -296,7 +294,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 analytics: analyticsService
             )
         }
-        // T010 [US1]: If microphone not granted, show onboarding regardless of isOnboardingCompleted (FR-001, FR-002)
+        // If microphone not granted, show onboarding regardless of isOnboardingCompleted
         let needsMicrophone = PermissionManager.shared.microphoneStatus != .granted
         let shouldShow = onboardingViewModel?.shouldShowOnboarding == true || needsMicrophone
         guard shouldShow, onboardingWindow == nil else { return }
@@ -376,7 +374,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 final class AppController {
     let recordingViewModel: RecordingViewModel
     let audioDeviceManager: AudioDeviceManager
-    /// spec 015 (US3): Carbon or Fn event tap, depending on the shortcut.
+    /// Carbon or Fn event tap, depending on the shortcut.
     let hotkeyService: GlobalHotkeyService
 
     let vocabularyStore: VocabularyStore
@@ -396,7 +394,7 @@ final class AppController {
         let streamingService = StreamingFormattingService(apiKeyProvider: { settings.apiKey })
         let processingRouter = ProcessingRouter(settings: settings, apiKeyProvider: { settings.apiKey })
 
-        // 009-audio-device-selector: AudioDeviceManager via CoreAudioDeviceProvider
+        // AudioDeviceManager via CoreAudioDeviceProvider
         let audioDeviceProvider = CoreAudioDeviceProvider()
         let audioDeviceManager = AudioDeviceManager(provider: audioDeviceProvider, settings: settings)
         self.audioDeviceManager = audioDeviceManager
@@ -429,7 +427,7 @@ final class AppController {
             recordingVM?.toggleCompact()
         }
 
-        // Issue #28 (ADR-0006): build the next engine ahead at launch and after wake.
+        // Issue #28: build the next engine ahead at launch and after wake.
         recordingVM.prewarmMicrophone()
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main

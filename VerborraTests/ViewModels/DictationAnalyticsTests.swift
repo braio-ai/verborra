@@ -46,7 +46,7 @@ private final class DAPasteService: PasteServiceProtocol {
     }
 }
 
-// MARK: - DictationAnalyticsTests (issue #31, A9, A10)
+// MARK: - DictationAnalyticsTests (issue #31)
 
 @MainActor
 final class DictationAnalyticsTests: XCTestCase {

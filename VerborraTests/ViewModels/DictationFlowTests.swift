@@ -1,17 +1,17 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - DictationFlowTests (013-T010, T011, T014, T015)
+// MARK: - DictationFlowTests
 //
 // Covers behavioural integration of the v0.13 dictation flow:
-//   T010 [US1] — first voice turn with answerQuestionsInFirstMessage=false
-//                injects DoNotAnswerInstruction into the streamed system prompt.
-//   T011 [US2] — continuation `sendMessage` carries the full session history
-//                and does NOT contain DoNotAnswerInstruction (CON-4).
-//   T014 [US3] — `sendMessage` is a no-op while the last assistant message is
-//                still streaming (FR-015 / CON-8).
-//   T015 [US3] — edited `message.content` is reflected in the next `sendMessage`
-//                payload (FR-006 / SC-007).
+//   - first voice turn with answerQuestionsInFirstMessage=false
+//     injects DoNotAnswerInstruction into the streamed system prompt.
+//   - continuation `sendMessage` carries the full session history
+//     and does NOT contain DoNotAnswerInstruction.
+//   - `sendMessage` is a no-op while the last assistant message is
+//     still streaming.
+//   - edited `message.content` is reflected in the next `sendMessage`
+//     payload.
 
 // MARK: - Mocks (unique class names to avoid collisions with existing test mocks)
 
@@ -137,7 +137,7 @@ final class DictationFlowTests: XCTestCase {
         return session
     }
 
-    // MARK: - T011 [US2]: continuation sendMessage carries full history without injection
+    // MARK: - Continuation sendMessage carries full history without injection
 
     func test_US2_sendMessage_carriesFullHistory_withoutDoNotAnswer() async throws {
         let stream = DFMockStreamingService()
@@ -163,7 +163,7 @@ final class DictationFlowTests: XCTestCase {
         XCTAssertEqual(stream.streamChatCalls.count, 1, "Continuation must go through streamChat once")
         let payload = stream.streamChatCalls.first!
         XCTAssertEqual(payload.first?.role, "system")
-        XCTAssertFalse(payload.first!.content.contains("## Response Instruction"), "Continuation must NOT inject a Response Instruction (CON-4)")
+        XCTAssertFalse(payload.first!.content.contains("## Response Instruction"), "Continuation must NOT inject a Response Instruction")
         // Expected order: [system, transcription→user, assistant, user(new), assistant(placeholder)]
         // Note: the placeholder assistant is also added by sendMessage; it lives at the tail.
         let lastUser = payload.last(where: { $0.role == "user" })?.content
@@ -172,7 +172,7 @@ final class DictationFlowTests: XCTestCase {
         XCTAssertTrue(userContents.contains("first voice"), "Full history must include earlier voice turn")
     }
 
-    // MARK: - T014 [US3]: no parallel send while streaming
+    // MARK: - No parallel send while streaming
 
     func test_US3_sendMessage_blockedWhileStreaming() async throws {
         let stream = DFMockStreamingService()
@@ -189,12 +189,12 @@ final class DictationFlowTests: XCTestCase {
 
         // No new streamChat call should have been issued.
         try await Task.sleep(nanoseconds: 20_000_000)
-        XCTAssertEqual(stream.streamChatCalls.count, 0, "sendMessage must be a no-op while assistant is streaming (FR-015/CON-8)")
+        XCTAssertEqual(stream.streamChatCalls.count, 0, "sendMessage must be a no-op while assistant is streaming")
         // Defensive: inputText should NOT have been cleared by a bypassed send.
         XCTAssertEqual(vm.inputText, "second")
     }
 
-    // MARK: - T015 [US3]: edited message content reaches the next payload
+    // MARK: - Edited message content reaches the next payload
 
     func test_US3_editedMessage_reflectedInNextSendPayload() async throws {
         let stream = DFMockStreamingService()
@@ -218,10 +218,10 @@ final class DictationFlowTests: XCTestCase {
         let payload = stream.streamChatCalls.first!
         // First non-system message in the payload should be the edited "remember 99"
         let firstUser = payload.first(where: { $0.role == "user" })
-        XCTAssertEqual(firstUser?.content, "remember 99", "Edited content must be sent (FR-006/SC-007)")
+        XCTAssertEqual(firstUser?.content, "remember 99", "Edited content must be sent")
     }
 
-    // MARK: - T010 [US1]: first voice turn injects DoNotAnswer
+    // MARK: - First voice turn injects DoNotAnswer
     //
     // Goes through `stopRecording()`: the mock capture returns audio, the mock
     // transcription returns text, and the first voice turn streams through
@@ -256,7 +256,7 @@ final class DictationFlowTests: XCTestCase {
         XCTAssertTrue(system.content.hasPrefix(definition.content(for: .en)), "Base prompt must be English")
         XCTAssertTrue(
             system.content.contains(DoNotAnswerInstruction.text),
-            "First voice turn with answerQuestionsInFirstMessage=false must inject DoNotAnswerInstruction (FR-003/SC-001)"
+            "First voice turn with answerQuestionsInFirstMessage=false must inject DoNotAnswerInstruction"
         )
         XCTAssertTrue(
             system.content.hasSuffix(TranslateToTargetInstruction.text(for: .ru)),

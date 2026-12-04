@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import Sparkle
 
-// MARK: - UpdatePolicy (issue #3, ADR-0005)
+// MARK: - UpdatePolicy (issue #3)
 
 /// Pure decisions of the updater, kept apart from Sparkle so tests can call them.
 enum UpdatePolicy {

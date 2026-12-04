@@ -90,7 +90,7 @@ final class ChatSession: ChatSessionProtocol {
         // asking for more formatting. Keep only a minimal chat-mode system
         // message with the response-language directive so the assistant
         // doesn't switch languages.
-        // 014: first voice turn → canonical dictation prompt assembly via
+        // first voice turn → canonical dictation prompt assembly via
         // SystemPromptBuilder (mirrors the live `RecordingViewModel` path).
         // Continuation → minimal chat-mode system message with response-language
         // override appended so the assistant doesn't switch languages.
@@ -147,7 +147,7 @@ final class ChatSession: ChatSessionProtocol {
 
         result.append(contentsOf: selected)
 
-        // T019 / Principle 6: surface enough to diagnose payload composition
+        // Surface enough to diagnose payload composition
         // without exposing user content at INFO level.
         let droppedCount = apiMessages.count - selected.count
         let injectedDoNotAnswer = isFirstVoiceTurn && !answerQuestionsInFirstMessage

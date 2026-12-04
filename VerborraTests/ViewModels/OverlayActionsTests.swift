@@ -184,7 +184,7 @@ final class OverlayActionsTests: XCTestCase {
         XCTAssertEqual(viewModel.state, .idle)
     }
 
-    /// FR-013: the cancel starts a new session, so the next dictation is again a first voice turn.
+    /// The cancel starts a new session, so the next dictation is again a first voice turn.
     func testCancelWhileFormattingRestartsTheFirstVoiceTurn() async throws {
         let transcription = OAGatedTranscription()
         transcription.suspends = false

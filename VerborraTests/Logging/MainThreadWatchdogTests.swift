@@ -1,7 +1,7 @@
 import Testing
 @testable import Verborra
 
-// MARK: - MainThreadWatchdogTests (spec 015, T048)
+// MARK: - MainThreadWatchdogTests
 
 struct MainThreadWatchdogTests {
 

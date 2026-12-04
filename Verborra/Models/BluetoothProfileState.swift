@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Bluetooth Profile State (FR-035)
+// MARK: - Bluetooth Profile State
 
 /// The detected profile of a Bluetooth device.
 /// Derived from a combined analysis of three CoreAudio properties:
@@ -39,7 +39,7 @@ enum BluetoothProfileState: Sendable, Equatable {
     }
 }
 
-// MARK: - Bluetooth Preparation Context (FR-034)
+// MARK: - Bluetooth Preparation Context
 
 /// The call context of the unified BT device preparation method.
 enum BluetoothPreparationContext: String, Sendable {
@@ -51,7 +51,7 @@ enum BluetoothPreparationContext: String, Sendable {
     case reconnect = "reconnect"
 }
 
-// MARK: - Bluetooth Preparation Result (FR-032)
+// MARK: - Bluetooth Preparation Result
 
 /// The result of the unified preparation method.
 enum BluetoothPreparationResult: Sendable {
@@ -59,7 +59,7 @@ enum BluetoothPreparationResult: Sendable {
     case ready(sampleRate: Float64)
     /// The device is already in HFP, no switch was needed
     case alreadyHFP(sampleRate: Float64)
-    /// The switch did not finish within 5 seconds (FR-014)
+    /// The switch did not finish within 5 seconds
     case timeout
     /// Preparation error
     case error(Error)

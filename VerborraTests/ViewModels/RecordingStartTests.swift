@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - RecordingStartTests (spec 015, T047)
+// MARK: - RecordingStartTests
 
 @MainActor
 final class RecordingStartTests: XCTestCase {

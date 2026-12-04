@@ -3,7 +3,7 @@ import XCTest
 
 // MARK: - MiniPillTokensTests (issue #4)
 
-/// Pins the pill's layout and motion tokens (board 1.3; plan "Design reading").
+/// Pins the pill's layout and motion tokens.
 final class MiniPillTokensTests: XCTestCase {
 
     func testPieceFramesFillThePill() {

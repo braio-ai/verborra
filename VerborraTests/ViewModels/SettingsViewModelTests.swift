@@ -109,7 +109,7 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.settings.selectedLLMModel, .gpt6Luna)
     }
 
-    // MARK: - T050: System prompt protection in ViewModel
+    // MARK: - System prompt protection in ViewModel
 
     func testCannotDeleteSystemPrompt() {
         let systemPrompt = viewModel.promptsStore.prompts.first(where: { $0.isSystem })!

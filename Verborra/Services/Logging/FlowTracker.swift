@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - RingBuffer (T009)
+// MARK: - RingBuffer
 
 /// Generic ring buffer with a fixed capacity. O(1) append, O(n) drain.
 struct RingBuffer<T> {
@@ -30,7 +30,7 @@ struct RingBuffer<T> {
     var isEmpty: Bool { storage.isEmpty }
 }
 
-// MARK: - FlowTracker (T010)
+// MARK: - FlowTracker
 
 /// Per-flow breadcrumb trail. Thread-safe (NSLock).
 /// A flow starts with an initiating action (the hotkey) and ends on completion or an error.

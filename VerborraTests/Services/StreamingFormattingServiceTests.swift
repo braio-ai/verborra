@@ -85,7 +85,7 @@ final class StreamingFormattingServiceTests: XCTestCase {
         }
     }
 
-    // MARK: - Request shape per model (spec 015, T022)
+    // MARK: - Request shape per model
 
     private func requestBody(for model: LLMModel) throws -> [String: Any] {
         let service = StreamingFormattingService(apiKeyProvider: { "sk-test" })
@@ -119,7 +119,7 @@ final class StreamingFormattingServiceTests: XCTestCase {
         XCTAssertEqual(body["stream"] as? Bool, true)
     }
 
-    // MARK: - Model unavailable (spec 015, T089)
+    // MARK: - Model unavailable
 
     private func streamError(status: Int, body: String) async -> Error? {
         MockURLProtocol.reset()

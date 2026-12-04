@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - BluetoothProfileManaging Protocol (FR-031/032)
+// MARK: - BluetoothProfileManaging Protocol
 
 @MainActor
 protocol BluetoothProfileManaging {
@@ -14,7 +14,7 @@ protocol BluetoothProfileManaging {
     var isPreparing: Bool { get }
 }
 
-// MARK: - BluetoothProfileManager (FR-031/032/033/034/035/036/037)
+// MARK: - BluetoothProfileManager
 
 @MainActor
 @Observable
@@ -31,7 +31,7 @@ final class BluetoothProfileManager: BluetoothProfileManaging {
         self.provider = provider
     }
 
-    // MARK: - prepareForRecording (FR-031/032)
+    // MARK: - prepareForRecording
 
     func prepareForRecording(
         device: AudioDevice,
@@ -44,7 +44,7 @@ final class BluetoothProfileManager: BluetoothProfileManaging {
 
         let currentProfile = provider.bluetoothProfileState(for: device.uid)
 
-        // T009: bt_prepare_start
+        // bt_prepare_start
         logger.info("bt_prepare_start", metadata: [
             "context": context.rawValue,
             "deviceName": device.name,
@@ -86,19 +86,19 @@ final class BluetoothProfileManager: BluetoothProfileManaging {
         return .needsSwitch(currentSampleRate: currentProfile.sampleRate ?? 0)
     }
 
-    // MARK: - restoreA2DP (FR-033)
+    // MARK: - restoreA2DP
 
     func restoreA2DP(device: AudioDevice) {
-        // T009: bt_a2dp_restore_start
+        // bt_a2dp_restore_start
         logger.debug("bt_a2dp_restore_start", metadata: [
             "deviceID": device.uid,
             "deviceName": device.name
         ])
 
         // macOS returns to A2DP automatically when AudioUnit is released.
-        // We just log the intent. Errors are silent per FR-033.
+        // We just log the intent. Errors are silent.
 
-        // T009: bt_a2dp_restore_complete
+        // bt_a2dp_restore_complete
         logger.info("bt_a2dp_restore_complete", metadata: [
             "deviceID": device.uid,
             "deviceName": device.name,

@@ -19,7 +19,7 @@ final class PromptsStoreTests: XCTestCase {
     func testDefaultPromptCreated() {
         XCTAssertFalse(store.prompts.isEmpty)
         XCTAssertTrue(store.prompts[0].isDefault)
-        // T040: Default prompt is now a system prompt
+        // Default prompt is now a system prompt
         XCTAssertTrue(store.prompts[0].isSystem)
         XCTAssertEqual(store.prompts[0].systemId, "simple-voice-to-text")
     }
@@ -82,7 +82,7 @@ final class PromptsStoreTests: XCTestCase {
         XCTAssertEqual(store2.prompts.last?.name, "Persistent")
     }
 
-    // MARK: - T046: System prompt protection
+    // MARK: - System prompt protection
 
     func testCannotDeleteSystemPrompt() {
         let systemPromptId = store.prompts.first(where: { $0.isSystem })!.id
@@ -100,7 +100,7 @@ final class PromptsStoreTests: XCTestCase {
         XCTAssertEqual(store.prompts.first(where: { $0.id == systemPrompt.id })?.name, originalName)
     }
 
-    // MARK: - T043: updateSystemPrompts
+    // MARK: - updateSystemPrompts
 
     func testUpdateSystemPrompts_changesNameAndContent() {
         let enName = SystemPromptDefinition.simpleVoiceToText.name(for: .en)
@@ -113,7 +113,7 @@ final class PromptsStoreTests: XCTestCase {
         XCTAssertEqual(store.prompts.first(where: { $0.isSystem })?.name, ruName)
     }
 
-    // MARK: - T044: ensureSystemPrompts
+    // MARK: - ensureSystemPrompts
 
     func testEnsureSystemPrompts_addsIfMissing() {
         // Persist a prompts file without any system prompt, then reload it
@@ -127,7 +127,7 @@ final class PromptsStoreTests: XCTestCase {
         XCTAssertTrue(systemPrompt!.isSystem)
     }
 
-    // MARK: - T018 (013): migration v2 → v3 — force-rewrite simple-voice-to-text content
+    // MARK: - Migration v2 → v3 — force-rewrite simple-voice-to-text content
     //
     // Verifies FR-009a: a previously customized built-in prompt content is replaced
     // by the simplified formulation, `answerQuestionsInFirstMessage` is reset to
@@ -173,7 +173,7 @@ final class PromptsStoreTests: XCTestCase {
         XCTAssertEqual(svtt?.content, expectedContent, "FR-009a: customised content must be force-rewritten on migration")
         XCTAssertNotEqual(svtt?.content, "TOTALLY CUSTOM USER CONTENT THAT MUST BE OVERWRITTEN")
 
-        // FR-012: `answerQuestionsInFirstMessage` must be reset to false on migration.
+        // `answerQuestionsInFirstMessage` must be reset to false on migration.
         XCTAssertFalse(svtt?.answerQuestionsInFirstMessage ?? true)
 
         // FR-009b: the migrated built-in must report read-only.

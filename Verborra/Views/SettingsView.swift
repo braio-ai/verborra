@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - SettingsView (T038, V014: Sidebar style)
+// MARK: - SettingsView (Sidebar style)
 
 enum SettingsTab: String, CaseIterable {
     case general
@@ -110,7 +110,7 @@ struct SettingsView: View {
     }
 }
 
-// MARK: - GeneralSettingsTab (T039, V012: Permission buttons)
+// MARK: - GeneralSettingsTab (Permission buttons)
 
 struct GeneralSettingsTab: View {
     @Bindable var viewModel: SettingsViewModel
@@ -148,14 +148,14 @@ struct GeneralSettingsTab: View {
                 }
             }
 
-            // T013 [US2] + T023 [US3]: Permission status via PermissionStatusView
+            // Permission status via PermissionStatusView
             Section(l10n.string("settings.general.permissions")) {
                 PermissionStatusView(permissionType: .accessibility)
                 PermissionStatusView(permissionType: .microphone)
             }
 
             Section(l10n.string("settings.general.system")) {
-                // spec 015 (US1): the toggle mirrors the real system state, not the saved intent.
+                // The toggle mirrors the real system state, not the saved intent.
                 Toggle(l10n.string("settings.general.launchAtLogin"), isOn: Binding(
                     get: { viewModel.loginItemStatus == .enabled },
                     set: { viewModel.setLaunchAtLogin($0) }
@@ -182,7 +182,7 @@ struct GeneralSettingsTab: View {
                         .foregroundStyle(.red)
                 }
 
-                // Issue #3: Sparkle's daily check (ADR-0005).
+                // Issue #3: Sparkle's daily check.
                 Toggle(l10n.string("settings.general.automaticUpdates"), isOn: Binding(
                     get: { viewModel.automaticUpdateChecks },
                     set: { viewModel.setAutomaticUpdateChecks($0) }
@@ -191,14 +191,14 @@ struct GeneralSettingsTab: View {
         }
         .formStyle(.grouped)
         .onAppear {
-            // T013: Start monitoring via PermissionManager (FR-006)
+            // Start monitoring via PermissionManager
             permissionManager.startMonitoring()
             viewModel.refreshLoginItemStatus()
         }
         .onDisappear {
             permissionManager.stopMonitoring()
         }
-        // T016 [US2]: Activate window on permission status change (FR-014)
+        // Activate window on permission status change
         .onChange(of: permissionManager.microphoneStatus) { _, _ in
             NSApp.activate(ignoringOtherApps: true)
         }
@@ -219,7 +219,7 @@ struct GeneralSettingsTab: View {
     }
 }
 
-// MARK: - PromptsSettingsTab (T047, T048, T049)
+// MARK: - PromptsSettingsTab
 
 struct PromptsSettingsTab: View {
     @Bindable var viewModel: SettingsViewModel
@@ -243,7 +243,7 @@ struct PromptsSettingsTab: View {
                     Text(prompt.name)
                         .lineLimit(1)
                         .truncationMode(.tail)
-                    // T047: Lock icon for system prompts
+                    // Lock icon for system prompts
                     if prompt.isSystem {
                         Image(systemName: "lock.fill")
                             .font(.caption2)
@@ -313,7 +313,7 @@ struct PromptsSettingsTab: View {
                         .textFieldStyle(.roundedBorder)
                         .disabled(isReadOnly)
 
-                    // spec 015 (US10): n/30 counter; a longer name saved earlier must be shortened before saving
+                    // n/30 counter; a longer name saved earlier must be shortened before saving
                     if !isReadOnly {
                         HStack(spacing: 6) {
                             if viewModel.isPromptNameTooLong {
@@ -338,7 +338,7 @@ struct PromptsSettingsTab: View {
                     .border(Color.secondary.opacity(0.3))
                     .disabled(isReadOnly)
 
-                // 013 (FR-002): per-prompt toggle for first-voice-turn answering.
+                // per-prompt toggle for first-voice-turn answering.
                 answerInFirstMessageRow(isReadOnly: isReadOnly)
 
                 if !isReadOnly {
@@ -401,7 +401,7 @@ struct PromptsSettingsTab: View {
     }
 }
 
-// MARK: - AboutSettingsTab (T041, V015: License and links)
+// MARK: - AboutSettingsTab (License and links)
 
 struct AboutSettingsTab: View {
     @Environment(LocalizationManager.self) private var l10n

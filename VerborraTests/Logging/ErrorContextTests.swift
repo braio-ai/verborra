@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Verborra
 
-// MARK: - ErrorContextTests (T038)
+// MARK: - ErrorContextTests
 
 struct ErrorContextTests {
 

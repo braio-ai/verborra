@@ -4,7 +4,7 @@ import XCTest
 
 // MARK: - OverlayPresentationTests (issue #5)
 
-/// What the floating window shows: one notice per error (plan "Error map" E1–E20).
+/// What the floating window shows: one notice per error.
 final class OverlayPresentationTests: XCTestCase {
     private typealias Action = OverlayNotice.Action
 
@@ -94,7 +94,7 @@ final class OverlayPresentationTests: XCTestCase {
         }
     }
 
-    /// E20: in the chat only the Settings actions stay; everything else is OK, and E3 has no hint there.
+    /// In the chat only the Settings actions stay; everything else is OK, and the network error has no hint there.
     func testChatPhaseActions() throws {
         for row in rows {
             let notice = try XCTUnwrap(
@@ -106,7 +106,7 @@ final class OverlayPresentationTests: XCTestCase {
         }
     }
 
-    /// E1: a missing microphone permission wins over any state.
+    /// a missing microphone permission wins over any state.
     func testMissingMicrophonePermission() throws {
         for error in [nil, RecordingError.networkUnavailable] {
             let notice = try XCTUnwrap(OverlayNotice.make(error: error, microphoneGranted: false, phase: .preProcessing))
@@ -221,7 +221,7 @@ final class OverlayPresentationTests: XCTestCase {
         OverlayPrimaryAction.resolve(phase: phase, state: state, input: input, isAssistantStreaming: streaming)
     }
 
-    /// Issue #28 (A2): Done is the only primary action before processing; it works only while recording.
+    /// Issue #28: Done is the only primary action before processing; it works only while recording.
     func testPrimaryActionBeforeProcessing() {
         XCTAssertEqual(primary(.idle), .done(enabled: false))
         XCTAssertEqual(primary(.starting(attempt: 1)), .done(enabled: false))
@@ -232,7 +232,7 @@ final class OverlayPresentationTests: XCTestCase {
         XCTAssertEqual(primary(.error(.networkUnavailable)), .done(enabled: false))
     }
 
-    /// Issue #28 (A2, R6): connecting, Ready and recording are one row, so nothing swaps when recording begins.
+    /// Issue #28: connecting, Ready and recording are one row, so nothing swaps when recording begins.
     func testConnectingReadyAndRecordingShareOneRow() {
         let ready = RecordingView.rowKey(for: .ready)
         XCTAssertEqual(RecordingView.rowKey(for: .starting), ready)

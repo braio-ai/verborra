@@ -1,7 +1,7 @@
 import Testing
 @testable import Verborra
 
-// MARK: - LogLevelFilterTests (T054)
+// MARK: - LogLevelFilterTests
 
 struct LogLevelFilterTests {
 

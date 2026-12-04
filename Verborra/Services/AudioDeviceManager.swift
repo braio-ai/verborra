@@ -43,10 +43,10 @@ final class AudioDeviceManager {
     private let settings: AppSettings
     private let log = DiagnosticLogger.logger(for: .audio)
 
-    /// Unified Bluetooth profile manager (FR-031)
+    /// Unified Bluetooth profile manager
     let bluetoothProfileManager: BluetoothProfileManager
 
-    /// 200ms delay before showing spinner (FR-018)
+    /// 200ms delay before showing spinner
     private var btSpinnerDelayWork: DispatchWorkItem?
 
     // MARK: - Init
@@ -66,14 +66,14 @@ final class AudioDeviceManager {
         // Restore selection from settings
         restoreSelection()
 
-        // Install hot-plug listener (T007)
+        // Install hot-plug listener
         provider.addDeviceListChangeListener { [weak self] in
             MainActor.assumeIsolated {
                 self?.handleDeviceListChanged()
             }
         }
 
-        // Install default input device change listener (T018/FR-028)
+        // Install default input device change listener
         provider.addDefaultInputChangeListener { [weak self] in
             MainActor.assumeIsolated {
                 self?.handleDefaultInputChanged()
@@ -96,7 +96,7 @@ final class AudioDeviceManager {
 
         selectedDevice = target
         settings.selectedAudioDeviceUID = uid
-        // A hidden device chosen in Settings is shown again in the recording window (#37, R6).
+        // A hidden device chosen in Settings is shown again in the recording window (#37).
         if settings.hiddenMenuDeviceUIDs.contains(uid) { settings.hiddenMenuDeviceUIDs.remove(uid) }
 
         log.info("selectDevice", metadata: [
@@ -110,7 +110,7 @@ final class AudioDeviceManager {
         bluetoothProfileManager.cancelPreparation()
         cancelSpinnerDelay()
 
-        // If new device is Bluetooth, start unified profile preparation (FR-031)
+        // If new device is Bluetooth, start unified profile preparation
         if target.transportType.isBluetooth && !target.isSystemDefaultEntry {
             startBluetoothPreparation(for: target, context: .deviceSwitch)
         }
@@ -118,7 +118,7 @@ final class AudioDeviceManager {
     }
 
     /// Moves the stored Settings microphone to System Default and keeps the session device, so a recording in
-    /// progress goes on; the next window opens on System Default (#37, R7).
+    /// progress goes on; the next window opens on System Default (#37).
     func resetStoredDeviceToSystemDefault() {
         log.info("Stored device reset to System Default", metadata: [
             "oldDeviceName": devices.first { $0.uid == settings.selectedAudioDeviceUID }?.name ?? "none"
@@ -154,12 +154,12 @@ final class AudioDeviceManager {
         }
     }
 
-    /// Start async BT profile preparation via unified method (FR-031).
+    /// Start async BT profile preparation via unified method.
     /// Maps result to legacy callbacks for ViewModel compatibility.
     func startBluetoothPreparation(for device: AudioDevice, context: BluetoothPreparationContext) {
         bluetoothSwitchingStartTime = Date()
 
-        // FR-018: Show spinner after 200ms delay
+        // Show spinner after 200ms delay
         let spinnerWork = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {
                 self?.isBluetoothSwitching = true
@@ -237,14 +237,14 @@ final class AudioDeviceManager {
         }
     }
 
-    // MARK: - Hot-plug (T007)
+    // MARK: - Hot-plug
 
     private func handleDeviceListChanged() {
         let previousSelectedUID = selectedDevice?.uid
 
         refreshDeviceList()
 
-        // FR-008: Check if persistent default device disappeared from device list
+        // Check if persistent default device disappeared from device list
         let persistentUID = settings.selectedAudioDeviceUID
         if !persistentUID.isEmpty && devices.first(where: { $0.uid == persistentUID }) == nil {
             log.info("Persistent default device disconnected, resetting to System Default", metadata: [
@@ -275,7 +275,7 @@ final class AudioDeviceManager {
         onInputConfigurationChanged?()
     }
 
-    // MARK: - Default Input Changed (FR-028)
+    // MARK: - Default Input Changed
 
     private func handleDefaultInputChanged() {
         refreshDeviceList()

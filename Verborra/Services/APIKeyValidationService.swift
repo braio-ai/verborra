@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - APIKeyValidationServiceProtocol (T016)
+// MARK: - APIKeyValidationServiceProtocol
 
 protocol APIKeyValidationServiceProtocol {
     func validate(apiKey: String) async throws -> Bool

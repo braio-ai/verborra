@@ -4,7 +4,7 @@ import Foundation
 
 @MainActor
 final class MockAudioCaptureService: AudioCaptureServiceProtocol {
-    /// Scripted outcome of one `startRecording` call (spec 015, T046).
+    /// Scripted outcome of one `startRecording` call.
     enum StartResult {
         case success
         case failure(AudioSetupError)
@@ -40,7 +40,7 @@ final class MockAudioCaptureService: AudioCaptureServiceProtocol {
     private(set) var startAttempts: [Int] = []
     private(set) var startTimeouts: [(setup: Duration, firstBuffer: Duration)] = []
     private(set) var cancelStartCalls = 0
-    /// `bluetoothTimeout` of each start call (spec 015, T099).
+    /// `bluetoothTimeout` of each start call.
     private(set) var bluetoothTimeouts: [Duration] = []
     /// Call order: "reset", "start", "cancel" — lets tests check that capture stops before a switch starts.
     private(set) var calls: [String] = []

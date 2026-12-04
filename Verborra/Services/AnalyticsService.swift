@@ -2,7 +2,7 @@ import Foundation
 import os
 import PostHog
 
-// MARK: - Analytics (issue #31, ADR-0008, rule logging/analytics)
+// MARK: - Analytics (issue #31)
 
 /// The one entry point for usage events. The sink is set only while `AnalyticsService` runs; otherwise nothing happens.
 enum Analytics {
@@ -28,7 +28,7 @@ final class AnalyticsService {
     }
 
     static let debugFlagKey = "analyticsInDebug"
-    /// Owner answer Q3: nothing starts before the user leaves onboarding with the box ticked.
+    /// Nothing starts before the user leaves onboarding with the box ticked.
     private static let onboardingCompletedKey = "onboardingCompleted"
 
     /// Where the SDK keeps the install ID and unsent events: `Application Support/<bundle id>/<project key>`.
@@ -126,7 +126,7 @@ final class AnalyticsService {
         try? FileManager.default.removeItem(at: storageDirectory)
     }
 
-    // MARK: - Settings tracker (A10)
+    // MARK: - Settings tracker
 
     /// UserDefaults key → the fixed name sent in `setting_changed`. Values are never sent.
     static let trackedSettings: [String: String] = [
@@ -219,7 +219,7 @@ final class AnalyticsService {
         return value is NSNumber
     }
 
-    // MARK: - SDK options (A6)
+    // MARK: - SDK options
 
     nonisolated static func makeConfig(projectKey: String, host: String) -> PostHogConfig {
         let config = PostHogConfig(projectToken: projectKey, host: host)

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Verborra
 
-// MARK: - LogEntryTests (T021)
+// MARK: - LogEntryTests
 
 struct LogEntryTests {
 

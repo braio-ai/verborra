@@ -60,7 +60,7 @@ struct OverlayPalette {
     let shellBase: Color
     let shellShadow: Color
     let shellShadowNear: Color
-    /// The overlay menus (board 1.2, R19): plate, 0.5 pt edge, shadow (y 14, blur 36) and divider.
+    /// The overlay menus: plate, 0.5 pt edge, shadow (y 14, blur 36) and divider.
     let menuBase: Color
     let menuEdge: Color
     let menuShadow: Color
@@ -238,7 +238,7 @@ extension View {
 
 enum OverlayPillKind {
     case neutral
-    /// The neutral fill with secondary text: Start while a notice shows (board 2.2).
+    /// The neutral fill with secondary text: Start while a notice shows.
     case muted
     case softGreen
     case softRed
@@ -251,9 +251,9 @@ enum OverlayPillKind {
 struct OverlayPillBackground: ViewModifier {
     let kind: OverlayPillKind
     var isPressed = false
-    /// Orange text for the microphone pill when the permission is missing (E1, E2).
+    /// Orange text for the microphone pill when the permission is missing.
     var warns = false
-    /// The 0.5 pt ring of a soft pill; only the chat's bottom bar has it (board 3.2).
+    /// The 0.5 pt ring of a soft pill; only the chat's bottom bar has it.
     var ringed = false
     /// False keeps a disabled pill at full opacity: the menu pills while a recording starts or is processed.
     var dimsWhenDisabled = true
@@ -314,7 +314,7 @@ struct OverlayPillButtonStyle: ButtonStyle {
     var ringed = false
     var warns = false
     var dimsWhenDisabled = true
-    /// A menu pill keeps the pressed fill while its menu is open (board 1.2).
+    /// A menu pill keeps the pressed fill while its menu is open.
     var isOpen = false
 
     func makeBody(configuration: Configuration) -> some View {
@@ -521,7 +521,7 @@ extension View {
     }
 
     /// Mount once above the glass shell: it draws the tooltips the controls below it request; none while `hidden`
-    /// (a menu is open, board 1.2).
+    /// (a menu is open).
     func overlayTooltipLayer(hidden: Bool = false) -> some View {
         modifier(OverlayTooltipLayer(hidden: hidden))
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - SystemPromptDefinition (T039, 013-simplified)
+// MARK: - SystemPromptDefinition
 
 struct SystemPromptDefinition {
     let id: String
@@ -18,7 +18,7 @@ struct SystemPromptDefinition {
 // MARK: - Built-in Definitions
 
 extension SystemPromptDefinition {
-    /// Simplified in 013: content now asks the model ONLY to fix spelling and
+    /// Simplified: content now asks the model ONLY to fix spelling and
     /// add punctuation, without paragraph splitting or rephrasing. The prompt
     /// itself is read-only in UI (see `SystemPrompt.isReadOnly`).
     static let simpleVoiceToText = SystemPromptDefinition(
@@ -81,7 +81,7 @@ enum SystemPromptRegistry {
 // MARK: - Note
 //
 // `DoNotAnswerInstruction` and `TranslateToTargetInstruction` previously lived
-// in this file. As of the 014 refactor they belong to the system-prompt
+// in this file. Now they belong to the system-prompt
 // assembly layer and are co-located with `SystemPromptBuilder` in
 // `Verborra/Services/PromptEnhancer.swift` (file kept under that legacy name
 // for build-system reasons — the type inside is `SystemPromptBuilder`).

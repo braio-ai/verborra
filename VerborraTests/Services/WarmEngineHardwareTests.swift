@@ -3,7 +3,7 @@ import CoreAudio
 import XCTest
 @testable import Verborra
 
-// MARK: - WarmEngineHardwareTests (issue #28, A7, A8, R12)
+// MARK: - WarmEngineHardwareTests (issue #28)
 
 /// The engine built ahead on real hardware. The indicator test opens no microphone and runs by default; it skips
 /// without microphone access or a non-Bluetooth input. Tests that open the microphone run only with
@@ -57,7 +57,7 @@ final class WarmEngineHardwareTests: XCTestCase {
         return transport
     }
 
-    /// A8: building ahead leaves the input stopped, so the orange indicator stays off.
+    /// Building ahead leaves the input stopped, so the orange indicator stays off.
     func testBuiltAheadEngineLeavesTheInputStopped() async throws {
         let (device, requested) = try usableInput()
         guard !CoreAudioQuery.isRunningSomewhere(device), !CoreAudioQuery.isThisProcessRunningInput() else {
@@ -72,7 +72,7 @@ final class WarmEngineHardwareTests: XCTestCase {
         XCTAssertFalse(CoreAudioQuery.isThisProcessRunningInput())
     }
 
-    /// A7: a matching start records on the engine built ahead and creates none.
+    /// a matching start records on the engine built ahead and creates none.
     func testWarmStartUsesTheBuiltAheadEngine() async throws {
         try XCTSkipUnless(hardwareEnabled, "set TEST_RUNNER_VERBORRA_AUDIO_HARDWARE=1")
         let requested = try usableInput().requested
@@ -94,7 +94,7 @@ final class WarmEngineHardwareTests: XCTestCase {
         XCTAssertLessThanOrEqual(median, 200, "median installTap + prepare + start: \(Int(median)) ms")
     }
 
-    /// A9: a start records on its trigger engine when the rates match after the trigger ran. The trigger path is
+    /// a start records on its trigger engine when the rates match after the trigger ran. The trigger path is
     /// the same for any input, so it runs on a non-Bluetooth one and never switches a headset's profile.
     func testTriggerEngineRecords() async throws {
         try XCTSkipUnless(hardwareEnabled, "set TEST_RUNNER_VERBORRA_AUDIO_HARDWARE=1")

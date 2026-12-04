@@ -1,9 +1,9 @@
 #!/bin/bash
-# Builds, signs and publishes a Verborra release from the owner's Mac (ADR-0005, rule process/releases).
+# Builds, signs and publishes a Verborra release from the owner's Mac.
 # Usage: scripts/release <version>   <n>.<n>.<n> with an optional -suffix; a suffixed version is a prerelease.
 # Needs: the Apple Development certificate of team G292C8CN3X, the Sparkle EdDSA private key in the login
 # Keychain, `gh` signed in, and sentry-cli with the Sentry auth token for the dSYM upload. Every check
-# runs before the tag and the upload. An env SENTRY_DSN overrides the DSN in project.yml (ADR-0007).
+# runs before the tag and the upload. An env SENTRY_DSN overrides the DSN in project.yml.
 # Stops before the build when CHANGELOG.md has no section for the version (scripts/release-notes); that section
 # becomes the release notes in the appcast, shown in the Sparkle update alert.
 set -euo pipefail

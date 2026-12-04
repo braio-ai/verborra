@@ -3,7 +3,7 @@ import os
 import Testing
 @testable import Verborra
 
-// MARK: - DiagnosticLoggerTests (T022)
+// MARK: - DiagnosticLoggerTests
 
 struct DiagnosticLoggerTests {
 
@@ -46,7 +46,7 @@ struct DiagnosticLoggerTests {
     }
 }
 
-// MARK: - WARN + thread-safe filtering (spec 015, T007)
+// MARK: - WARN + thread-safe filtering
 
 /// Shared global state (filter snapshot, providers, test sink) — run serially.
 @Suite(.serialized)

@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Verborra
 
-// MARK: - StoreFailureLogTests (issue #30, A15)
+// MARK: - StoreFailureLogTests (issue #30)
 
 @MainActor
 final class StoreFailureLogTests: XCTestCase {

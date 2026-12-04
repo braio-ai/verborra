@@ -2,7 +2,7 @@ import AppKit
 import AVFoundation
 import Foundation
 
-// MARK: - SettingsViewModel (T036, T050)
+// MARK: - SettingsViewModel
 
 @MainActor
 @Observable
@@ -15,7 +15,7 @@ final class SettingsViewModel {
     var isValidating = false
     var validationResult: Bool?
 
-    // T015 [US2]: Use PermissionManager instead of local state (FR-015)
+    // Use PermissionManager instead of local state
     var isAccessibilityGranted: Bool {
         PermissionManager.shared.accessibilityStatus == .granted
     }
@@ -25,7 +25,7 @@ final class SettingsViewModel {
 
     // Prompt editing
     var selectedPromptID: UUID?
-    /// Clamped to 30 characters while typing or pasting (spec 015, US10, research R32). Names loaded
+    /// Clamped to 30 characters while typing or pasting. Names loaded
     /// from the store bypass the clamp, so a longer name saved before the limit is shown as is.
     var editingPromptName: String = "" {
         didSet {
@@ -38,7 +38,7 @@ final class SettingsViewModel {
     /// The name is over the limit (only possible for prompts saved before it existed); Save is blocked.
     var isPromptNameTooLong: Bool { editingPromptName.count > SystemPrompt.maxNameLength }
     var editingPromptContent: String = ""
-    /// 013: Toggle state for the active prompt's `answerQuestionsInFirstMessage`.
+    /// Toggle state for the active prompt's `answerQuestionsInFirstMessage`.
     /// Mirrors the persisted value while the user is editing; saved via `saveCurrentPrompt()`.
     var editingAnswerInFirstMessage: Bool = false
 
@@ -142,7 +142,7 @@ final class SettingsViewModel {
         apiKeyInput.hasPrefix("sk-") && apiKeyInput.count > 20
     }
 
-    // MARK: - Prompts (T050)
+    // MARK: - Prompts
 
     private func loadPromptName(_ name: String) {
         isLoadingPromptName = true
@@ -174,7 +174,7 @@ final class SettingsViewModel {
         // them — handled via `persistAnswerInFirstMessage()` (auto-saved on change
         // from the UI, since the read-only branch hides the Save button).
         guard !prompt.isReadOnly else { return }
-        guard !isPromptNameTooLong else { return }  // FR-060
+        guard !isPromptNameTooLong else { return }
 
         prompt.name = editingPromptName
         prompt.content = editingPromptContent
@@ -216,7 +216,7 @@ final class SettingsViewModel {
 
     // MARK: - System
 
-    // spec 015 (US1): launch at login goes through LoginItemService; the toggle shows the real system state.
+    // Launch at login goes through LoginItemService; the toggle shows the real system state.
     var loginItemStatus: LoginItemStatus { loginItemService.status }
     var loginItemError: String? { loginItemService.lastError }
     var isRunningFromApplications: Bool { loginItemService.isRunningFromApplications }

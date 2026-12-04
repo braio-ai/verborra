@@ -4,13 +4,13 @@ import Foundation
 
 /// Carries settings and the API key over from the old bundle ID once.
 /// Settings are copied at launch before anything reads them; the API key moves on the first key read,
-/// because reading a Keychain item another signature created can show a system prompt (ADR-0004).
+/// because reading a Keychain item another signature created can show a system prompt.
 enum LegacyBundleIDMigrator {
     static let legacyBundleID = "com.apeek.Verborra"
     static let defaultsFlagKey = "migratedFromLegacyBundleID"
     static let apiKeyFlagKey = "migratedLegacyAPIKey"
 
-    /// Not copied: under the new bundle ID macOS has never asked for Accessibility (R4).
+    /// Not copied: under the new bundle ID macOS has never asked for Accessibility.
     private static let excludedKeys: Set<String> = ["hasPromptedAccessibility", defaultsFlagKey, apiKeyFlagKey]
 
     enum DefaultsOutcome: Equatable {
@@ -40,7 +40,7 @@ enum LegacyBundleIDMigrator {
         return .copied(count)
     }
 
-    /// Moves the API key from the legacy Keychain service on the first key read (R2).
+    /// Moves the API key from the legacy Keychain service on the first key read.
     /// Returns the legacy key, or nil when there is none or it cannot be read.
     /// The old item is deleted only after the save under the new service succeeded.
     static func migrateAPIKey(

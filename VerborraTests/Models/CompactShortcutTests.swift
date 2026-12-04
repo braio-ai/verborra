@@ -36,7 +36,7 @@ struct CompactShortcutTests {
         defaults.set(try? JSONEncoder().encode(shortcut), forKey: GlobalShortcutStore.storageKey)
     }
 
-    // MARK: - Store and defaults (A1, R11)
+    // MARK: - Store and defaults
 
     @Test func compactStoreDefaultsToOptionSpace() {
         let store = compactStore(isolatedDefaults())
@@ -115,7 +115,7 @@ struct CompactShortcutTests {
         #expect(compactStore(defaults).active == before)
     }
 
-    // MARK: - Validation (A3)
+    // MARK: - Validation
 
     @Test func shortcutOfTheOtherWindowIsRejected() {
         let validator = stubValidator()
@@ -137,7 +137,7 @@ struct CompactShortcutTests {
         #expect(main.shortcut != optionSpace)
     }
 
-    // MARK: - Registration (A1, A3)
+    // MARK: - Registration
 
     @Test func shortcutEqualToTheOtherIsNotRegistered() {
         #expect(GlobalHotkeyService.shouldRegister(optionSpace, other: optionSpace) == false)
@@ -155,7 +155,7 @@ struct CompactShortcutTests {
         #expect(GlobalHotkeyService.shouldRegister(optionSpace, other: nil))
     }
 
-    // MARK: - Settings row (A2)
+    // MARK: - Settings row
 
     @Test func recorderShowsNotSetWhenCleared() {
         let notSet = LocalizationManager.shared.string("shortcut.recorder.none")

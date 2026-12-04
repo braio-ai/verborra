@@ -23,7 +23,7 @@ struct CompletionStep: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            // spec 015 (FR-028): includes 🌐︎ for Fn shortcuts
+            // Includes 🌐︎ for Fn shortcuts
             ShortcutText(text: ShortcutFormatter.string(GlobalShortcutStore.shared.current), size: 17, weight: .semibold)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -60,7 +60,7 @@ struct CompletionStep: View {
             }
             .padding(.top, 4)
 
-            // spec 015 (FR-005): asked once, applied when the user finishes onboarding
+            // Asked once, applied when the user finishes onboarding
             if viewModel.asksLaunchAtLogin || viewModel.asksErrorReporting || viewModel.asksAnalytics {
                 VStack(alignment: .leading, spacing: 4) {
                     if viewModel.asksLaunchAtLogin {

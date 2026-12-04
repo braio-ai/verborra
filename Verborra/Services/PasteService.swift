@@ -23,7 +23,7 @@ final class PasteService: PasteServiceProtocol {
     // MARK: - Markdown Operations
 
     func pasteText(_ text: String) async throws {
-        // FR-054: Copy to clipboard as fallback before attempting paste
+        // Copy to clipboard as fallback before attempting paste
         copyToClipboard(text)
         try await performPaste(text)
     }
@@ -43,7 +43,7 @@ final class PasteService: PasteServiceProtocol {
 
     func pastePlainText(_ markdownText: String) async throws {
         let plainText = MarkdownStripper.stripMarkdown(markdownText)
-        // FR-054: Copy to clipboard as fallback before attempting paste
+        // Copy to clipboard as fallback before attempting paste
         copyToClipboard(plainText)
         try await performPaste(plainText)
     }
@@ -68,7 +68,7 @@ final class PasteService: PasteServiceProtocol {
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
 
-        // FR-060—FR-062: Use targetPID from TargetAppTracker
+        // Use targetPID from TargetAppTracker
         let targetPID = targetPIDProvider()
 
         guard targetPID > 0, NSRunningApplication(processIdentifier: targetPID) != nil else {

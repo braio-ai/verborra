@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - StartKind (spec 015, US9)
+// MARK: - StartKind
 
 /// Why the recording is starting: a fresh start, or a microphone switch during recording.
 enum StartKind: Equatable {
@@ -14,7 +14,7 @@ enum StartKind: Equatable {
 
 enum RecordingState: Equatable {
     case idle
-    /// spec 015 (US2): microphone start in progress; `attempt` is 1 or 2 (one automatic retry).
+    /// Microphone start in progress; `attempt` is 1 or 2 (one automatic retry).
     case starting(attempt: Int)
     case recording(duration: TimeInterval, remaining: TimeInterval)
     case transcribing
@@ -42,9 +42,9 @@ enum RecordingError: Equatable {
     case deviceFormatChanged(String?)
     case deviceNotResponding
     case deviceUnavailable
-    /// spec 015 (US2, US9): both start attempts failed; retryable. `deviceName` is the microphone's display name.
+    /// Both start attempts failed; retryable. `deviceName` is the microphone's display name.
     case recordingStartFailed(StartFailureReason, deviceName: String)
-    /// spec 015 (FR-040): OpenAI rejected the selected model for this account. Not retried, no fallback model.
+    /// OpenAI rejected the selected model for this account. Not retried, no fallback model.
     case modelUnavailable(modelName: String, kind: ModelKind)
 }
 
@@ -62,7 +62,7 @@ enum ModelKind: Equatable {
     case text
 }
 
-// MARK: - Model availability (spec 015, T087)
+// MARK: - Model availability
 
 extension RecordingError {
     /// `true` when OpenAI says the model doesn't exist or isn't available to this account:
@@ -95,9 +95,9 @@ extension RecordingError {
     }
 }
 
-// MARK: - StartFailureReason (spec 015, T044)
+// MARK: - StartFailureReason
 
-/// Why the microphone didn't start (contracts/recording-start.md).
+/// Why the microphone didn't start.
 enum StartFailureReason: Equatable {
     case timeout(step: String)
     case formatMismatch(node: Double, hardware: Double)

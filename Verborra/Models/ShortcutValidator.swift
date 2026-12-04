@@ -1,7 +1,7 @@
 import Carbon.HIToolbox
 import Foundation
 
-// MARK: - ShortcutRejection (spec 015, T071)
+// MARK: - ShortcutRejection
 
 enum ShortcutRejection: String, Equatable {
     case modifierRequired
@@ -23,7 +23,7 @@ enum ShortcutValidationResult: Equatable {
 
 // MARK: - ShortcutValidator
 
-/// Checks a candidate global shortcut; the first matching rule wins (contracts/global-shortcut.md).
+/// Checks a candidate global shortcut; the first matching rule wins.
 struct ShortcutValidator {
     typealias SymbolicHotKey = (keyCode: UInt16, modifiers: ShortcutModifiers)
 

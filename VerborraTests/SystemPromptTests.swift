@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - T057: SystemPrompt Codable Tests
+// MARK: - SystemPrompt Codable Tests
 
 final class SystemPromptCodableTests: XCTestCase {
 
@@ -74,7 +74,7 @@ final class SystemPromptCodableTests: XCTestCase {
     }
 }
 
-// MARK: - T058: SystemPromptRegistry Tests
+// MARK: - SystemPromptRegistry Tests
 
 final class SystemPromptRegistryTests: XCTestCase {
 
@@ -86,7 +86,7 @@ final class SystemPromptRegistryTests: XCTestCase {
         XCTAssertFalse(def.content(for: .ru).isEmpty)
     }
 
-    /// 013: every supported language ships its own translation, so distinct languages
+    /// Every supported language ships its own translation, so distinct languages
     /// must produce distinct names. The English fallback still triggers when a NEW
     /// language is added without translations (covered indirectly by the registry tests).
     func testSimpleVoiceToText_allSupportedLanguagesHaveDistinctTranslations() {
@@ -111,11 +111,11 @@ final class SystemPromptRegistryTests: XCTestCase {
     }
 }
 
-// MARK: - T005 (013): answerQuestionsInFirstMessage Codable / default / isReadOnly
+// MARK: - answerQuestionsInFirstMessage Codable / default / isReadOnly
 
 final class SystemPromptAnswerQuestionsTests: XCTestCase {
 
-    /// FR-010: a v2 JSON without the new field decodes with `false` default.
+    /// a v2 JSON without the new field decodes with `false` default.
     func testDecode_v2WithoutField_defaultsToFalse() throws {
         let json = """
         {
@@ -128,10 +128,10 @@ final class SystemPromptAnswerQuestionsTests: XCTestCase {
         """
         let data = json.data(using: .utf8)!
         let prompt = try JSONDecoder().decode(SystemPrompt.self, from: data)
-        XCTAssertFalse(prompt.answerQuestionsInFirstMessage, "Missing field MUST decode to false (013-FR-010)")
+        XCTAssertFalse(prompt.answerQuestionsInFirstMessage, "Missing field MUST decode to false")
     }
 
-    /// FR-001: new field round-trips through encode/decode.
+    /// New field round-trips through encode/decode.
     func testRoundTrip_preservesAnswerQuestionsInFirstMessage() throws {
         let original = SystemPrompt(
             name: "Test",
@@ -146,10 +146,10 @@ final class SystemPromptAnswerQuestionsTests: XCTestCase {
         XCTAssertTrue(decoded.answerQuestionsInFirstMessage)
     }
 
-    /// FR-011: factory defaults the new field to false.
+    /// Factory defaults the new field to false.
     func testMakeDefault_defaultsAnswerToFalse() {
         let p = SystemPrompt.makeDefault()
-        XCTAssertFalse(p.answerQuestionsInFirstMessage, "Default for new prompts must be false (013-FR-011/FR-012)")
+        XCTAssertFalse(p.answerQuestionsInFirstMessage, "Default for new prompts must be false")
     }
 
     /// FR-009b: only the simple-voice-to-text built-in is read-only.
@@ -174,7 +174,7 @@ final class SystemPromptAnswerQuestionsTests: XCTestCase {
         XCTAssertTrue(svtt.isReadOnly)
     }
 
-    /// SC-005: simplified content in all 10 locales — no paragraph wording.
+    /// Simplified content in all 10 locales — no paragraph wording.
     func testSimplifiedContent_noParagraphWording() {
         let def = SystemPromptDefinition.simpleVoiceToText
         // Substrings the OLD prompt contained but the simplified one must NOT contain.
@@ -193,7 +193,7 @@ final class SystemPromptAnswerQuestionsTests: XCTestCase {
     }
 }
 
-// MARK: - DoNotAnswerInstruction (013, simplified in 014)
+// MARK: - DoNotAnswerInstruction
 
 final class DoNotAnswerInstructionTests: XCTestCase {
     func testText_isNonEmpty() {

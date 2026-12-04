@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - VocabularyEditorDrawer (012-vocabularies)
+// MARK: - VocabularyEditorDrawer
 
 /// Side drawer for creating and editing a vocabulary entry.
 /// - Create mode: empty fields, the Add button

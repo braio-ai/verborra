@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - LogLevel
 
-/// The app's logging mode (FR-001).
+/// The app's logging mode.
 /// OFF: disabled, ERROR: errors only, INFO: errors + key events, DEBUG: everything.
 enum LogLevel: Int, Codable, CaseIterable, Comparable, Sendable {
     case off = 0

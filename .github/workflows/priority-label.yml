@@ -1,0 +1,33 @@
+name: Priority label
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            // Issue forms render the Priority dropdown as "### Priority\n\nP1 — ...".
+            // Only the first match counts, so a pasted heading further down cannot override it.
+            const priority = (body) => ((body || "").match(/^### Priority\s+(P[0-3])\b/m) || [])[1];
+            const wanted = priority(context.payload.issue.body);
+            if (!wanted) return;
+            // An edit counts only when it changes the Priority field: otherwise fixing a typo
+            // in the text would undo a label that someone changed by hand.
+            const before = context.payload.changes?.body?.from;
+            if (context.payload.action === "edited" && (before === undefined || priority(before) === wanted)) return;
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.issue.number;
+            const current = context.payload.issue.labels.map((l) => l.name).filter((n) => /^P[0-3]$/.test(n));
+            for (const name of current) {
+              if (name !== wanted) await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
+            }
+            await github.rest.issues.addLabels({ owner, repo, issue_number, labels: [wanted] });

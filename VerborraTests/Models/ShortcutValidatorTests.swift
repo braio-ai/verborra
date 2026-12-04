@@ -2,7 +2,7 @@ import Carbon.HIToolbox
 import Testing
 @testable import Verborra
 
-// MARK: - ShortcutValidatorTests (spec 015, T069)
+// MARK: - ShortcutValidatorTests
 
 struct ShortcutValidatorTests {
 

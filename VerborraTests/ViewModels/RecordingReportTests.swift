@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Verborra
 
-// MARK: - RecordingReportTests (issue #30, A14, A17)
+// MARK: - RecordingReportTests (issue #30)
 
 @MainActor
 final class RecordingReportTests: XCTestCase {
@@ -55,7 +55,7 @@ final class RecordingReportTests: XCTestCase {
         }
     }
 
-    // MARK: reportCode (A14)
+    // MARK: reportCode
 
     func testEveryRecordingError_hasACaseNameReportCode() {
         let cases: [(RecordingError, String)] = [
@@ -85,7 +85,7 @@ final class RecordingReportTests: XCTestCase {
         }
     }
 
-    // MARK: Recording error shown (A14)
+    // MARK: Recording error shown
 
     func testErrorState_logsOneErrorWithCodeAndStage() {
         viewModel.state = .transcribing
@@ -100,7 +100,7 @@ final class RecordingReportTests: XCTestCase {
         XCTAssertEqual(shown.first?.error?.parameters?["mode"], "full")
     }
 
-    // MARK: Microphone type (A17)
+    // MARK: Microphone type
 
     func testDeviceReportValues() {
         XCTAssertEqual(Self.airPods.reportFamily, "airpods")

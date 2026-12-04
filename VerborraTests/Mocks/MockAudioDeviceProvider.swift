@@ -101,7 +101,7 @@ final class MockAudioDeviceProvider: AudioDeviceProviding, @unchecked Sendable {
         sampleRateChangeHandler?(newRate)
     }
 
-    /// Simulate a stream configuration change event (FR-037).
+    /// Simulate a stream configuration change event.
     func simulateStreamConfigChange() {
         streamConfigChangeHandler?()
     }

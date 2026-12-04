@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - PermissionManagerTests (T031)
+// MARK: - PermissionManagerTests
 
 final class PermissionManagerTests: XCTestCase {
 
@@ -123,9 +123,9 @@ final class PermissionManagerTests: XCTestCase {
         manager.stopMonitoring()
     }
 
-    // MARK: - T038: US2a Three-Branch Logic Tests
+    // MARK: - US2a Three-Branch Logic Tests
 
-    /// T038: Verify microphone status has all four expected values (FR-020)
+    /// Verify microphone status has all four expected values
     func testMicrophoneStatusFourStates() {
         let allStatuses: [PermissionStatus] = [.notDetermined, .granted, .denied, .restricted]
         XCTAssertEqual(allStatuses.count, 4)
@@ -133,7 +133,7 @@ final class PermissionManagerTests: XCTestCase {
         XCTAssertEqual(Set(allStatuses.map(\.rawValue)).count, 4)
     }
 
-    /// T038: Verify mock tracks requestMicrophoneAccess calls for .denied scenario
+    /// Verify mock tracks requestMicrophoneAccess calls for .denied scenario
     func testMockRequestMicrophoneAccessDeniedTracking() {
         let mock = MockPermissionManager()
         mock.microphoneStatus = .denied
@@ -147,7 +147,7 @@ final class PermissionManagerTests: XCTestCase {
         XCTAssertEqual(mock.requestMicrophoneAccessCallCount, 2)
     }
 
-    /// T038: Verify mock tracks requestMicrophoneAccess calls for .restricted scenario
+    /// Verify mock tracks requestMicrophoneAccess calls for .restricted scenario
     func testMockRequestMicrophoneAccessRestrictedTracking() {
         let mock = MockPermissionManager()
         mock.microphoneStatus = .restricted
@@ -156,7 +156,7 @@ final class PermissionManagerTests: XCTestCase {
         XCTAssertEqual(mock.requestMicrophoneAccessCallCount, 1)
     }
 
-    /// T038: Verify PermissionManager initial status matches AVCaptureDevice
+    /// Verify PermissionManager initial status matches AVCaptureDevice
     func testPermissionManagerInitialMicrophoneStatus() {
         let manager = PermissionManager.shared
         // After init, microphoneStatus should be one of the valid 4 states
@@ -165,7 +165,7 @@ final class PermissionManagerTests: XCTestCase {
                       "microphoneStatus should be one of: notDetermined, granted, denied, restricted")
     }
 
-    /// T038: Verify PermissionManager does not allow concurrent requests (isRequestInProgress)
+    /// Verify PermissionManager does not allow concurrent requests (isRequestInProgress)
     func testRequestInProgressGuard() {
         let manager = PermissionManager(forTesting: true)
         // This test verifies that calling requestMicrophoneAccess doesn't crash

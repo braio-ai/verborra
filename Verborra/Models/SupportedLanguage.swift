@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - SupportedLanguage (T011)
+// MARK: - SupportedLanguage
 
 enum SupportedLanguage: String, Codable, CaseIterable {
     case en, ru, es, fr, de, pt, zh, ja, ko, it

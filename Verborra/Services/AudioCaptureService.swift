@@ -5,21 +5,21 @@ import Foundation
 
 // MARK: - DeviceErrorReason
 
-/// Reason of an audio device error (FR-012, FR-014).
+/// Reason of an audio device error.
 enum DeviceErrorReason: Sendable {
-    /// The device was disconnected (FR-012). Message: "Device disconnected"
+    /// The device was disconnected. Message: "Device disconnected"
     case disconnected
-    /// The device changed its audio format (FR-014). Message: "Audio device changed format"
+    /// The device changed its audio format. Message: "Audio device changed format"
     case formatChanged
 }
 
-// MARK: - StartTimeouts (spec 015, research R7/R31)
+// MARK: - StartTimeouts
 
 /// Time limits for one start attempt.
 struct StartTimeouts: Equatable, Sendable {
     /// Engine setup on the host queue.
     var setup: Duration = .milliseconds(1800)
-    /// Reserved in the 5 s budget maths; nothing waits on it since issue #28 (R9).
+    /// Reserved in the 5 s budget maths; nothing waits on it since issue #28.
     var firstBuffer: Duration = .milliseconds(600)
     /// Bluetooth trigger plus the wait for the headset's rate to settle.
     var bluetooth: Duration = .seconds(5)
@@ -44,12 +44,12 @@ protocol AudioCaptureServiceProtocol: AnyObject {
     var onAutoStop: (@Sendable @MainActor () -> Void)? { get set }
     var onDeviceError: (@Sendable @MainActor (_ deviceName: String?, _ reason: DeviceErrorReason) -> Void)? { get set }
     var audioSaveSettings: (enabled: Bool, folderBookmark: Data?)? { get set }
-    /// Milliseconds the last attempt spent on the Bluetooth mode switch (0 if none). For event E13.
+    /// Milliseconds the last attempt spent on the Bluetooth mode switch (0 if none).
     var lastBluetoothSwitchMs: Double { get }
     /// Uptime (`CLOCK_UPTIME_RAW`, ns) of the first buffer of the current start; nil until it arrives.
     var firstBufferUptimeNs: UInt64? { get }
     var lastStart: StartInfo { get }
-    /// One start attempt (spec 015): no retries, never changes the device. Throws `AudioSetupError`
+    /// One start attempt: no retries, never changes the device. Throws `AudioSetupError`
     /// for engine failures, `RecordingError` for permission problems.
     func startRecording(
         deviceID: String?,
@@ -64,7 +64,7 @@ protocol AudioCaptureServiceProtocol: AnyObject {
     func resetRecording()
     func updateLevelsFromAtomic()
     func availableInputDevices() -> [(id: String, name: String)]
-    /// Issue #28 (ADR-0006): the Settings microphone to build the next engine for, ahead of the shortcut
+    /// Issue #28: the Settings microphone to build the next engine for, ahead of the shortcut
     /// (nil = system default). Builds now when idle, and again after every recording, cancel and failed start.
     func prewarm(deviceID: String?)
 }
@@ -91,11 +91,11 @@ extension AudioCaptureServiceProtocol {
 @MainActor
 @Observable
 final class AudioCaptureService: AudioCaptureServiceProtocol {
-    /// spec 015 (US2): every engine call during start/stop runs on the host's queue.
+    /// Every engine call during start/stop runs on the host's queue.
     private var host: any AudioEngineHosting
     @ObservationIgnored private let hostFactory: @MainActor () -> any AudioEngineHosting
     @ObservationIgnored private let microphoneStatus: @MainActor () -> PermissionStatus
-    /// Set when a call on the current host timed out; only then is the host abandoned (research R31).
+    /// Set when a call on the current host timed out; only then is the host abandoned.
     private nonisolated let hostTimedOut = ManagedAtomic<Bool>(false)
     /// Bumped on every attempt and on cancel; late results from older generations are ignored.
     private var generation: UInt64 = 0
@@ -138,13 +138,13 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     private var drainLogCounter: Int = 0
     private static let drainLogInterval: Int = 50
 
-    // MARK: - Audio File Writer (T032)
+    // MARK: - Audio File Writer
 
     private let audioFileWriter = AudioFileWriter()
     private var isSecurityScopedAccessActive = false
     private var securityScopedURL: URL?
 
-    // MARK: - Lock-free concurrency primitives (T002, T007)
+    // MARK: - Lock-free concurrency primitives
 
     private nonisolated let ringBuffer = SPSCRingBuffer<AVAudioPCMBuffer>(capacity: 256)
     private var accumulatedBuffers: [AVAudioPCMBuffer] = []
@@ -156,7 +156,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     private nonisolated let _droppedBuffers = ManagedAtomic<Int>(0)
     private nonisolated let _maxDurationBits = ManagedAtomic<UInt64>(0)
 
-    // MARK: - Logging (T024-T030)
+    // MARK: - Logging
 
     private let logAudio = DiagnosticLogger.logger(for: .audio)
     private let logEngine = DiagnosticLogger.logger(for: .engine)
@@ -190,10 +190,10 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         self.host = hostFactory()
     }
 
-    // MARK: - Host lifecycle (spec 015, US9, research R31)
+    // MARK: - Host lifecycle
 
     /// Before each start: a healthy host is reused, so the teardown queued here (or by `resetRecording`)
-    /// runs before the next start on the same serial queue and stop/start never overlap (FR-050).
+    /// runs before the next start on the same serial queue and stop/start never overlap.
     /// A host whose call timed out is abandoned and replaced.
     func prepareHostForStart() {
         if !replaceHostIfTimedOut() {
@@ -224,7 +224,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         return AudioDeviceID(deviceID).flatMap(resolver) ?? deviceID
     }
 
-    // MARK: - Recording Operations (T010, T011, T012; spec 015 T051)
+    // MARK: - Recording Operations
 
     func startRecording(
         deviceID: String?,
@@ -233,7 +233,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         attempt: Int,
         timeouts: StartTimeouts
     ) async throws {
-        // FR-010: Ignore duplicate calls
+        // Ignore duplicate calls
         guard !_isRecording.load(ordering: .acquiring) else {
             logAudio.info("Duplicate startRecording ignored")
             return
@@ -274,7 +274,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             break
         }
 
-        // Reuse a healthy host; replace one whose call timed out (contracts/recording-start.md)
+        // Reuse a healthy host; replace one whose call timed out
         prepareHostForStart()
 
         generation &+= 1
@@ -325,7 +325,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             installDeviceFormatListener(deviceID: result.resolvedDevice)
             startFileWritingIfNeeded(deviceName: currentDeviceName ?? "System Default", format: result.nodeFormat)
 
-            // FR-010: Mark as recording after engine started. Issue #28 (A6): no wait for the first buffer;
+            // Mark as recording after engine started. Issue #28: no wait for the first buffer;
             // an engine that stops before it is caught by `updateLevelsFromAtomic` as a device error.
             _isRecording.store(true, ordering: .releasing)
 
@@ -400,7 +400,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         rebuildWarmEngine()
     }
 
-    // MARK: - Private: start helpers (spec 015)
+    // MARK: - Private: start helpers
 
     private func checkGeneration(_ gen: UInt64) throws {
         guard activeGeneration.load(ordering: .acquiring) == gen, !Task.isCancelled else {
@@ -425,7 +425,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         })
     }
 
-    /// Trigger engine + wait for the headset's rate to settle, both within `timeout` (research R31, FR-049).
+    /// Trigger engine + wait for the headset's rate to settle, both within `timeout`.
     private func runBluetoothSwitch(deviceID: AudioDeviceID?, generation gen: UInt64, timeout: Duration) async throws {
         let host = self.host
         let timedOut = hostTimedOut
@@ -456,7 +456,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     }
 
     private func logRecordingOnDevice(timings: AudioSetupTimings) {
-        // FR-012: Log device ID, name, and sample rate at recording start
+        // Log device ID, name, and sample rate at recording start
         logAudio.info("Recording on device", metadata: [
             "deviceName": currentDeviceName ?? "System Default",
             "deviceID": currentDeviceIDForRecording ?? "default",
@@ -464,7 +464,6 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         ])
     }
 
-    /// Event E1 (contracts/diagnostic-events.md).
     private func logSetupTimings(_ timings: AudioSetupTimings, attempt: Int, generation gen: UInt64, outcome: String) {
         func ms(_ value: Double) -> String { String(format: "%.1f", value) }
         logEngine.info("Audio setup timings", metadata: [
@@ -496,7 +495,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     }
 
     func stopRecording() async throws -> Data {
-        // FR-010: throw if not recording
+        // Throw if not recording
         guard _isRecording.load(ordering: .acquiring) else {
             throw RecordingError.notRecording
         }
@@ -516,7 +515,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         audioLevel = 0
         rebuildWarmEngine()
 
-        // T011: Combine accumulated + remaining from ring buffer
+        // Combine accumulated + remaining from ring buffer
         let remaining = ringBuffer.readAll()
         let buffers = accumulatedBuffers + remaining
         accumulatedBuffers.removeAll()
@@ -539,7 +538,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     }
 
     func resetRecording() {
-        // FR-010: Ignore if not recording
+        // Ignore if not recording
         guard _isRecording.load(ordering: .acquiring) else {
             logAudio.info("Reset ignored — not recording")
             return
@@ -565,7 +564,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         rebuildWarmEngine()
     }
 
-    // MARK: - updateLevelsFromAtomic (T013, T013a, T013b)
+    // MARK: - updateLevelsFromAtomic
 
     func updateLevelsFromAtomic() {
         // Read atomic audio level
@@ -576,13 +575,13 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         let durationBits = _atomicDuration.load(ordering: .relaxed)
         currentDuration = TimeInterval(bitPattern: durationBits)
 
-        // Drain ring buffer into accumulatedBuffers (FR-002)
+        // Drain ring buffer into accumulatedBuffers
         let drained = ringBuffer.readAll()
         if !drained.isEmpty {
             accumulatedBuffers.append(contentsOf: drained)
         }
 
-        // T035: Log ring buffer stats at drain time (FR-023) — throttled
+        // Log ring buffer stats at drain time — throttled
         let dropped = _droppedBuffers.load(ordering: .relaxed)
         if !drained.isEmpty {
             drainLogCounter += 1
@@ -605,7 +604,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
         guard _isRecording.load(ordering: .acquiring) else { return }
 
-        // T013a: Silent device detection (FR-013)
+        // Silent device detection
         let zeroCount = _consecutiveZeroBuffers.load(ordering: .relaxed)
         // Approximate: at 48kHz with 4096 buffer ≈ 85ms per buffer, 10s ≈ 117 buffers
         // Conservative threshold: 100 consecutive zero buffers ≈ 8.5s at 48kHz
@@ -619,7 +618,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             return
         }
 
-        // T013b: Device error detection (engine stopped unexpectedly)
+        // Device error detection (engine stopped unexpectedly)
         if !isRestartingAfterFormatChange && !host.isEngineRunning {
             _isRecording.store(false, ordering: .releasing)
             let name = currentDeviceName
@@ -631,7 +630,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         }
     }
 
-    // MARK: - Engine built ahead (issue #28, ADR-0006)
+    // MARK: - Engine built ahead (issue #28)
 
     func prewarm(deviceID: String?) {
         warmDeviceID = .some(deviceID)
@@ -757,7 +756,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         logBluetooth.info(event, metadata: metadata)
     }
 
-    // MARK: - Private: nonisolated audio handler (T008)
+    // MARK: - Private: nonisolated audio handler
 
     /// Audio tap callback — executes on real-time audio thread.
     /// Only lock-free operations allowed.
@@ -780,7 +779,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         rms = sqrt(rms / Float(max(frameLength, 1)))
         let level = min(rms * 5, 1.0)
 
-        // Atomic store for audioLevel (R-003)
+        // Atomic store for audioLevel
         _atomicAudioLevel.store(level.bitPattern, ordering: .relaxed)
 
         // Calculate and store duration atomically
@@ -791,17 +790,17 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         let newDuration = currentDur + bufferDuration
         _atomicDuration.store(newDuration.bitPattern, ordering: .relaxed)
 
-        // Write to ring buffer (FR-002)
+        // Write to ring buffer
         if !ringBuffer.write(buffer) {
             _ = _droppedBuffers.wrappingIncrementThenLoad(ordering: .relaxed)
         }
 
-        // Write to disk file if enabled (T032)
+        // Write to disk file if enabled
         if audioFileWriter.isWriting {
             try? audioFileWriter.write(buffer: buffer)
         }
 
-        // Zero buffer detection (FR-013, R-008)
+        // Zero buffer detection
         var maxAmplitude: Float = 0
         vDSP_maxmgv(channelData, 1, &maxAmplitude, vDSP_Length(frameLength))
         if maxAmplitude == 0.0 {
@@ -870,7 +869,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: initialCheck)
 
-            // Overall timeout: what is left of the Bluetooth budget (FR-014, FR-049)
+            // Overall timeout: what is left of the Bluetooth budget
             let timeout = DispatchWorkItem { [weak self] in
                 guard let self, let cont = self.btStabilizationContinuation else { return }
                 self.cleanupBTStabilization()
@@ -1043,7 +1042,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
                 try self.checkGeneration(gen)
                 self.lastKnownSampleRate = result.timings.nodeSampleRate
                 self.installDeviceFormatListener(deviceID: result.resolvedDevice)
-                // Restart file writing with new format (FR-024)
+                // Restart file writing with new format
                 self.startFileWritingIfNeeded(deviceName: self.currentDeviceName ?? "System Default", format: result.nodeFormat)
                 self.logBluetooth.info("Recording restarted after format change", metadata: [
                     "deviceName": self.currentDeviceName ?? "Unknown",
@@ -1065,7 +1064,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         }
     }
 
-    // MARK: - File Writing (T032)
+    // MARK: - File Writing
 
     private func startFileWritingIfNeeded(deviceName: String, format tapFormat: AVAudioFormat) {
         guard let settings = audioSaveSettings, settings.enabled else { return }

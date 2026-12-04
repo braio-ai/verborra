@@ -1,8 +1,8 @@
 import Foundation
 
-// MARK: - LLMModel (T010, spec 015 T011)
+// MARK: - LLMModel
 
-/// Text models. The case order is the order in the settings list (FR-030).
+/// Text models. The case order is the order in the settings list.
 enum LLMModel: String, Codable, CaseIterable {
     case gpt52 = "gpt-5.2"
     case gpt54Mini = "gpt-5.4-mini"
@@ -37,12 +37,12 @@ enum LLMModel: String, Codable, CaseIterable {
     static var `default`: LLMModel { .gpt6Luna }
 
     /// The old default value: users without an explicit choice stored it
-    /// implicitly; the migration (spec 015, US7) moves them to the new default value.
+    /// implicitly; the migration moves them to the new default value.
     static let legacyDefaultRawValue = "gpt-5.1"
 
     /// `true` if the model accepts an arbitrary `temperature` in Chat Completions.
-    /// The values are set per model (FR-035, research R21) and
-    /// confirmed by the live check of quickstart 5.2. If `false`, callers
+    /// The values are set per model and
+    /// confirmed by a live request. If `false`, callers
     /// (`FormattingService`, `StreamingFormattingService.buildRequest`) do NOT send
     /// the `temperature` key at all: otherwise OpenAI answers 400 `unsupported_value`.
     var supportsTemperature: Bool {
@@ -60,8 +60,8 @@ enum LLMModel: String, Codable, CaseIterable {
         }
     }
 
-    /// The lowest supported `reasoning_effort` (research R20); `nil` means the key is not sent.
-    /// The values are set per model and confirmed by quickstart 5.2.
+    /// The lowest supported `reasoning_effort`; `nil` means the key is not sent.
+    /// The values are set per model and confirmed by a live request.
     var reasoningEffort: ReasoningEffort? {
         switch self {
         case .gpt52: return nil
@@ -81,7 +81,7 @@ enum LLMModel: String, Codable, CaseIterable {
     private var caseName: String { String(describing: self) }
 }
 
-// MARK: - ReasoningEffort (spec 015, T012)
+// MARK: - ReasoningEffort
 
 enum ReasoningEffort: String {
     case none

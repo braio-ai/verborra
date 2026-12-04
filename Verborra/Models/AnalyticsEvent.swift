@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - AnalyticsEvent (issue #31, ADR-0008, rule logging/analytics)
+// MARK: - AnalyticsEvent (issue #31)
 
 /// The fixed list of anonymous usage events. Values are enums, booleans, buckets or fixed names:
 /// never speech, text, prompt names, paths or device names. `docs/usage-statistics.md` lists the same table.

@@ -1,7 +1,7 @@
 import XCTest
 @testable import Verborra
 
-// MARK: - ErrorReportingConsentTests (issue #30, A4)
+// MARK: - ErrorReportingConsentTests (issue #30)
 
 @MainActor
 final class ErrorReportingConsentTests: XCTestCase {

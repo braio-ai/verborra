@@ -81,7 +81,7 @@ struct LLMSettingsTab: View {
             } header: {
                 Text(l10n.string("settings.llm.llmSection"))
             }
-            // T051: Global voice/text language section
+            // Global voice/text language section
             Section {
                 HStack(spacing: 4) {
                     Picker(l10n.string("settings.llm.voiceLanguage"), selection: Binding(
@@ -140,7 +140,7 @@ struct LLMSettingsTab: View {
     }
 
     private func modelInfoPopover(models: [(name: String, description: String)]) -> some View {
-        // spec 015 (FR-031): 10 text models don't fit — scroll
+        // 10 text models don't fit — scroll
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(models, id: \.name) { model in

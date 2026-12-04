@@ -1,2 +1,2 @@
-// Objective-C code exposed to Swift (spec 015).
+// Objective-C code exposed to Swift.
 #import "Support/ObjCExceptionCatcher.h"

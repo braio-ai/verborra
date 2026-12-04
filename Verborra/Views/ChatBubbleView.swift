@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - ChatBubbleView
 
-/// One chat entry (board 3.2): System and Transcription are collapsible rows whose whole width is the button;
+/// One chat entry: System and Transcription are collapsible rows whose whole width is the button;
 /// AI replies are violet bubbles with `sparkles`, the user's are neutral. Copy and edit icons are faint until
 /// the bubble is hovered; copy turns into a green check for 1.4 s.
 struct ChatBubbleView: View {
@@ -245,7 +245,7 @@ struct ChatBubbleView: View {
     }
 }
 
-/// A 24 pt circle that fills on hover (board 3.2 bubble actions).
+/// A 24 pt circle that fills on hover (bubble actions).
 private struct ChatIconButtonStyle: ButtonStyle {
     let hover: Color
 

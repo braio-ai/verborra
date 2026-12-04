@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - STTModel (T009, spec 015 T013)
+// MARK: - STTModel
 
 enum STTModel: String, Codable, CaseIterable {
     case gptTranscribe = "gpt-transcribe"

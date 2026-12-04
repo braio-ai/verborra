@@ -3,7 +3,7 @@ import SwiftUI
 import XCTest
 @testable import Verborra
 
-// MARK: - OverlayMenuPanelTests (issue #5, R19)
+// MARK: - OverlayMenuPanelTests (issue #5)
 
 /// A real overlay panel in the test host: opening a menu adds a key child panel 8 pt above the pill, the arrows and
 /// Return choose through it, Esc closes only the menu and gives the keys back to the overlay.

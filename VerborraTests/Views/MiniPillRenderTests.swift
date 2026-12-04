@@ -6,7 +6,7 @@ import XCTest
 // MARK: - MiniPillRenderTests (issue #4)
 
 /// Draws a pill piece in a window of the test host and records the size it gets in every frame: the piece grows
-/// from its seed with width and height on their own springs (board 1.3) and shrinks back on hide.
+/// from its seed with width and height on their own springs and shrinks back on hide.
 @MainActor
 final class MiniPillRenderTests: XCTestCase {
     private let status = OverlayLayout.miniPieceFrames()[3].size

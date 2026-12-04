@@ -1,4 +1,4 @@
-# SwiftLint is a development-only tool (constitution Principle 5): install with `brew install swiftlint`
+# SwiftLint is a development-only tool: install with `brew install swiftlint`
 # and run `swiftlint lint Verborra VerborraTests`. It is not part of the build.
 included:
   - Verborra

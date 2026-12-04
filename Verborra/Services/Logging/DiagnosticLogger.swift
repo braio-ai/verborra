@@ -8,7 +8,7 @@ protocol AppStateProvider: AnyObject, Sendable {
     func currentAppState() -> AppState
 }
 
-// MARK: - LogFilterSnapshot (spec 015, T006)
+// MARK: - LogFilterSnapshot
 
 /// A snapshot of the filter settings, safe to read from any thread.
 /// Updated on the main thread when the log level or the recording state changes.
@@ -17,26 +17,26 @@ struct LogFilterSnapshot: Sendable, Equatable {
     var isRecordingActive: Bool
 }
 
-// MARK: - DiagnosticLogger (T013, T015)
+// MARK: - DiagnosticLogger
 
-/// Dual-sink facade: os.Logger + JSONLFileWriter (FR-004).
+/// Dual-sink facade: os.Logger + JSONLFileWriter.
 /// Each service gets its own instance through `DiagnosticLogger.logger(for:)`.
 final class DiagnosticLogger: @unchecked Sendable {
-    /// Session ID: one for the whole app launch (FR-009).
+    /// Session ID: one for the whole app launch.
     static let sessionId = UUID().uuidString
 
-    /// App state provider for the ERROR context (T036).
+    /// App state provider for the ERROR context.
     static weak var appStateProvider: AppStateProvider?
 
     /// Function that checks the current log level.
     /// Set when the app initializes.
     static var logLevelProvider: (() -> LogLevel) = { .info }
 
-    /// Deferred switch to OFF while recording (T051).
+    /// Deferred switch to OFF while recording.
     /// If true, OFF is deferred until the recording ends.
     static var isRecordingActiveProvider: (() -> Bool) = { false }
 
-    /// Thread-safe snapshot for `shouldLog` (spec 015, T006). The providers above read
+    /// Thread-safe snapshot for `shouldLog`. The providers above read
     /// main-actor state, so they must not be called from watchdog/event-tap/audio threads.
     static let filterSnapshot = OSAllocatedUnfairLock(
         initialState: LogFilterSnapshot(level: .info, isRecordingActive: false)
@@ -74,7 +74,7 @@ final class DiagnosticLogger: @unchecked Sendable {
 
     // MARK: - Public API
 
-    /// Logs an INFO message (FR-002).
+    /// Logs an INFO message.
     func info(_ message: String, metadata: [String: String]? = nil) {
         let isLocal = shouldLog(level: .info)
         let remote = Self.remoteSink.withLock { $0 }
@@ -93,7 +93,7 @@ final class DiagnosticLogger: @unchecked Sendable {
         remote?(entry)
     }
 
-    /// Logs a DEBUG message (FR-003).
+    /// Logs a DEBUG message.
     func debug(_ message: String, metadata: [String: String]? = nil) {
         guard shouldLog(level: .debug) else { return }
         let entry = LogEntry(
@@ -107,7 +107,7 @@ final class DiagnosticLogger: @unchecked Sendable {
         write(entry)
     }
 
-    /// Logs an ERROR message with the full context (FR-010).
+    /// Logs an ERROR message with the full context.
     func error(
         _ message: String,
         method: String = #function,
@@ -151,7 +151,7 @@ final class DiagnosticLogger: @unchecked Sendable {
         remote?(entry)
     }
 
-    /// Logs a WARN message (spec 015, research R12). Written whenever ERROR is,
+    /// Logs a WARN message. Written whenever ERROR is,
     /// but without the app state context, so it is safe to call from any thread.
     func warn(_ message: String, metadata: [String: String]? = nil) {
         let isLocal = shouldLog(level: .error)
@@ -183,7 +183,7 @@ final class DiagnosticLogger: @unchecked Sendable {
     private func shouldLog(level: LogLevel) -> Bool {
         let snapshot = Self.filterSnapshot.withLock { $0 }
 
-        // T051: Deferred switch to OFF while recording
+        // Deferred switch to OFF while recording
         if snapshot.level == .off && snapshot.isRecordingActive {
             // Do not turn off during recording: write at least ERROR
             return level == .error
