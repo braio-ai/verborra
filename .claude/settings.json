@@ -1,10 +1,7 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "language": "english",
   "alwaysThinkingEnabled": false,
-  "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": [
-    "context7"
-  ],
   "autoUpdatesChannel": "stable",
   "cleanupPeriodDays": 14,
   "permissions": {
@@ -31,11 +28,11 @@
       "Bash(mdfind:*)",
       "Bash(swift:*)",
       "Bash(xcodebuild:*)",
-      "mcp__context7__*",
       "WebSearch",
       "WebFetch",
       "Write",
-      "Bash"
+      "Bash",
+      "mcp__context7__*"
     ],
     "deny": [
       "Read(**/.env)",
@@ -44,11 +41,17 @@
       "Read(**/credentials*)",
       "Bash(rm -rf:*)"
     ],
-    "defaultMode": "acceptEdits"
+    "defaultMode": "acceptEdits",
+    "ask": [
+      "Edit(/docs/rules/**)",
+      "Edit(/docs/adr/**)",
+      "Edit(/.claude/rules/**)"
+    ]
   },
   "attribution": {
     "commit": "",
-    "pr": ""
+    "pr": "",
+    "sessionUrl": false
   },
   "env": {
     "ENABLE_TOOL_SEARCH": "auto:5",

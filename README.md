@@ -143,6 +143,24 @@ Verborra/
 
 Agents and people follow the same rules: start with [AGENTS.md](AGENTS.md). How we build is in [docs/rules/](docs/rules/), hard-to-reverse decisions are in [docs/adr/](docs/adr/).
 
+## Context7
+
+Agents in this project read library documentation through the Context7 MCP server.
+The repository holds neither the server nor a key: each person connects it once, for all their projects.
+
+1. Add the server:
+
+   ```sh
+   claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp/oauth
+   ```
+
+2. In Claude Code run `/mcp`, select `context7`, then **Authenticate**, and sign in to Context7 in the browser.
+3. Check: `claude mcp get context7` shows `Status: ✔ Connected`.
+
+On a machine without a browser, use a key from <https://context7.com/dashboard> instead:
+`claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp --header "Authorization: Bearer YOUR_API_KEY"`.
+Never put the key in this repository.
+
 ## Contributing
 
 Issues and pull requests are welcome. Please:
