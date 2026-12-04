@@ -55,15 +55,19 @@
 - Write only what a maintainer would get wrong without it.
 - Write one bullet per instruction: one action, then the reason in a few words.
 - Keep a bullet under 200 characters, this file under 200 lines, a rule file under 100 lines.
+- Keep an ADR under 50 lines.
 - Enforce a rule with a lint or a test when you can, and name that check in the rule.
 - Replace outdated text. Never keep two versions.
 - Do not keep plans in the repository.
 
-## Rules
+## Rules and ADRs
 - Rules say how we build and why: `docs/rules/<topic>.md`, from `docs/templates/rule.md`.
-- List them before you plan: `grep -rHE '^(description|paths):' docs/rules`.
-- Stop and report when a task conflicts with a rule. Never weaken a rule to pass.
+- Write an ADR only for a choice that is hard to reverse: `docs/adr/NNNN-<title>.md`, from `docs/templates/adr.md`.
+- List both before you plan: `grep -rHE '^(description|paths|title|status):' docs/rules docs/adr`.
+- Stop and report when a task conflicts with a rule or an accepted ADR. Never weaken a rule to pass.
 - Record a new convention as a rule in the same pull request.
+- Set a new ADR to `proposed`. Only a person sets `accepted`.
+- Replace an accepted ADR with a new one that `supersedes` it. Never edit or delete it.
 
 ## Issues and pull requests
 - Search open and closed issues first. Comment on a matching issue instead of filing a new one.
