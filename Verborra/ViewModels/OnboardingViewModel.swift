@@ -38,7 +38,7 @@ final class OnboardingViewModel: OnboardingServiceProtocol {
         guard let errorReporting else { return false }
         return errorReporting.isAvailable && !appSettings.hasAnsweredErrorReportingPrompt
     }
-    /// Issue #31: "Share anonymous usage statistics" on the completion step, ticked on a fresh install (ADR-0008);
+    /// Issue #31: "Share anonymous usage statistics" on the completion step, ticked on a fresh install;
     /// a reshown onboarding starts from the stored switch, so an earlier opt-out survives.
     var analyticsChoice: Bool
     /// Asked on the first onboarding of a build that can send.

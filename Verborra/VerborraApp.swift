@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
     /// Issue #3: the only owner of Sparkle; started after logging starts.
     let updateService = UpdateService()
-    /// Issue #30: the only owner of the Sentry SDK; idle until the user opts in (ADR-0007).
+    /// Issue #30: the only owner of the Sentry SDK; idle until the user opts in.
     let errorReportingService = ErrorReportingService(
         dsn: Bundle.main.infoDictionary?["SentryDSN"] as? String,
         isDebugBuild: AppDelegate.isDebugBuild,
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         backend: ErrorReportingService.liveBackend,
         redactions: { ErrorReportingService.identityRedactions() }
     )
-    /// Issue #31: the only owner of the PostHog SDK; on by default, idle until onboarding is done (ADR-0008).
+    /// Issue #31: the only owner of the PostHog SDK; on by default, idle until onboarding is done.
     let analyticsService = AnalyticsService(
         projectKey: AppDelegate.postHogProjectKey,
         host: Bundle.main.infoDictionary?["PostHogHost"] as? String,
@@ -429,7 +429,7 @@ final class AppController {
             recordingVM?.toggleCompact()
         }
 
-        // Issue #28 (ADR-0006): build the next engine ahead at launch and after wake.
+        // Issue #28: build the next engine ahead at launch and after wake.
         recordingVM.prewarmMicrophone()
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main

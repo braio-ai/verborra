@@ -1301,7 +1301,7 @@ final class RecordingViewModel {
         logUserAction.info("Processing cancelled", metadata: ["stage": stage])
     }
 
-    /// Issue #28 (ADR-0006): asks the capture to build the next engine ahead for the Settings microphone.
+    /// Issue #28: asks the capture to build the next engine ahead for the Settings microphone.
     func prewarmMicrophone() {
         audioCaptureService.prewarm(deviceID: resolveDeviceIDForCapture(uid: settings.selectedAudioDeviceUID))
     }

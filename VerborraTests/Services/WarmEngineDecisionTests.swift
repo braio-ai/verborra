@@ -2,7 +2,7 @@ import CoreAudio
 import Testing
 @testable import Verborra
 
-// MARK: - WarmEngineDecisionTests (issue #28, A7, A8, ADR-0006)
+// MARK: - WarmEngineDecisionTests (issue #28, A7, A8)
 
 /// When the engine built ahead may record, when none may be built, and when a build opened the input.
 struct WarmEngineDecisionTests {

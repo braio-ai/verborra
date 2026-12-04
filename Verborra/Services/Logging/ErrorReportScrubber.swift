@@ -21,7 +21,7 @@ struct ReportPayload: Equatable, Sendable {
     var fingerprint: [String]
 }
 
-// MARK: - ErrorReportScrubber (issue #30, rule logging/error-reporting)
+// MARK: - ErrorReportScrubber (issue #30)
 
 /// Turns a `LogEntry` into a `ReportPayload`. Fails closed: a metadata key is sent only when it is allow-listed,
 /// and free text loses the redaction list, API keys, bearer tokens and home paths and is cut to `textLimit`.

@@ -2,7 +2,7 @@ import Foundation
 import os
 import PostHog
 
-// MARK: - Analytics (issue #31, ADR-0008, rule logging/analytics)
+// MARK: - Analytics (issue #31)
 
 /// The one entry point for usage events. The sink is set only while `AnalyticsService` runs; otherwise nothing happens.
 enum Analytics {

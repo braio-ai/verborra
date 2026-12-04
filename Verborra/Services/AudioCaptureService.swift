@@ -64,7 +64,7 @@ protocol AudioCaptureServiceProtocol: AnyObject {
     func resetRecording()
     func updateLevelsFromAtomic()
     func availableInputDevices() -> [(id: String, name: String)]
-    /// Issue #28 (ADR-0006): the Settings microphone to build the next engine for, ahead of the shortcut
+    /// Issue #28: the Settings microphone to build the next engine for, ahead of the shortcut
     /// (nil = system default). Builds now when idle, and again after every recording, cancel and failed start.
     func prewarm(deviceID: String?)
 }
@@ -631,7 +631,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         }
     }
 
-    // MARK: - Engine built ahead (issue #28, ADR-0006)
+    // MARK: - Engine built ahead (issue #28)
 
     func prewarm(deviceID: String?) {
         warmDeviceID = .some(deviceID)

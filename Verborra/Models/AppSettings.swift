@@ -400,7 +400,7 @@ final class AppSettings {
         }
     }
 
-    // MARK: - Error reporting (issue #30, ADR-0007)
+    // MARK: - Error reporting (issue #30)
 
     @ObservationIgnored
     @AppStorage("errorReportingEnabled")
@@ -436,7 +436,7 @@ final class AppSettings {
         }
     }
 
-    // MARK: - Usage statistics (issue #31, ADR-0008)
+    // MARK: - Usage statistics (issue #31)
 
     @ObservationIgnored
     @AppStorage("analyticsEnabled")

@@ -4,7 +4,7 @@ import Foundation
 
 /// Carries settings and the API key over from the old bundle ID once.
 /// Settings are copied at launch before anything reads them; the API key moves on the first key read,
-/// because reading a Keychain item another signature created can show a system prompt (ADR-0004).
+/// because reading a Keychain item another signature created can show a system prompt.
 enum LegacyBundleIDMigrator {
     static let legacyBundleID = "com.apeek.Verborra"
     static let defaultsFlagKey = "migratedFromLegacyBundleID"

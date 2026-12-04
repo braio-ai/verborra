@@ -42,7 +42,7 @@ final class UpdateServiceTests: XCTestCase {
         XCTAssertEqual(info["SUAutomaticallyUpdate"] as? Bool, true)
         XCTAssertEqual(info["SUVerifyUpdateBeforeExtraction"] as? Bool, true)
         XCTAssertTrue(info["SUPublicEDKey"] is String, "SUPublicEDKey must be a String")
-        XCTAssertNil(info["SUEnableSystemProfiling"], "no system profile is sent (rule platform/updates)")
+        XCTAssertNil(info["SUEnableSystemProfiling"], "no system profile is sent")
     }
 
     // MARK: Update policy (A2, A3)

@@ -182,7 +182,7 @@ struct GeneralSettingsTab: View {
                         .foregroundStyle(.red)
                 }
 
-                // Issue #3: Sparkle's daily check (ADR-0005).
+                // Issue #3: Sparkle's daily check.
                 Toggle(l10n.string("settings.general.automaticUpdates"), isOn: Binding(
                     get: { viewModel.automaticUpdateChecks },
                     set: { viewModel.setAutomaticUpdateChecks($0) }

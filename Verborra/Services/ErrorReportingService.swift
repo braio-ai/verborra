@@ -3,7 +3,7 @@ import os
 import Sentry
 import SystemConfiguration
 
-// MARK: - ErrorReportingService (issue #30, ADR-0007, rule logging/error-reporting)
+// MARK: - ErrorReportingService (issue #30)
 
 /// The only owner of the Sentry SDK. Nothing starts, writes or connects until the user opts in
 /// (`apply(enabled: true)`) in a build that has a DSN. Log entries reach it through `DiagnosticLogger.remoteSink`.
