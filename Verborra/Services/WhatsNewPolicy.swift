@@ -82,7 +82,7 @@ enum WhatsNewPolicy {
 
     /// The GitHub release page of the version, with its `-suffix`.
     static func releaseURL(version: String) -> URL {
-        URL(string: "https://github.com/dbknv/verborra/releases/tag/v\(version)")!
+        URL(string: "https://github.com/braio-ai/verborra/releases/tag/v\(version)")!
     }
 
     // MARK: Private

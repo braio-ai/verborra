@@ -210,11 +210,11 @@ The first public release: press a shortcut, speak, and Verborra writes down what
 - Verborra lives in the menu bar, without a Dock icon, and comes to the front only when it needs you.
 - Your audio is never saved to disk. There is no telemetry: Verborra talks only to OpenAI, with your own API key.
 
-[Unreleased]: https://github.com/dbknv/verborra/compare/v1.6.0...HEAD
-[1.6.0]: https://github.com/dbknv/verborra/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/dbknv/verborra/compare/v1.4.1...v1.5.0
-[1.4.1]: https://github.com/dbknv/verborra/compare/v1.4.0...v1.4.1
-[1.4.0]: https://github.com/dbknv/verborra/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/dbknv/verborra/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/dbknv/verborra/compare/v1.0.0...v1.2.0
-[1.0.0]: https://github.com/dbknv/verborra/releases/tag/v1.0.0
+[Unreleased]: https://github.com/braio-ai/verborra/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/braio-ai/verborra/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/braio-ai/verborra/compare/v1.4.1...v1.5.0
+[1.4.1]: https://github.com/braio-ai/verborra/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/braio-ai/verborra/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/braio-ai/verborra/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/braio-ai/verborra/compare/v1.0.0...v1.2.0
+[1.0.0]: https://github.com/braio-ai/verborra/releases/tag/v1.0.0
