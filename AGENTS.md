@@ -79,8 +79,9 @@
 
 ## Issues and pull requests
 - Search open and closed issues first. Comment on a matching issue instead of filing a new one.
-- Build an issue body from the matching form in `.github/ISSUE_TEMPLATE/`: one `###` section per field.
-- Follow each field's `description`. Its `placeholder` is an example: never copy it.
+- File and change issues with `/mangal:issue`: its `show` check refuses headings outside its sections.
+- Write a body outside the forms in its `##` sections, from `Outcome` to `Related`, never the forms' `###` fields.
+- Link each place in the code as `path:line` with the full commit: a branch link shows other code later.
 - Set the type, one `P0`–`P3` label and an `area:*` label on every issue: `gh` skips the forms.
 - Use only existing labels. Propose a new one first; once approved, add it to `.github/labels.yml`.
 - Read the new issue back with `gh issue view` and check its type and labels.
