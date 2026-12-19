@@ -80,12 +80,22 @@
 ## Issues and pull requests
 - Search open and closed issues first. Comment on a matching issue instead of filing a new one.
 - File and change issues with `/mangal:issue`: its `show` check refuses headings outside its sections.
-- Write a body outside the forms in its `##` sections, from `Outcome` to `Related`, never the forms' `###` fields.
-- Link each place in the code as `path:line` with the full commit: a branch link shows other code later.
+- Write an issue body as one `##` section per field of the matching form in `.github/ISSUE_TEMPLATE/`, in its order.
+- Follow each field's `description`. Its `placeholder` is an example: never copy it.
+- Leave out the Priority section and an optional section with nothing to say.
+- Keep section headings and block labels in English, whatever the language of the text: tools read them.
+- Put a block label in bold, alone on its line, without a colon, once per section. The two Outcome lines are the exception.
+- Put no other text of an issue in bold: tools read a bold line as a label.
+- Name a place in the code as a `path:line` link that holds the full commit: a branch link shows other code later.
+- Write `<redacted>` for a secret, an account name or a machine name: an issue outlives today's access rules.
 - Set the type, one `P0`–`P3` label and an `area:*` label on every issue: `gh` skips the forms.
 - Use only existing labels. Propose a new one first; once approved, add it to `.github/labels.yml`.
 - Read the new issue back with `gh issue view` and check its type and labels.
 - Add `tracker` to a parent issue before its first sub-issue.
+- File a tracker with the Feature or Task form and give it the type of its program.
+- Give a new tracker at least 3 sub-issues: smaller work is one issue.
+- Make a sub-issue a slice of behaviour that ships and is checked alone, never one per layer.
+- Put the steps and the cause of a bug that became a tracker in its `bug` sub-issue.
 - Assign the issue before you start. Leave issues assigned to others.
 - Work on a branch named `<type>/<issue>-<slug>`, like `fix/123-export-timeout`. Never push to `main`: the ruleset rejects it.
 - Write the pull request title as a conventional commit: it becomes the commit on `main` (`pr-title` check).

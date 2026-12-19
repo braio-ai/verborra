@@ -1,12 +1,12 @@
 name: Task
-description: Maintenance, refactoring, docs, investigation.
+description: All other work, like an internal change, CI, a dependency or an investigation.
 type: Task
 body:
   - type: dropdown
     id: priority
     attributes:
       label: Priority
-      description: Applied as the matching `P0`–`P3` label automatically.
+      description: Applied as the matching `P0`–`P3` label automatically. This section is then removed from the text.
       options:
         - P0 — Drop everything
         - P1 — Next up
@@ -18,27 +18,69 @@ body:
     id: outcome
     attributes:
       label: Outcome
-      description: Exactly two lines, starting with "What will change:" and "Outcome:". For a reader outside engineering. No file paths or component names.
+      description: "Exactly two lines, `**What will change:**` and `**Outcome:**`. Say so when nobody will notice a difference. For a reader outside engineering: no file paths, no names from the code."
       placeholder: |
-        What will change: Report export works for files over 100 MB.
-        Outcome: Large reports download without an error.
+        **What will change:** The HTTP client moves to a supported version
+        **Outcome:** Security fixes keep arriving; nobody will notice a difference
     validations:
       required: true
   - type: textarea
-    id: what
+    id: problem
     attributes:
-      label: What and why
-      description: What needs doing, and the reason.
+      label: Problem
+      description: "What it costs or risks today. No solution. Then, each where there is one: `**Source**` the outside source, `**Log**` the lines that show the problem in a code block, `**Code path**` the places in the code as a list. Write `<redacted>` for every secret, account name and machine name."
       placeholder: |
-        Upgrade the HTTP client: the current version is unsupported.
+        The HTTP client is two major versions behind and gets no security fixes.
+
+        **Source**
+        Dependabot alert 17
+
+        **Code path**
+        - Every outgoing request goes through it: [`client.py:8-20`](https://github.com/<owner>/<repo>/blob/<full commit>/client.py#L8-L20)
     validations:
       required: true
   - type: textarea
-    id: done_when
+    id: scope
     attributes:
-      label: Done when
-      description: A checklist. The work is finished when every box can be ticked.
+      label: Scope
+      description: "Results, not steps. For a task that only investigates: the questions to answer. For a tracker: its parts, not its sub-issues."
       placeholder: |
-        - [ ] A 200k-row report exports without an error
+        - Every outgoing request uses the supported HTTP client
     validations:
       required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: What a reader could take as included, with why or where it is done.
+      placeholder: |
+        - Retries on timeout: filed as #41
+    validations:
+      required: false
+  - type: textarea
+    id: decisions_needed
+    attributes:
+      label: Decisions needed
+      description: Each open question, with who decides.
+      placeholder: |
+        - Upgrade in one step or two? The team lead decides.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: "A checklist, each box checked by looking: a measurement, or the answer written down. For a tracker: the whole program works from end to end."
+      placeholder: |
+        - [ ] The dependency audit reports no alert for the HTTP client
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Related
+      description: Each related issue, with how it differs.
+      placeholder: |
+        - Related to #38: the same upgrade, in the worker
+    validations:
+      required: false

@@ -1,12 +1,12 @@
 name: Feature
-description: A new capability or an improvement.
+description: Work that adds or changes what someone can do or see in the product.
 type: Feature
 body:
   - type: dropdown
     id: priority
     attributes:
       label: Priority
-      description: Applied as the matching `P0`–`P3` label automatically.
+      description: Applied as the matching `P0`–`P3` label automatically. This section is then removed from the text.
       options:
         - P0 — Drop everything
         - P1 — Next up
@@ -18,45 +18,69 @@ body:
     id: outcome
     attributes:
       label: Outcome
-      description: Exactly two lines, starting with "What will change:" and "Outcome:". For a reader outside engineering. No file paths or component names.
+      description: "Exactly two lines, `**What will change:**` and `**Outcome:**`. Name who gets the new ability. For a reader outside engineering: no file paths, no names from the code."
       placeholder: |
-        What will change: Report export works for files over 100 MB.
-        Outcome: Large reports download without an error.
+        **What will change:** Managers can export the weekly report as a PDF
+        **Outcome:** Managers send reports without a manual copy
     validations:
       required: true
   - type: textarea
     id: problem
     attributes:
       label: Problem
-      description: What is hard or impossible today, and for whom.
+      description: "Who cannot do what today. No solution. Then, each where there is one: `**Source**` the outside source, `**Log**` the lines that show the problem in a code block, `**Code path**` the places in the code as a list. Write `<redacted>` for every secret, account name and machine name."
       placeholder: |
-        Users cannot export reports over 100 MB.
-    validations:
-      required: true
-  - type: textarea
-    id: proposal
-    attributes:
-      label: Proposal
-      description: The behavior you want, not the implementation.
-      placeholder: |
-        Export runs in the background and emails a link.
+        Managers cannot send the weekly report to a client: it exists only as a page in the app.
+
+        **Source**
+        Support request 1182
+
+        **Code path**
+        - The report has one output, the page: [`report.py:12-30`](https://github.com/<owner>/<repo>/blob/<full commit>/report.py#L12-L30)
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
-      label: Smallest useful scope
-      description: The narrowest version that still solves the problem.
+      label: Scope
+      description: "Results, not steps: what the person can do. For a tracker: its parts, like screens, not its sub-issues."
       placeholder: |
-        Background export for CSV only.
+        - PDF export of the weekly report
     validations:
       required: true
   - type: textarea
-    id: done_when
+    id: out_of_scope
     attributes:
-      label: Done when
-      description: A checklist. The work is finished when every box can be ticked.
+      label: Out of scope
+      description: What a reader could take as included, with why or where it is done.
       placeholder: |
-        - [ ] A 200k-row report exports without an error
+        - CSV export: filed as #41
+    validations:
+      required: false
+  - type: textarea
+    id: decisions_needed
+    attributes:
+      label: Decisions needed
+      description: Each open question, with who decides.
+      placeholder: |
+        - Render on the server or in the browser? The team lead decides.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: "A checklist, each box checked by looking, as the person who gets the feature, through the product. For a tracker: the whole program works from end to end."
+      placeholder: |
+        - [ ] A manager downloads the weekly report as a PDF from the report page
     validations:
       required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Related
+      description: Each related issue, with how it differs.
+      placeholder: |
+        - Related to #38: the same report, as a scheduled email
+    validations:
+      required: false
