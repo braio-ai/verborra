@@ -119,6 +119,8 @@ final class AudioCaptureStartTests: XCTestCase {
     private var service: AudioCaptureService!
 
     private var permission = PermissionStatus.granted
+    /// What the fake process-input reader says.
+    private var inputRuns = false
     private var capture: LogCapture!
     private var restoreLogger: (() -> Void)?
 
@@ -126,11 +128,12 @@ final class AudioCaptureStartTests: XCTestCase {
         super.setUp()
         hosts = []
         permission = .granted
+        inputRuns = false
         service = AudioCaptureService(hostFactory: { [unowned self] in
             let host = ScriptedEngineHost()
             self.hosts.append(host)
             return host
-        }, microphoneStatus: { [unowned self] in self.permission })
+        }, microphoneStatus: { [unowned self] in self.permission }, isRunningInput: { [unowned self] in self.inputRuns })
         capture = LogCapture()
         restoreLogger = capture.install()
     }
@@ -200,6 +203,48 @@ final class AudioCaptureStartTests: XCTestCase {
 
         XCTAssertEqual(hosts[0].stopCalls, 1)
         XCTAssertGreaterThan(recording.count, 44, "more than the WAV header")
+    }
+
+    // MARK: - Idle check (issue #46)
+
+    /// Runs on its own 2 s after the stop; the engine that leaked is on the host that recorded.
+    func testIdleCheckClosesALeakedInput() async throws {
+        try await service.startRecording(deviceID: nil, maxDuration: .default)
+        inputRuns = true
+        _ = try? await service.stopRecording()
+        XCTAssertEqual(hosts.count, 1, "a stop gets time to release the input")
+
+        await waitUntil { hosts.count == 2 }
+        inputRuns = false
+
+        XCTAssertEqual(hosts.count, 2)
+        XCTAssertEqual(hosts[0].abandonCalls, 1)
+        XCTAssertEqual(errors("inputLeftOpen").count, 1)
+        XCTAssertEqual(errors("inputLeftOpen").first?.error?.parameters?["step"], "stop")
+        service.closeInputLeftOpen()
+        XCTAssertEqual(hosts.count, 2, "a closed input needs nothing")
+    }
+
+    func testIdleCheckStaysQuietWhileRecording() async throws {
+        inputRuns = true
+        hosts[0].configure { $0.prewarmHangs = true }
+        service.prewarm(deviceID: nil)
+        await waitUntil { hosts[0].prewarmDeviceIDs.count == 1 }
+        // The start waits behind the hanging build.
+        let start = Task { try await service.startRecording(deviceID: nil, maxDuration: .default) }
+        await waitUntil { hosts[0].startCalls == 1 }
+        XCTAssertEqual(hosts[0].startCalls, 1)
+        service.closeInputLeftOpen()
+        start.cancel()
+        _ = try? await start.value
+        hosts[0].release()
+
+        try await service.startRecording(deviceID: nil, maxDuration: .default)
+        service.closeInputLeftOpen()
+
+        XCTAssertEqual(hosts.count, 1)
+        XCTAssertEqual(hosts[0].abandonCalls, 0)
+        XCTAssertEqual(errors("inputLeftOpen").count, 0)
     }
 
     // MARK: - Engine built ahead
