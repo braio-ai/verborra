@@ -139,9 +139,13 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
                     logFailure(["status": "413"], attempt: attempt + 1)
                     throw RecordingError.fileSizeLimitReached
                 case 429, 500...599:
+                    let body = String(data: data, encoding: .utf8) ?? ""
+                    if let error = RecordingError.accountLimit(status: httpResponse.statusCode, body: body) {
+                        throw error
+                    }
                     lastError = RecordingError.transcriptionFailed("Server error: \(httpResponse.statusCode)")
                     lastFailure = ["status": "\(httpResponse.statusCode)"].merging(
-                        RecordingError.openAIReportParameters(in: String(data: data, encoding: .utf8) ?? "")
+                        RecordingError.openAIReportParameters(in: body)
                     ) { old, _ in old }
                     if attempt < maxRetries - 1 {
                         let delay = pow(2.0, Double(attempt))

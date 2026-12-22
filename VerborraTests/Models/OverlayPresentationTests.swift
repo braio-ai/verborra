@@ -73,7 +73,13 @@ final class OverlayPresentationTests: XCTestCase {
                 hint: copied, action: .openAccessibilityPrivacy, tintsMicrophone: false,
                 chatAction: .openAccessibilityPrivacy),
             Row(id: "E19", error: .pasteTargetUnavailable, symbol: "exclamationmark.circle",
-                hint: copied, action: .dismiss, tintsMicrophone: false, chatAction: .dismiss)
+                hint: copied, action: .dismiss, tintsMicrophone: false, chatAction: .dismiss),
+            Row(id: "outOfCredit", error: .outOfCredit, symbol: "exclamationmark.circle",
+                hint: l10n.string("error.outOfCredit"), action: .dismiss, tintsMicrophone: false,
+                chatAction: .dismiss),
+            Row(id: "spendLimitReached", error: .spendLimitReached, symbol: "exclamationmark.circle",
+                hint: l10n.string("error.spendLimitReached"), action: .dismiss, tintsMicrophone: false,
+                chatAction: .dismiss)
         ]
     }
 
@@ -163,6 +169,38 @@ final class OverlayPresentationTests: XCTestCase {
                     XCTAssertFalse(text.hasPrefix("recording."), text)
                     XCTAssertEqual(hasCyrillic(text), language == .ru, "\(language): \(text)")
                 }
+            }
+        }
+    }
+
+    /// Issue #58: both account notices are read in full, in every interface language and in both windows.
+    func testAccountNoticesFitTheWindowAndThePill() throws {
+        func width(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: weight)]).width
+        }
+        for language in [SupportedLanguage.en, .ru] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language.rawValue, ofType: "lproj"))
+            let manager = LocalizationManager(language: language, bundle: try XCTUnwrap(Bundle(path: path)))
+            for (error, hintKey) in [
+                (RecordingError.outOfCredit, "error.outOfCredit"), (.spendLimitReached, "error.spendLimitReached")
+            ] {
+                let notice = try XCTUnwrap(OverlayNotice.make(
+                    error: error, microphoneGranted: true, phase: .preProcessing, l10n: manager
+                ))
+                let hint = manager.string(hintKey)
+                XCTAssertNotEqual(hint, hintKey)
+                XCTAssertEqual(hasCyrillic(hint), language == .ru, hint)
+
+                // `OverlayNoticeRow`: paddings 16 and 14, the 32 pt slot, two gaps of 12, and the button with
+                // paddings 10 and 12, a symbol of at most 16 pt and a gap of 5.
+                let button = 10 + 16 + 5 + width(try XCTUnwrap(notice.actionTitle), 12.5, .semibold) + 12
+                let room = OverlayLayout.compactSize.width - 16 - 14 - 32 - 2 * 12 - button
+                XCTAssertLessThanOrEqual(width(notice.title, 13.5, .semibold), room, notice.title)
+                XCTAssertLessThanOrEqual(width(hint, 12, .regular), room, hint)
+
+                // `MiniPillView.noticeRow`: paddings of 14, the 20 pt slot and a gap of 10.
+                let pillRoom = OverlayLayout.miniStatusWidth - 2 * 14 - 20 - 10
+                XCTAssertLessThanOrEqual(width(notice.title, 12.5, .semibold), pillRoom, notice.title)
             }
         }
     }
