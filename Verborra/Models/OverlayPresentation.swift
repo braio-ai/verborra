@@ -117,6 +117,9 @@ struct OverlayNotice: Equatable {
         case .spendLimitReached:
             return Spec("exclamationmark.circle", text("overlay.notice.spendLimitReached.title"), error.errorDescription,
                     .dismiss)
+        case .regionNotSupported:
+            return Spec("exclamationmark.circle", text("overlay.notice.regionNotSupported.title"), error.errorDescription,
+                    .dismiss)
         case .transcriptionFailed(let message):
             return Spec("exclamationmark.circle", text("overlay.notice.transcriptionFailed.title"), message, .retry)
         case .formattingFailed(let message):

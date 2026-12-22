@@ -50,6 +50,8 @@ enum RecordingError: Equatable {
     case outOfCredit
     /// The OpenAI organization, project or key reached its limit (issue #58). Not retried.
     case spendLimitReached
+    /// OpenAI does not serve the user's country or region (issue #56). Not retried.
+    case regionNotSupported
 }
 
 extension RecordingError {
@@ -96,6 +98,11 @@ extension RecordingError {
         default:
             return error.type == "insufficient_quota" ? .outOfCredit : nil
         }
+    }
+
+    /// Issue #56: `true` only for the 403 OpenAI gives to a country or region it does not serve.
+    static func isRegionNotSupported(status: Int, body: String) -> Bool {
+        status == 403 && openAIError(in: body).code == "unsupported_country_region_territory"
     }
 
     var isAccountLimit: Bool { self == .outOfCredit || self == .spendLimitReached }
@@ -192,6 +199,8 @@ extension RecordingError: LocalizedError {
             return l10n.string("error.outOfCredit")
         case .spendLimitReached:
             return l10n.string("error.spendLimitReached")
+        case .regionNotSupported:
+            return l10n.string("error.regionNotSupported")
         }
     }
 }
