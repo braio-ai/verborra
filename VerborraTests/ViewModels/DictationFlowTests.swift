@@ -20,6 +20,8 @@ private final class DFMockStreamingService: StreamingFormattingServiceProtocol {
     var streamChatTokens: [String] = ["ok"]
     /// Tokens to yield for each `streamFormat` invocation.
     var streamFormatTokens: [String] = ["formatted"]
+    /// When set, every stream finishes with this error after its tokens.
+    var streamError: Error?
 
     /// Captured payloads, in invocation order.
     var streamChatCalls: [[(role: String, content: String)]] = []
@@ -42,9 +44,10 @@ private final class DFMockStreamingService: StreamingFormattingServiceProtocol {
     ) -> AsyncThrowingStream<String, Error> {
         streamFormatCalls.append((text, systemPrompt))
         let tokens = streamFormatTokens
+        let error = streamError
         return AsyncThrowingStream { continuation in
             for token in tokens { continuation.yield(token) }
-            continuation.finish()
+            continuation.finish(throwing: error)
         }
     }
 
@@ -54,9 +57,10 @@ private final class DFMockStreamingService: StreamingFormattingServiceProtocol {
     ) -> AsyncThrowingStream<String, Error> {
         streamChatCalls.append(messages)
         let tokens = streamChatTokens
+        let error = streamError
         return AsyncThrowingStream { continuation in
             for token in tokens { continuation.yield(token) }
-            continuation.finish()
+            continuation.finish(throwing: error)
         }
     }
 
@@ -71,7 +75,9 @@ private final class DFMockTranscriptionService: TranscriptionServiceProtocol {
 }
 
 private final class DFMockFormattingService: FormattingServiceProtocol {
+    var formatCalls = 0
     func format(text: String, systemPrompt: String, textLanguage: SupportedLanguage, model: LLMModel) async throws -> String {
+        formatCalls += 1
         return "fallback-format"
     }
 }
@@ -91,7 +97,9 @@ final class DictationFlowTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeViewModel(
-        streamingService: DFMockStreamingService
+        streamingService: DFMockStreamingService,
+        transcriptionService: DFMockTranscriptionService = DFMockTranscriptionService(),
+        formattingService: DFMockFormattingService = DFMockFormattingService()
     ) -> (RecordingViewModel, PromptsStore) {
         let keychain = MockKeychainService()
         try? keychain.save("sk-test", forKey: "openai-api-key")
@@ -107,8 +115,8 @@ final class DictationFlowTests: XCTestCase {
 
         let vm = RecordingViewModel(
             audioCaptureService: MockAudioCaptureService(),
-            transcriptionService: DFMockTranscriptionService(),
-            formattingService: DFMockFormattingService(),
+            transcriptionService: transcriptionService,
+            formattingService: formattingService,
             pasteService: DFMockPasteService(),
             settings: settings,
             promptsStore: promptsStore,
@@ -262,6 +270,58 @@ final class DictationFlowTests: XCTestCase {
             system.content.hasSuffix(TranslateToTargetInstruction.text(for: .ru)),
             "Response Language Override must be last"
         )
+    }
+
+    // MARK: - An account out of credit gets no fallback request (issue #58)
+
+    /// Waits until the pipeline has left the transcribing and formatting states.
+    private func waitForPipeline(_ vm: RecordingViewModel) async throws {
+        let deadline = Date().addingTimeInterval(5)
+        while vm.state == .transcribing || vm.state == .formatting, Date() < deadline {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+    }
+
+    func test_outOfCredit_onTheFirstVoiceTurn_makesNoFallbackRequest() async throws {
+        let stream = DFMockStreamingService()
+        stream.streamError = RecordingError.outOfCredit
+        let formatting = DFMockFormattingService()
+        let (vm, _) = makeViewModel(streamingService: stream, formattingService: formatting)
+        _ = makeSession(on: vm, with: SystemPrompt(name: "P", content: "Base"))
+
+        vm.state = .recording(duration: 3, remaining: 10)
+        vm.stopRecording()
+        try await waitForPipeline(vm)
+
+        XCTAssertEqual(stream.streamChatCalls.count, 1)
+        XCTAssertEqual(formatting.formatCalls, 0)
+        XCTAssertEqual(vm.state, .error(.outOfCredit))
+    }
+
+    func test_outOfCredit_onRetryWithKeptAudio_makesNoFallbackRequest() async throws {
+        let stream = DFMockStreamingService()
+        stream.streamError = RecordingError.outOfCredit
+        let transcription = DFMockTranscriptionService()
+        let formatting = DFMockFormattingService()
+        let (vm, _) = makeViewModel(
+            streamingService: stream, transcriptionService: transcription, formattingService: formatting
+        )
+        _ = makeSession(on: vm, with: SystemPrompt(name: "P", content: "Base"))
+
+        // An empty transcription keeps the audio, so Retry sends it again through `streamFormat`.
+        transcription.mockResult = ""
+        vm.state = .recording(duration: 3, remaining: 10)
+        vm.stopRecording()
+        try await waitForPipeline(vm)
+        XCTAssertEqual(vm.state, .error(.emptyTranscription))
+
+        transcription.mockResult = "hello?"
+        vm.retryFromError()
+        try await waitForPipeline(vm)
+
+        XCTAssertEqual(stream.streamFormatCalls.count, 1)
+        XCTAssertEqual(formatting.formatCalls, 0)
+        XCTAssertEqual(vm.state, .error(.outOfCredit))
     }
 
     // MARK: - Response-language override is in-memory only

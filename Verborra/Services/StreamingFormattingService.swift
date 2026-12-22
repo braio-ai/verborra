@@ -247,6 +247,9 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
             )
             return RecordingError.modelUnavailable(modelName: model.displayName, kind: .text)
         }
+        if let error = RecordingError.accountLimit(status: status, body: body) {
+            return error
+        }
         log.error(
             "Streaming API error",
             parameters: [

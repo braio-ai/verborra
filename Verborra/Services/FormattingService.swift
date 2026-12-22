@@ -131,6 +131,9 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                     throw RecordingError.apiKeyNotConfigured
                 case 429, 500...599:
                     let body = String(data: data, encoding: .utf8) ?? ""
+                    if let error = RecordingError.accountLimit(status: httpResponse.statusCode, body: body) {
+                        throw error
+                    }
                     log.error(
                         "Chat Completions API transient error",
                         parameters: [
