@@ -82,4 +82,48 @@ final class RemoteSinkTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - Issue #53
+
+    /// Each read of a bare closure in a lock used to wrap it once more, so a later call overflowed the stack.
+    func testSinks_readManyTimes_thenRunOnSmallStack() {
+        let savedSnapshot = DiagnosticLogger.filterSnapshot.withLock { $0 }
+        defer {
+            DiagnosticLogger.filterSnapshot.withLock { $0 = savedSnapshot }
+            DiagnosticLogger.testEntrySink.withLock { $0 = nil }
+            DiagnosticLogger.remoteSink.withLock { $0 = nil }
+            Analytics.sink.withLock { $0 = nil }
+        }
+        // OFF: `info` reads and calls only the remote sink and writes no log file.
+        DiagnosticLogger.filterSnapshot.withLock { $0 = LogFilterSnapshot(level: .off, isRecordingActive: false) }
+        let readCount = 100_000
+        let log = DiagnosticLogger.logger(for: .audio)
+
+        let remoteCalled = expectation(description: "remoteSink called on a small stack")
+        DiagnosticLogger.remoteSink.withLock { $0 = { if $0.message == "small stack" { remoteCalled.fulfill() } } }
+        for _ in 0..<readCount { log.info("read") }
+        runOnSmallStack { log.info("small stack") }
+        wait(for: [remoteCalled], timeout: 10)
+
+        let entryCalled = expectation(description: "testEntrySink called on a small stack")
+        let entry = LogEntry(level: .info, category: .audio, sessionId: "", message: "small stack")
+        DiagnosticLogger.testEntrySink.withLock { $0 = { if $0.message == "small stack" { entryCalled.fulfill() } } }
+        for _ in 0..<readCount { _ = DiagnosticLogger.testEntrySink.withLock { $0 } }
+        runOnSmallStack { DiagnosticLogger.testEntrySink.withLock { $0 }?(entry) }
+        wait(for: [entryCalled], timeout: 10)
+
+        let analyticsCalled = expectation(description: "Analytics.sink called on a small stack")
+        let event = AnalyticsEvent.settingChanged(setting: "small_stack")
+        Analytics.sink.withLock { $0 = { if $0 == event { analyticsCalled.fulfill() } } }
+        for _ in 0..<readCount { Analytics.capture(.settingChanged(setting: "read")) }
+        runOnSmallStack { Analytics.capture(event) }
+        wait(for: [analyticsCalled], timeout: 10)
+    }
+
+    /// 512 KB is the stack of a secondary thread, where the app crashed.
+    private func runOnSmallStack(_ body: @escaping @Sendable () -> Void) {
+        let thread = Thread(block: body)
+        thread.stackSize = 512 * 1024
+        thread.start()
+    }
 }

@@ -6,10 +6,28 @@ import PostHog
 
 /// The one entry point for usage events. The sink is set only while `AnalyticsService` runs; otherwise nothing happens.
 enum Analytics {
-    static let sink = OSAllocatedUnfairLock<(@Sendable (AnalyticsEvent) -> Void)?>(initialState: nil)
+    static let sink = AnalyticsSinkLock()
 
     static func capture(_ event: AnalyticsEvent) {
         sink.withLock { $0 }?(event)
+    }
+}
+
+// MARK: - AnalyticsSinkLock
+
+/// The same lock as `LogSinkLock`, for events. Do not merge the two into a generic type: that brings back the stack
+/// overflow of issue #53.
+struct AnalyticsSinkLock: Sendable {
+    typealias Sink = @Sendable (AnalyticsEvent) -> Void
+
+    private struct State {
+        var call: Sink?
+    }
+
+    private let lock = OSAllocatedUnfairLock(initialState: State())
+
+    func withLock<R: Sendable>(_ body: @Sendable (inout Sink?) throws -> R) rethrows -> R {
+        try lock.withLock { try body(&$0.call) }
     }
 }
 
