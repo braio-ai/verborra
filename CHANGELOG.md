@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - Verborra no longer quits by itself after it has been running for a while.
+- AirPods return to their normal sound quality after a recording ends, however it ends.
+- A recording that stops by itself, at the time limit or after a long silence, is no longer lost.
 
 ## [2.1.0] - 2026-12-02
 
