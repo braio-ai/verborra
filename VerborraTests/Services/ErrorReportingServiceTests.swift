@@ -373,4 +373,10 @@ final class ErrorReportingServiceTests: XCTestCase {
         XCTAssertEqual(scrubbed.exceptions?.first?.value, "crash at ~/file")
         XCTAssertEqual(scrubbed.debugMeta?.first?.codeFile, "~/Applications/Verborra.app/Contents/MacOS/Verborra")
     }
+
+    /// Issue #54: a test run must not start the live Sentry and PostHog backends.
+    func testTestHost_isDetected() {
+        XCTAssertTrue(AppDelegate.isTestHost(environment: ProcessInfo.processInfo.environment))
+        XCTAssertFalse(AppDelegate.isTestHost(environment: [:]))
+    }
 }
