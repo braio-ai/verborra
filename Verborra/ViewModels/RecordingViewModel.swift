@@ -1043,8 +1043,8 @@ final class RecordingViewModel {
                             accumulated += token
                             chatSession?.updateLastAssistantContent(accumulated)
                         }
-                    } catch let error as RecordingError where error.isModelUnavailable {
-                        // Same model would be rejected again — show the error
+                    } catch let error as RecordingError where error.isModelUnavailable || error.isAccountLimit {
+                        // The same request would be rejected again — show the error
                         throw error
                     } catch {
                         // A cancelled request is not an SSE error: no fallback request.
@@ -1470,8 +1470,8 @@ final class RecordingViewModel {
                                 accumulated += token
                                 chatSession?.updateLastAssistantContent(accumulated)
                             }
-                        } catch let error as RecordingError where error.isModelUnavailable {
-                            // Same model would be rejected again — show the error
+                        } catch let error as RecordingError where error.isModelUnavailable || error.isAccountLimit {
+                            // The same request would be rejected again — show the error
                             throw error
                         } catch {
                             try Task.checkCancellation()

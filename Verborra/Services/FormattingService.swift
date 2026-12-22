@@ -131,6 +131,15 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                     throw RecordingError.apiKeyNotConfigured
                 case 429, 500...599:
                     let body = String(data: data, encoding: .utf8) ?? ""
+                    if let error = RecordingError.accountLimit(status: httpResponse.statusCode, body: body) {
+                        log.error(
+                            "OpenAI account limit",
+                            parameters: ["model": model.rawValue, "status": "\(httpResponse.statusCode)"]
+                                .merging(RecordingError.openAIReportParameters(in: body)) { old, _ in old },
+                            errorCode: error.reportCode
+                        )
+                        throw error
+                    }
                     log.error(
                         "Chat Completions API transient error",
                         parameters: [

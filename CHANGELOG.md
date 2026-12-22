@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Verborra no longer quits by itself after it has been running for a while.
 - AirPods return to their normal sound quality after a recording ends, however it ends.
 - A recording that stops by itself, at the time limit or after a long silence, is no longer lost.
+- When your OpenAI account is out of credit or has reached its spend limit, Verborra says so at once instead of trying again and showing "Server error: 429".
 
 ## [2.1.0] - 2026-12-02
 

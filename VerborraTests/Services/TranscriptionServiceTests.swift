@@ -262,6 +262,38 @@ final class TranscriptionServiceTests: XCTestCase {
         XCTAssertEqual(result, "привет")
     }
 
+    // MARK: - Account out of credit or at its limit (issue #58)
+
+    func testCreditCodesGiveOutOfCreditWithoutRetry() async {
+        for code in ["insufficient_quota", "credit_balance_exhausted"] {
+            let error = await transcribeError(status: 429, body: #"{"error":{"code":"\#(code)"}}"#)
+            XCTAssertEqual(error as? RecordingError, .outOfCredit, code)
+            XCTAssertEqual(MockURLProtocol.requestCount, 1, code)
+        }
+    }
+
+    func testLimitCodesGiveSpendLimitReachedWithoutRetry() async {
+        let codes = [
+            "organization_spend_limit_exceeded", "project_spend_limit_exceeded",
+            "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded"
+        ]
+        for code in codes {
+            let error = await transcribeError(
+                status: 429, body: #"{"error":{"type":"insufficient_quota","code":"\#(code)"}}"#
+            )
+            XCTAssertEqual(error as? RecordingError, .spendLimitReached, code)
+            XCTAssertEqual(MockURLProtocol.requestCount, 1, code)
+        }
+    }
+
+    func testUnknownCodeWithQuotaTypeGivesOutOfCreditWithoutRetry() async {
+        let error = await transcribeError(
+            status: 429, body: #"{"error":{"type":"insufficient_quota","code":"brand_new_code"}}"#
+        )
+        XCTAssertEqual(error as? RecordingError, .outOfCredit)
+        XCTAssertEqual(MockURLProtocol.requestCount, 1)
+    }
+
     // MARK: - Model unavailable
 
     private func transcribeError(status: Int, body: String) async -> Error? {

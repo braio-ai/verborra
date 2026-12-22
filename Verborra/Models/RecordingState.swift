@@ -46,6 +46,10 @@ enum RecordingError: Equatable {
     case recordingStartFailed(StartFailureReason, deviceName: String)
     /// OpenAI rejected the selected model for this account. Not retried, no fallback model.
     case modelUnavailable(modelName: String, kind: ModelKind)
+    /// The OpenAI account has no credit left (issue #58). Not retried.
+    case outOfCredit
+    /// The OpenAI organization, project or key reached its limit (issue #58). Not retried.
+    case spendLimitReached
 }
 
 extension RecordingError {
@@ -77,6 +81,24 @@ extension RecordingError {
         if case .modelUnavailable = self { return true }
         return false
     }
+
+    /// Issue #58: the error for a 429 that a repeated request cannot fix; nil for any other response.
+    static func accountLimit(status: Int, body: String) -> RecordingError? {
+        guard status == 429 else { return nil }
+        let error = openAIError(in: body)
+        switch error.code {
+        // First: OpenAI gives these the type `insufficient_quota` too.
+        case "organization_spend_limit_exceeded", "project_spend_limit_exceeded",
+             "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded":
+            return .spendLimitReached
+        case "insufficient_quota", "credit_balance_exhausted":
+            return .outOfCredit
+        default:
+            return error.type == "insufficient_quota" ? .outOfCredit : nil
+        }
+    }
+
+    var isAccountLimit: Bool { self == .outOfCredit || self == .spendLimitReached }
 
     /// `error.code` and `error.message` from an OpenAI error body, if present.
     static func openAIError(in body: String) -> (code: String?, message: String?, type: String?) {
@@ -166,6 +188,10 @@ extension RecordingError: LocalizedError {
             return l10n.string("error.modelUnavailable.text", args: modelName)
         case .modelUnavailable(let modelName, .speechToText):
             return l10n.string("error.modelUnavailable.stt", args: modelName)
+        case .outOfCredit:
+            return l10n.string("error.outOfCredit")
+        case .spendLimitReached:
+            return l10n.string("error.spendLimitReached")
         }
     }
 }

@@ -77,7 +77,9 @@ final class RecordingReportTests: XCTestCase {
             (.deviceNotResponding, "deviceNotResponding"),
             (.deviceUnavailable, "deviceUnavailable"),
             (.recordingStartFailed(.timeout(step: "start"), deviceName: "Someone's AirPods"), "recordingStartFailed"),
-            (.modelUnavailable(modelName: "gpt-x", kind: .text), "modelUnavailable")
+            (.modelUnavailable(modelName: "gpt-x", kind: .text), "modelUnavailable"),
+            (.outOfCredit, "outOfCredit"),
+            (.spendLimitReached, "spendLimitReached")
         ]
         for (error, code) in cases {
             XCTAssertEqual(error.reportCode, code)

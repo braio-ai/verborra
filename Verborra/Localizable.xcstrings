@@ -695,6 +695,40 @@
         }
       }
     },
+    "overlay.notice.outOfCredit.title" : {
+      "comment" : "Floating window notice title: the OpenAI account has no credit left.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of Credit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет средств"
+          }
+        }
+      }
+    },
+    "overlay.notice.spendLimitReached.title" : {
+      "comment" : "Floating window notice title: the OpenAI account reached its spend or usage limit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI Limit Reached"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит OpenAI"
+          }
+        }
+      }
+    },
     "overlay.notice.targetUnavailable.title" : {
       "comment" : "Floating window notice title: the app to paste into is gone.",
       "localizations" : {
@@ -1706,6 +1740,23 @@
         }
       }
     },
+    "error.outOfCredit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add credit to your OpenAI account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пополните баланс аккаунта OpenAI."
+          }
+        }
+      }
+    },
     "error.paste.accessibilityNotGranted" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1821,6 +1872,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Речь не обнаружена. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "error.spendLimitReached" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the limits in your OpenAI account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте лимиты в аккаунте OpenAI."
           }
         }
       }

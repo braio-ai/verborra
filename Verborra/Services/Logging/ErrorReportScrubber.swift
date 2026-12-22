@@ -49,7 +49,8 @@ struct ErrorReportScrubber: Sendable {
     /// The user's situation, not a defect: sent as a breadcrumb, never as an event.
     static let breadcrumbOnlyCodes: Set<String> = [
         "apiKeyNotConfigured", "microphonePermissionDenied", "accessibilityNotGranted", "silenceDetected",
-        "emptyTranscription", "networkUnavailable", "recordingTooLong", "fileSizeLimitReached", "401"
+        "emptyTranscription", "networkUnavailable", "recordingTooLong", "fileSizeLimitReached", "401",
+        "outOfCredit", "spendLimitReached"
     ]
 
     private let redactions: @Sendable () -> [String]

@@ -119,6 +119,21 @@ final class StreamingFormattingServiceTests: XCTestCase {
         XCTAssertEqual(body["stream"] as? Bool, true)
     }
 
+    // MARK: - Account out of credit or at its limit (issue #58)
+
+    func testStreamingAccountLimitsGiveTheirErrors() async {
+        let cases: [(code: String, expected: RecordingError)] = [
+            ("insufficient_quota", .outOfCredit), ("project_spend_limit_exceeded", .spendLimitReached)
+        ]
+        for (code, expected) in cases {
+            let error = await streamError(
+                status: 429, body: #"{"error":{"type":"insufficient_quota","code":"\#(code)"}}"#
+            )
+            XCTAssertEqual(error as? RecordingError, expected, code)
+            XCTAssertEqual(MockURLProtocol.requestCount, 1, code)
+        }
+    }
+
     // MARK: - Model unavailable
 
     private func streamError(status: Int, body: String) async -> Error? {

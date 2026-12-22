@@ -222,6 +222,21 @@ final class FormattingServiceTests: XCTestCase {
         XCTAssertEqual(body["max_completion_tokens"] as? Int, 4000)
     }
 
+    // MARK: - Account out of credit or at its limit (issue #58)
+
+    func testAccountLimitsGiveTheirErrorsWithoutRetry() async {
+        let cases: [(code: String, expected: RecordingError)] = [
+            ("insufficient_quota", .outOfCredit), ("project_spend_limit_exceeded", .spendLimitReached)
+        ]
+        for (code, expected) in cases {
+            let error = await formatError(
+                status: 429, body: #"{"error":{"type":"insufficient_quota","code":"\#(code)"}}"#
+            )
+            XCTAssertEqual(error as? RecordingError, expected, code)
+            XCTAssertEqual(MockURLProtocol.requestCount, 1, code)
+        }
+    }
+
     // MARK: - Model unavailable
 
     private func formatError(status: Int, body: String) async -> Error? {
