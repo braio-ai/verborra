@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [2.1.1] - 2026-12-22
+## [2.1.1] - 2026-12-23
 
 Fixes for crashes, AirPods sound quality and lost recordings, and clearer messages about your OpenAI account.
 
