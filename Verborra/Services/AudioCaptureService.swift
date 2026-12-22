@@ -96,6 +96,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     @ObservationIgnored private let hostFactory: @MainActor () -> any AudioEngineHosting
     @ObservationIgnored private let microphoneStatus: @MainActor () -> PermissionStatus
     @ObservationIgnored private let isRunningInput: @MainActor () -> Bool
+    @ObservationIgnored private let warmRetryDelay: Duration
     /// Set when a call on the current host timed out; only then is the host abandoned.
     private nonisolated let hostTimedOut = ManagedAtomic<Bool>(false)
     /// Bumped on every attempt and on cancel; late results from older generations are ignored.
@@ -131,6 +132,8 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     private var startsInFlight = 0
     /// A rebuild is waiting for its turn; further requests in the meantime join it.
     private var rebuildPending = false
+    /// The last build found the device not ready and its one retry is used up (issue #55).
+    private var warmRetryUsed = false
 
     // MARK: - Device format monitoring
 
@@ -193,11 +196,13 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     init(
         hostFactory: @escaping @MainActor () -> any AudioEngineHosting = { AudioEngineHost() },
         microphoneStatus: @escaping @MainActor () -> PermissionStatus = { PermissionManager.shared.microphoneStatus },
-        isRunningInput: @escaping @MainActor () -> Bool = { CoreAudioQuery.isThisProcessRunningInput() }
+        isRunningInput: @escaping @MainActor () -> Bool = { CoreAudioQuery.isThisProcessRunningInput() },
+        warmRetryDelay: Duration = .seconds(1)
     ) {
         self.hostFactory = hostFactory
         self.microphoneStatus = microphoneStatus
         self.isRunningInput = isRunningInput
+        self.warmRetryDelay = warmRetryDelay
         self.host = hostFactory()
     }
 
@@ -698,6 +703,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         // The first call comes at launch, when nothing may be checked yet; later ones follow a wake or a new default input.
         if warmDeviceID != nil, Self.idleChecks == nil { startIdleChecks() }
         warmDeviceID = .some(deviceID)
+        warmRetryUsed = false
         rebuildWarmEngine()
     }
 
@@ -705,6 +711,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     /// and never without microphone access. The host decides whether to keep, skip or build.
     /// The decision waits one main-actor turn, so a start requested in the same turn (a microphone switch, the
     /// restart on a new default input) reaches the host queue first and no build sits in front of it.
+    /// A device that has just become the default may not be ready yet, so such a build is tried once more.
     private func rebuildWarmEngine() {
         guard warmDeviceID != nil, !rebuildPending else { return }
         rebuildPending = true
@@ -721,10 +728,19 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             let host = self.host
             let outcome = await host.prewarm(deviceID: deviceID.flatMap { AudioDeviceID($0) })
             self.logWarm(outcome)
+            guard Self.isDeviceUnavailable(outcome) else {
+                self.warmRetryUsed = false
+                return
+            }
+            guard !self.warmRetryUsed else { return }
+            self.warmRetryUsed = true
+            try? await Task.sleep(for: self.warmRetryDelay)
+            self.rebuildWarmEngine()
         }
     }
 
-    /// One INFO `Warm engine` entry per outcome; ERROR when the build failed or opened the input.
+    /// One INFO `Warm engine` entry per outcome; ERROR when the build failed or opened the input,
+    /// WARN when the device was not ready.
     private func logWarm(_ outcome: WarmOutcome) {
         var metadata = ["outcome": "", "reason": "", "buildMs": ""]
         switch outcome {
@@ -744,6 +760,8 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         }
         logEngine.info("Warm engine", metadata: metadata)
         switch outcome {
+        case .failed(let failure) where Self.isDeviceUnavailable(outcome):
+            logEngine.warn("Warm engine device not ready", metadata: Self.stepAndReason(failure))
         case .failed(let failure):
             logEngine.error("Warm engine build failed", parameters: Self.stepAndReason(failure), errorCode: "warmEngineBuildFailed")
         case .openedInput:
@@ -754,6 +772,11 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         default:
             break
         }
+    }
+
+    private static func isDeviceUnavailable(_ outcome: WarmOutcome) -> Bool {
+        guard case .failed(let failure) = outcome else { return false }
+        return stepAndReason(failure)["reason"] == AudioSetupError.deviceUnavailable(step: "").reason
     }
 
     /// ERROR for an exception or start error on the engine built ahead; the attempt went on with a fresh engine.
