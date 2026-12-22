@@ -47,6 +47,40 @@ enum UpdatePolicy {
         error.domain == SUSparkleErrorDomain
             && [SUError.noUpdateError.rawValue, SUError.installationCanceledError.rawValue].contains(Int32(error.code))
     }
+
+    /// True when the network failed under the update: the user's situation, not a defect. A server error such as
+    /// 404 has no URL error under it and stays a failure, because it can mean a broken release.
+    static func isNetworkAbort(_ error: NSError) -> Bool {
+        let chain = errorChain(error)
+        return chain.count > 1 && chain.last?.domain == NSURLErrorDomain
+    }
+
+    /// What the "Update aborted" entry says: the top error, its cause and the host that failed. The descriptions can
+    /// hold the full URL, so `ErrorReportScrubber` keeps them on the Mac.
+    static func abortDetails(_ error: NSError) -> [String: String] {
+        var details = [
+            "domain": error.domain, "code": String(error.code), "description": error.localizedDescription
+        ]
+        let chain = errorChain(error)
+        if chain.count > 1, let cause = chain.last {
+            details["underlyingDomain"] = cause.domain
+            details["underlyingCode"] = String(cause.code)
+            details["underlyingDescription"] = cause.localizedDescription
+        }
+        details["host"] = chain.lazy.compactMap { $0.userInfo[NSURLErrorFailingURLErrorKey] as? URL }.first?.host()
+        return details
+    }
+
+    /// The error and its underlying errors, outermost first. Ends at a URL error: `URLSession` puts a CFNetwork
+    /// error with the same code under it, which would hide `NSURLErrorDomain`.
+    private static func errorChain(_ error: NSError) -> [NSError] {
+        var chain = [error]
+        while let last = chain.last, last.domain != NSURLErrorDomain,
+              let next = last.userInfo[NSUnderlyingErrorKey] as? NSError {
+            chain.append(next)
+        }
+        return chain
+    }
 }
 
 // MARK: - UpdateServiceProtocol
@@ -187,10 +221,10 @@ final class UpdateService: NSObject, UpdateServiceProtocol, SPUUpdaterDelegate, 
             log.info("Update check ended", metadata: [
                 "code": String(nsError.code), "description": nsError.localizedDescription
             ])
+        } else if UpdatePolicy.isNetworkAbort(nsError) {
+            log.warn("Update aborted", metadata: UpdatePolicy.abortDetails(nsError))
         } else {
-            log.error("Update aborted", parameters: [
-                "domain": nsError.domain, "code": String(nsError.code), "description": nsError.localizedDescription
-            ])
+            log.error("Update aborted", parameters: UpdatePolicy.abortDetails(nsError))
         }
     }
 
