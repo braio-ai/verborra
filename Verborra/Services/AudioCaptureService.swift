@@ -102,6 +102,9 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     private nonisolated let activeGeneration = ManagedAtomic<UInt64>(0)
     /// While the engine restarts after a device format change, "engine not running" isn't a disconnect.
     private var isRestartingAfterFormatChange = false
+    /// The host holds this recording's engine. Unlike `_isRecording` it stays set after an auto-stop,
+    /// so the `stopRecording` or `resetRecording` that follows still releases the engine (issue #46).
+    private var holdsEngine = false
     private(set) var lastBluetoothSwitchMs: Double = 0
     private(set) var lastStart = StartInfo()
     /// 0 until the tap sees the first buffer of the current start; set once there with `compareExchange`.
@@ -276,6 +279,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
         // Reuse a healthy host; replace one whose call timed out
         prepareHostForStart()
+        holdsEngine = false
 
         generation &+= 1
         let gen = generation
@@ -328,6 +332,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             // Mark as recording after engine started. Issue #28: no wait for the first buffer;
             // an engine that stops before it is caught by `updateLevelsFromAtomic` as a device error.
             _isRecording.store(true, ordering: .releasing)
+            holdsEngine = true
 
             outcome = "ok"
             logRecordingOnDevice(timings: timings)
@@ -357,6 +362,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             // Only clean up if this attempt is still the current one; a cancel already did it.
             if activeGeneration.load(ordering: .acquiring) == gen {
                 _isRecording.store(false, ordering: .releasing)
+                holdsEngine = false
                 removeDeviceFormatListener()
                 stopFileWriting()
                 cleanupBTStabilization()
@@ -387,6 +393,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         generation &+= 1
         activeGeneration.store(generation, ordering: .releasing)
         _isRecording.store(false, ordering: .releasing)
+        holdsEngine = false
         host.teardown(generation: nil)
         if let continuation = btStabilizationContinuation {
             btStabilizationContinuation = nil
@@ -496,11 +503,12 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
     func stopRecording() async throws -> Data {
         // Throw if not recording
-        guard _isRecording.load(ordering: .acquiring) else {
+        guard holdsEngine else {
             throw RecordingError.notRecording
         }
 
         _isRecording.store(false, ordering: .releasing)
+        holdsEngine = false
 
         let duration = currentDuration
         logAudio.info("stopRecording", metadata: [
@@ -539,12 +547,13 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
     func resetRecording() {
         // Ignore if not recording
-        guard _isRecording.load(ordering: .acquiring) else {
+        guard holdsEngine else {
             logAudio.info("Reset ignored — not recording")
             return
         }
 
         _isRecording.store(false, ordering: .releasing)
+        holdsEngine = false
         logAudio.info("resetRecording", metadata: [
             "deviceName": currentDeviceName ?? "Unknown",
             "deviceID": currentDeviceIDForRecording ?? "default"
@@ -621,6 +630,10 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         // Device error detection (engine stopped unexpectedly)
         if !isRestartingAfterFormatChange && !host.isEngineRunning {
             _isRecording.store(false, ordering: .releasing)
+            holdsEngine = false
+            host.teardown(generation: nil)
+            removeDeviceFormatListener()
+            stopFileWriting()
             let name = currentDeviceName
             logAudio.error("Engine stopped unexpectedly",
                           parameters: ["deviceName": currentDeviceName ?? "Unknown", "deviceID": currentDeviceIDForRecording ?? "default"],
@@ -1051,6 +1064,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             } catch {
                 guard self.activeGeneration.load(ordering: .acquiring) == gen else { return }
                 self._isRecording.store(false, ordering: .releasing)
+                self.holdsEngine = false
                 self.host.teardown(generation: gen)
                 self.logBluetooth.error("Failed to restart after format change",
                                         parameters: [

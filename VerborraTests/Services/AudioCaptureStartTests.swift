@@ -13,6 +13,8 @@ final class ScriptedEngineHost: AudioEngineHosting, @unchecked Sendable {
         var engineRunning = true
         var startCalls = 0
         var teardownCalls = 0
+        var stopCalls = 0
+        var onBuffer: (@Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void)?
         var startFails = false
         var warmFailure = ""
         var prewarmOutcome = WarmOutcome.built(ms: 1)
@@ -42,6 +44,13 @@ final class ScriptedEngineHost: AudioEngineHosting, @unchecked Sendable {
     }
 
     var startCalls: Int { state.withLock { $0.startCalls } }
+    var teardownCalls: Int { state.withLock { $0.teardownCalls } }
+    var stopCalls: Int { state.withLock { $0.stopCalls } }
+
+    /// Feeds one buffer to the tap of the last start.
+    func deliver(_ buffer: AVAudioPCMBuffer) {
+        state.withLock { $0.onBuffer }?(buffer, AVAudioTime(hostTime: 0))
+    }
 
     var currentStep: AudioSetupStep { .idle }
     var isEngineRunning: Bool { engineRunning }
@@ -53,6 +62,7 @@ final class ScriptedEngineHost: AudioEngineHosting, @unchecked Sendable {
     ) async throws -> AudioHostStartResult {
         let (fails, warmFailure, queueBlocked) = state.withLock { state in
             state.startCalls += 1
+            state.onBuffer = onBuffer
             return (state.startFails, state.warmFailure, !state.hanging.isEmpty)
         }
         // A build that hangs blocks the host's serial queue, so the start waits behind it.
@@ -78,7 +88,9 @@ final class ScriptedEngineHost: AudioEngineHosting, @unchecked Sendable {
         state.withLock { $0.teardownCalls += 1 }
     }
 
-    func stop() async {}
+    func stop() async {
+        state.withLock { $0.stopCalls += 1 }
+    }
 
     func prewarm(deviceID: AudioDeviceID?) async -> WarmOutcome {
         let (outcome, hangs) = state.withLock { state in
@@ -153,6 +165,35 @@ final class AudioCaptureStartTests: XCTestCase {
         service.updateLevelsFromAtomic()
 
         XCTAssertEqual(reported, .disconnected)
+    }
+
+    // MARK: - Every end releases the engine (issue #46)
+
+    func testEngineIsReleasedAfterADeviceError() async throws {
+        try await service.startRecording(deviceID: nil, maxDuration: .default)
+        let before = hosts[0].teardownCalls
+        hosts[0].engineRunning = false
+
+        service.updateLevelsFromAtomic()
+
+        XCTAssertEqual(hosts[0].teardownCalls, before + 1)
+    }
+
+    func testAutoStopStopsTheEngineAndReturnsTheRecording() async throws {
+        var autoStops = 0
+        service.onAutoStop = { autoStops += 1 }
+        try await service.startRecording(deviceID: nil, maxDuration: .default)
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 1))
+        let silence = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096))
+        silence.frameLength = 4096
+        for _ in 1...101 { hosts[0].deliver(silence) }
+
+        service.updateLevelsFromAtomic()
+        XCTAssertEqual(autoStops, 1)
+        let recording = try await service.stopRecording()
+
+        XCTAssertEqual(hosts[0].stopCalls, 1)
+        XCTAssertGreaterThan(recording.count, 44, "more than the WAV header")
     }
 
     // MARK: - Engine built ahead
