@@ -1043,7 +1043,8 @@ final class RecordingViewModel {
                             accumulated += token
                             chatSession?.updateLastAssistantContent(accumulated)
                         }
-                    } catch let error as RecordingError where error.isModelUnavailable || error.isAccountLimit {
+                    } catch let error as RecordingError where error.isModelUnavailable || error.isAccountLimit
+                        || error == .regionNotSupported {
                         // The same request would be rejected again — show the error
                         throw error
                     } catch {
@@ -1470,7 +1471,8 @@ final class RecordingViewModel {
                                 accumulated += token
                                 chatSession?.updateLastAssistantContent(accumulated)
                             }
-                        } catch let error as RecordingError where error.isModelUnavailable || error.isAccountLimit {
+                        } catch let error as RecordingError where error.isModelUnavailable || error.isAccountLimit
+                            || error == .regionNotSupported {
                             // The same request would be rejected again — show the error
                             throw error
                         } catch {

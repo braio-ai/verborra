@@ -256,6 +256,9 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
             )
             return error
         }
+        if RecordingError.isRegionNotSupported(status: status, body: body) {
+            return RecordingError.regionNotSupported
+        }
         log.error(
             "Streaming API error",
             parameters: [

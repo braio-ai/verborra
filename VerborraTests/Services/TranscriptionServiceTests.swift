@@ -294,6 +294,21 @@ final class TranscriptionServiceTests: XCTestCase {
         XCTAssertEqual(MockURLProtocol.requestCount, 1)
     }
 
+    // MARK: - Region OpenAI does not serve (issue #56)
+
+    func testRegionBlockGivesRegionNotSupportedWithoutRetry() async {
+        let error = await transcribeError(status: 403, body: #"{"error":{"code":"unsupported_country_region_territory"}}"#)
+        XCTAssertEqual(error as? RecordingError, .regionNotSupported)
+        XCTAssertEqual(MockURLProtocol.requestCount, 1)
+    }
+
+    func testOther403StaysTranscriptionFailed() async {
+        let body = #"{"error":{"code":"other"}}"#
+        let error = await transcribeError(status: 403, body: body)
+        XCTAssertEqual(error as? RecordingError, .transcriptionFailed(body))
+        XCTAssertEqual(MockURLProtocol.requestCount, 1)
+    }
+
     // MARK: - Model unavailable
 
     private func transcribeError(status: Int, body: String) async -> Error? {

@@ -178,6 +178,9 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                         )
                         throw RecordingError.modelUnavailable(modelName: model.displayName, kind: .text)
                     }
+                    if RecordingError.isRegionNotSupported(status: httpResponse.statusCode, body: message) {
+                        throw RecordingError.regionNotSupported
+                    }
                     log.error(
                         "Chat Completions API error",
                         parameters: [
