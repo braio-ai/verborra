@@ -371,6 +371,11 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         return nil
     }
 
+    /// Whether an engine just built ahead may stay.
+    static func keepsBuilt(defaultAtBuild: AudioDeviceID?, defaultAfter: AudioDeviceID?, isBluetoothAfter: Bool) -> Bool {
+        defaultAtBuild == defaultAfter && !isBluetoothAfter
+    }
+
     /// The device whose transport decides the Bluetooth flag of a start: the one asked for, else the system
     /// default input. For System Default the engine resolves to its private aggregate, never Bluetooth, so the
     /// resolved device is only the last resort.
@@ -640,7 +645,8 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         guard !abandoned.load(ordering: .acquiring) else { return .skipped(.disabled) }
         defer { setStep(.idle) }
         let defaultNow = CoreAudioQuery.defaultInputDevice()
-        if let warm, warm.builtFor == deviceID, warm.deviceAtBuild == defaultNow,
+        let isBluetooth = Self.touchesBluetooth(deviceID, defaultInput: defaultNow)
+        if !isBluetooth, let warm, warm.builtFor == deviceID, warm.deviceAtBuild == defaultNow,
            !warm.configurationChanged.load(ordering: .relaxed),
            !Self.slept(sleepOffsetAtBuild: warm.sleepOffsetAtBuild, sleepOffsetNow: Self.sleepOffsetNs()) {
             return .kept
@@ -649,7 +655,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
 
         let target = deviceID ?? defaultNow
         if let reason = Self.prewarmSkip(
-            isBluetooth: target.map(CoreAudioQuery.isBluetooth) ?? false,
+            isBluetooth: isBluetooth,
             hasInput: target.map(CoreAudioQuery.hasInputStreams) ?? false,
             engineActive: engineBox.withLock { $0 != nil },
             disabled: Self.warmDisabled.load(ordering: .relaxed)
@@ -678,6 +684,14 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
             Self.warmDisabled.store(true, ordering: .relaxed)
             return .openedInput
         }
+        let defaultAfter = CoreAudioQuery.defaultInputDevice()
+        guard Self.keepsBuilt(
+            defaultAtBuild: defaultNow, defaultAfter: defaultAfter,
+            isBluetoothAfter: Self.touchesBluetooth(deviceID, defaultInput: defaultAfter)
+        ) else {
+            _ = VBRTryCatch { created.engine.stop() }
+            return .skipped(.bluetooth)
+        }
 
         let built = WarmEngine(
             engine: created.engine, builtFor: deviceID, device: created.device,
@@ -689,6 +703,12 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         ) { _ in changed.store(true, ordering: .relaxed) }
         warm = built
         return .built(ms: Self.ms(since: started))
+    }
+
+    /// A new engine sits on the default input until its device is set, so a Bluetooth default input counts
+    /// even when the engine is for another microphone.
+    private static func touchesBluetooth(_ deviceID: AudioDeviceID?, defaultInput: AudioDeviceID?) -> Bool {
+        [deviceID, defaultInput].compactMap { $0 }.contains(where: CoreAudioQuery.isBluetooth)
     }
 
     /// Hands the built-ahead engine to a start; it is never built ahead twice.

@@ -53,6 +53,27 @@ struct WarmEngineDecisionTests {
         #expect(AudioEngineHost.prewarmSkip(isBluetooth: false, hasInput: true, engineActive: false, disabled: false) == nil)
     }
 
+    /// Issue #46: a Bluetooth default input never gets an engine, whatever else holds.
+    @Test func aBluetoothInputAlwaysSkips() {
+        for hasInput in [true, false] {
+            for engineActive in [true, false] {
+                for disabled in [true, false] {
+                    #expect(AudioEngineHost.prewarmSkip(
+                        isBluetooth: true, hasInput: hasInput, engineActive: engineActive, disabled: disabled
+                    ) == .bluetooth)
+                }
+            }
+        }
+    }
+
+    /// Issue #46: the default input can become a headset while the engine is being built.
+    @Test func aBuiltEngineStaysOnlyOnTheSameNonBluetoothInput() {
+        #expect(AudioEngineHost.keepsBuilt(defaultAtBuild: Self.builtIn, defaultAfter: Self.builtIn, isBluetoothAfter: false))
+        #expect(!AudioEngineHost.keepsBuilt(defaultAtBuild: Self.builtIn, defaultAfter: Self.usb, isBluetoothAfter: false))
+        #expect(!AudioEngineHost.keepsBuilt(defaultAtBuild: Self.builtIn, defaultAfter: nil, isBluetoothAfter: false))
+        #expect(!AudioEngineHost.keepsBuilt(defaultAtBuild: Self.builtIn, defaultAfter: Self.builtIn, isBluetoothAfter: true))
+    }
+
     /// The Bluetooth flag of a start comes from the device asked for, else the system default input; the
     /// engine's resolved device is only the last resort (for System Default it is the engine's private aggregate).
     @Test func transportDeviceComesFromTheRequestOrTheDefaultInput() {
