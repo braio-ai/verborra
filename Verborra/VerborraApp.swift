@@ -131,10 +131,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ])
         logLegacyDefaultsMigration()
 
-        // Issue #30: after the exception handler, so the SDK chains to it; before anything else can fail
-        errorReportingService.apply(enabled: appSettings.isErrorReportingEnabled)
-        // Issue #31: starts only once onboarding is complete; a fresh install sends nothing before that
-        analyticsService.apply(enabled: appSettings.isAnalyticsEnabled)
+        // Issue #54: not `apply(enabled: false)`, which deletes the developer's install ID and unsent data
+        if !Self.isTestHost(environment: ProcessInfo.processInfo.environment) {
+            // Issue #30: after the exception handler, so the SDK chains to it; before anything else can fail
+            errorReportingService.apply(enabled: appSettings.isErrorReportingEnabled)
+            // Issue #31: starts only once onboarding is complete; a fresh install sends nothing before that
+            analyticsService.apply(enabled: appSettings.isAnalyticsEnabled)
+        }
 
         // Issue #3: Sparkle checks GitHub Releases daily (stays stopped in DEBUG or without a public key)
         updateService.start()
@@ -214,6 +217,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private static var postHogProjectKey: String {
         Bundle.main.infoDictionary?["PostHogProjectKey"] as? String ?? ""
+    }
+
+    /// Issue #54: true when the app hosts the unit tests.
+    static func isTestHost(environment: [String: String]) -> Bool {
+        environment["XCTestConfigurationFilePath"] != nil
     }
 
     private static var isDebugBuild: Bool {
