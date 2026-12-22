@@ -161,6 +161,15 @@ final class TranscriptionService: TranscriptionServiceProtocol, STTServiceProtoc
                 default:
                     let message = String(data: data, encoding: .utf8) ?? "Status \(httpResponse.statusCode)"
                     try throwIfModelUnavailable(status: httpResponse.statusCode, body: message, model: model)
+                    if RecordingError.isRegionNotSupported(status: httpResponse.statusCode, body: message) {
+                        let error = RecordingError.regionNotSupported
+                        log.warn(
+                            "OpenAI region not supported",
+                            metadata: ["code": error.reportCode, "model": model.rawValue, "status": "\(httpResponse.statusCode)"]
+                                .merging(RecordingError.openAIReportParameters(in: message)) { old, _ in old }
+                        )
+                        throw error
+                    }
                     logFailure(
                         ["status": "\(httpResponse.statusCode)"]
                             .merging(RecordingError.openAIReportParameters(in: message)) { old, _ in old },

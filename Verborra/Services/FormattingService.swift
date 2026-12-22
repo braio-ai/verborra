@@ -178,6 +178,15 @@ final class FormattingService: FormattingServiceProtocol, LLMServiceProtocol {
                         )
                         throw RecordingError.modelUnavailable(modelName: model.displayName, kind: .text)
                     }
+                    if RecordingError.isRegionNotSupported(status: httpResponse.statusCode, body: message) {
+                        let error = RecordingError.regionNotSupported
+                        log.warn(
+                            "OpenAI region not supported",
+                            metadata: ["code": error.reportCode, "model": model.rawValue, "status": "\(httpResponse.statusCode)"]
+                                .merging(RecordingError.openAIReportParameters(in: message)) { old, _ in old }
+                        )
+                        throw error
+                    }
                     log.error(
                         "Chat Completions API error",
                         parameters: [

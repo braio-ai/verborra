@@ -15,6 +15,10 @@ final class APIErrorLogTests: XCTestCase {
     {"error":{"message":"Rate limit reached for org-secret","type":"requests","code":"rate_limit_exceeded"}}
     """#.utf8)
 
+    private static let regionBody = Data(#"""
+    {"error":{"message":"Country not supported for org-secret","type":"request_forbidden","code":"unsupported_country_region_territory"}}
+    """#.utf8)
+
     private var session: URLSession!
     private var capture: LogCapture!
     private var restoreLogger: (() -> Void)?
@@ -108,6 +112,28 @@ final class APIErrorLogTests: XCTestCase {
                 XCTAssertNil(parameters["body"])
                 XCTAssertFalse(parameters.values.contains { $0.contains("org-secret") })
             }
+        }
+    }
+
+    /// Issue #56: each service warns once that OpenAI blocks the region, and logs no error.
+    func testRegionBlock_logsOneWarningInEveryService() async throws {
+        let services: [(call: () async -> Void, model: String)] = [
+            (transcribe, STTModel.default.rawValue), (format, LLMModel.default.rawValue),
+            (stream, LLMModel.default.rawValue)
+        ]
+        MockURLProtocol.mockResponses = [(Self.regionBody, response(403, url: "https://api.openai.com"), nil)]
+        for (index, service) in services.enumerated() {
+            let before = capture.entries.count
+            await service.call()
+            let entries = capture.entries.dropFirst(before).filter { $0.category == "api" }
+
+            XCTAssertFalse(entries.contains { $0.level == "ERROR" }, "\(index)")
+            let warnings = entries.filter { $0.level == "WARN" }
+            XCTAssertEqual(warnings.map(\.message), ["OpenAI region not supported"], "\(index)")
+            XCTAssertEqual(warnings.first?.metadata, [
+                "code": "regionNotSupported", "status": "403", "model": service.model,
+                "openaiCode": "unsupported_country_region_territory", "openaiType": "request_forbidden"
+            ], "\(index)")
         }
     }
 

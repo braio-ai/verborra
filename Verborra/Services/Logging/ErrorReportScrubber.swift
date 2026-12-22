@@ -50,7 +50,7 @@ struct ErrorReportScrubber: Sendable {
     static let breadcrumbOnlyCodes: Set<String> = [
         "apiKeyNotConfigured", "microphonePermissionDenied", "accessibilityNotGranted", "silenceDetected",
         "emptyTranscription", "networkUnavailable", "recordingTooLong", "fileSizeLimitReached", "401",
-        "outOfCredit", "spendLimitReached"
+        "outOfCredit", "spendLimitReached", "regionNotSupported"
     ]
 
     private let redactions: @Sendable () -> [String]

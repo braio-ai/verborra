@@ -729,6 +729,23 @@
         }
       }
     },
+    "overlay.notice.regionNotSupported.title" : {
+      "comment" : "Floating window notice title: OpenAI does not serve the user's country or region.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI Not Available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI недоступен"
+          }
+        }
+      }
+    },
     "overlay.notice.targetUnavailable.title" : {
       "comment" : "Floating window notice title: the app to paste into is gone.",
       "localizations" : {
@@ -1889,6 +1906,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте лимиты в аккаунте OpenAI."
+          }
+        }
+      }
+    },
+    "error.regionNotSupported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI does not work in your region."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI не работает в вашем регионе."
           }
         }
       }

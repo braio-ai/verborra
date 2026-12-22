@@ -134,6 +134,14 @@ final class StreamingFormattingServiceTests: XCTestCase {
         }
     }
 
+    // MARK: - Region OpenAI does not serve (issue #56)
+
+    func testStreamingRegionBlockGivesRegionNotSupported() async {
+        let error = await streamError(status: 403, body: #"{"error":{"code":"unsupported_country_region_territory"}}"#)
+        XCTAssertEqual(error as? RecordingError, .regionNotSupported)
+        XCTAssertEqual(MockURLProtocol.requestCount, 1)
+    }
+
     // MARK: - Model unavailable
 
     private func streamError(status: Int, body: String) async -> Error? {

@@ -237,6 +237,14 @@ final class FormattingServiceTests: XCTestCase {
         }
     }
 
+    // MARK: - Region OpenAI does not serve (issue #56)
+
+    func testRegionBlockGivesRegionNotSupportedWithoutRetry() async {
+        let error = await formatError(status: 403, body: #"{"error":{"code":"unsupported_country_region_territory"}}"#)
+        XCTAssertEqual(error as? RecordingError, .regionNotSupported)
+        XCTAssertEqual(MockURLProtocol.requestCount, 1)
+    }
+
     // MARK: - Model unavailable
 
     private func formatError(status: Int, body: String) async -> Error? {
