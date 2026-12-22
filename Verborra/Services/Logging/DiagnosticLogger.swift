@@ -17,6 +17,24 @@ struct LogFilterSnapshot: Sendable, Equatable {
     var isRecordingActive: Bool
 }
 
+// MARK: - LogSinkLock
+
+/// A lock around an optional sink. The closure sits in a struct and the type is not generic on purpose: otherwise each
+/// read wraps the closure in one more thunk, and a later call overflows the stack (issue #53).
+struct LogSinkLock: Sendable {
+    typealias Sink = @Sendable (LogEntry) -> Void
+
+    private struct State {
+        var call: Sink?
+    }
+
+    private let lock = OSAllocatedUnfairLock(initialState: State())
+
+    func withLock<R: Sendable>(_ body: @Sendable (inout Sink?) throws -> R) rethrows -> R {
+        try lock.withLock { try body(&$0.call) }
+    }
+}
+
 // MARK: - DiagnosticLogger
 
 /// Dual-sink facade: os.Logger + JSONLFileWriter.
@@ -43,11 +61,11 @@ final class DiagnosticLogger: @unchecked Sendable {
     )
 
     /// Entry interceptor for tests. Always `nil` in the app.
-    static let testEntrySink = OSAllocatedUnfairLock<(@Sendable (LogEntry) -> Void)?>(initialState: nil)
+    static let testEntrySink = LogSinkLock()
 
     /// Issue #30: the error reporter's sink, set only while the user opted in. Gets INFO, WARN and ERROR entries
     /// at every local log level (OFF included), never DEBUG. Called on the caller's thread; it must only enqueue.
-    static let remoteSink = OSAllocatedUnfairLock<(@Sendable (LogEntry) -> Void)?>(initialState: nil)
+    static let remoteSink = LogSinkLock()
 
     static func updateFilterSnapshot(level: LogLevel) {
         filterSnapshot.withLock { $0.level = level }

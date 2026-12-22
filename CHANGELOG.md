@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Verborra no longer quits by itself after it has been running for a while.
+
 ## [2.1.0] - 2026-12-02
 
 A compact dictation mode, a Recording window settings tab, a calmer processing label, and optional crash reports and anonymous usage statistics.
