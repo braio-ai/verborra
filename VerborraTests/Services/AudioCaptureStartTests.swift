@@ -248,6 +248,22 @@ final class AudioCaptureStartTests: XCTestCase {
         XCTAssertEqual(errors("inputLeftOpen").count, 0)
     }
 
+    /// A check whose wait ended while the main thread was busy must not judge an exit that came after it (issue #46).
+    func testCancelledIdleCheckGivesTheNewExitItsTwoSeconds() async throws {
+        service.cancelStart()
+        try await Task.sleep(for: .milliseconds(50))
+        let mainIsBusy = DispatchTime.now() + 2.2
+        while DispatchTime.now() < mainIsBusy {}
+
+        inputRuns = true
+        service.cancelStart()
+        try await Task.sleep(for: .milliseconds(200))
+        inputRuns = false
+
+        XCTAssertEqual(hosts.count, 1)
+        XCTAssertEqual(errors("inputLeftOpen").count, 0)
+    }
+
     // MARK: - Engine built ahead
 
     /// The engine is rebuilt after every teardown path, for the Settings microphone, never while recording.

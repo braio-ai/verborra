@@ -682,7 +682,8 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         Self.idleChecks?.cancel()
         Self.idleChecks = Task { @MainActor [weak self] in
             var pause = Duration.seconds(2)
-            while (try? await Task.sleep(for: pause)) != nil, let self {
+            // The wait can end just before a new exit cancels this task, so its result alone is not enough.
+            while (try? await Task.sleep(for: pause)) != nil, !Task.isCancelled, let self {
                 self.closeInputLeftOpen()
                 pause = .seconds(5)
             }
