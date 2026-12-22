@@ -8,6 +8,12 @@ final class APIErrorLogTests: XCTestCase {
     private static let quotaBody = Data(#"""
     {"error":{"message":"You exceeded your current quota for org-secret","type":"insufficient_quota","code":"insufficient_quota"}}
     """#.utf8)
+    private static let spendLimitBody = Data(#"""
+    {"error":{"message":"org-secret reached its limit","type":"insufficient_quota","code":"project_spend_limit_exceeded"}}
+    """#.utf8)
+    private static let rateLimitBody = Data(#"""
+    {"error":{"message":"Rate limit reached for org-secret","type":"requests","code":"rate_limit_exceeded"}}
+    """#.utf8)
 
     private var session: URLSession!
     private var capture: LogCapture!
@@ -43,17 +49,28 @@ final class APIErrorLogTests: XCTestCase {
         _ = try? await service.format(text: "hello", systemPrompt: "Format", textLanguage: .en, model: .default)
     }
 
-    func testQuotaError_carriesOpenAICodeAndTypeWithoutTheMessage() async throws {
+    private func stream() async {
+        let service = StreamingFormattingService(
+            apiKeyProvider: { "sk-test-key-12345678901234567890" }, session: session
+        )
+        do {
+            for try await _ in service.streamFormat(
+                text: "hello", systemPrompt: "Format", textLanguage: .en, model: .default
+            ) {}
+        } catch {}
+    }
+
+    func testRateLimitError_carriesOpenAICodeAndTypeWithoutTheMessage() async throws {
         let url = "https://api.openai.com/v1/chat/completions"
-        MockURLProtocol.mockResponses = [(Self.quotaBody, response(429, url: url), nil)]
+        MockURLProtocol.mockResponses = [(Self.rateLimitBody, response(429, url: url), nil)]
         await format()
 
         let entries = capture.entries.filter { $0.level == "ERROR" && $0.category == "api" }
         XCTAssertFalse(entries.isEmpty)
         for entry in entries {
             let parameters = try XCTUnwrap(entry.error?.parameters, entry.message)
-            XCTAssertEqual(parameters["openaiCode"], "insufficient_quota", entry.message)
-            XCTAssertEqual(parameters["openaiType"], "insufficient_quota", entry.message)
+            XCTAssertEqual(parameters["openaiCode"], "rate_limit_exceeded", entry.message)
+            XCTAssertEqual(parameters["openaiType"], "requests", entry.message)
             XCTAssertNil(parameters["message"], entry.message)
         }
         let final = try XCTUnwrap(capture.entries("Chat Completions API error").last?.error?.parameters)
@@ -61,6 +78,37 @@ final class APIErrorLogTests: XCTestCase {
         XCTAssertEqual(final["attempt"], "3")
         XCTAssertEqual(final["model"], LLMModel.default.rawValue)
         XCTAssertNotNil(Int(final["elapsedMs"] ?? ""))
+    }
+
+    /// Issue #58: each service says once that the account is at its limit, and nothing OpenAI wrote about the account.
+    func testAccountLimit_logsOneEntryInEveryService() async throws {
+        let cases: [(body: Data, code: String, openaiCode: String)] = [
+            (Self.quotaBody, "outOfCredit", "insufficient_quota"),
+            (Self.spendLimitBody, "spendLimitReached", "project_spend_limit_exceeded")
+        ]
+        let services: [(call: () async -> Void, model: String)] = [
+            (transcribe, STTModel.default.rawValue), (format, LLMModel.default.rawValue),
+            (stream, LLMModel.default.rawValue)
+        ]
+        for (body, code, openaiCode) in cases {
+            MockURLProtocol.mockResponses = [(body, response(429, url: "https://api.openai.com"), nil)]
+            for (index, service) in services.enumerated() {
+                let before = capture.entries.count
+                await service.call()
+                let errors = capture.entries.dropFirst(before).filter { $0.level == "ERROR" && $0.category == "api" }
+
+                XCTAssertEqual(errors.map(\.message), ["OpenAI account limit"], "\(code) \(index)")
+                let context = try XCTUnwrap(errors.first?.error)
+                XCTAssertEqual(context.errorCode, code)
+                let parameters = try XCTUnwrap(context.parameters)
+                XCTAssertEqual(parameters["openaiCode"], openaiCode)
+                XCTAssertEqual(parameters["status"], "429")
+                XCTAssertEqual(parameters["model"], service.model)
+                XCTAssertNil(parameters["message"])
+                XCTAssertNil(parameters["body"])
+                XCTAssertFalse(parameters.values.contains { $0.contains("org-secret") })
+            }
+        }
     }
 
     func testThree500s_giveOneFinalTranscriptionError() async throws {

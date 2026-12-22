@@ -248,6 +248,12 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
             return RecordingError.modelUnavailable(modelName: model.displayName, kind: .text)
         }
         if let error = RecordingError.accountLimit(status: status, body: body) {
+            log.error(
+                "OpenAI account limit",
+                parameters: ["model": model.rawValue, "status": "\(status)"]
+                    .merging(RecordingError.openAIReportParameters(in: body)) { old, _ in old },
+                errorCode: error.reportCode
+            )
             return error
         }
         log.error(
