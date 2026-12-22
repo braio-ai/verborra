@@ -127,6 +127,25 @@ struct ErrorReportScrubberTests {
         #expect(try #require(scrubber.payload(for: settings)).data.isEmpty)
     }
 
+    /// Issue #57: an aborted update names its cause and host, never the text that holds the full URL.
+    @Test func abortCause_survivesOnlyInUpdate() throws {
+        let sent = ["underlyingDomain": "NSURLErrorDomain", "underlyingCode": "-1009", "host": "example.com"]
+        let details = sent.merging(["underlyingDescription": "https://example.com/a failed"]) { $1 }
+
+        let error = try #require(scrubber.payload(for: errorEntry(category: .update, parameters: details)))
+        #expect(error.kind == .event(level: .error))
+        #expect(error.data.filter { details.keys.contains($0.key) } == sent)
+
+        let warning = try #require(scrubber.payload(for: LogEntry(
+            severityLabel: "WARN", category: .update, sessionId: "s", message: "Update aborted", metadata: details
+        )))
+        #expect(warning.kind == .breadcrumb(level: .warning))
+        #expect(warning.data == sent)
+
+        let audio = try #require(scrubber.payload(for: errorEntry(category: .audio, parameters: details)))
+        #expect(audio.data.keys.allSatisfy { !details.keys.contains($0) })
+    }
+
     @Test func debugEntry_givesNil() {
         let entry = LogEntry(level: .debug, category: .api, sessionId: "s", message: Self.transcript)
         #expect(scrubber.payload(for: entry) == nil)
