@@ -133,7 +133,8 @@ final class AudioCaptureStartTests: XCTestCase {
             let host = ScriptedEngineHost()
             self.hosts.append(host)
             return host
-        }, microphoneStatus: { [unowned self] in self.permission }, isRunningInput: { [unowned self] in self.inputRuns })
+        }, microphoneStatus: { [unowned self] in self.permission }, isRunningInput: { [unowned self] in self.inputRuns },
+           warmRetryDelay: .milliseconds(50))
         capture = LogCapture()
         restoreLogger = capture.install()
     }
@@ -247,6 +248,22 @@ final class AudioCaptureStartTests: XCTestCase {
         XCTAssertEqual(errors("inputLeftOpen").count, 0)
     }
 
+    /// A check whose wait ended while the main thread was busy must not judge an exit that came after it (issue #46).
+    func testCancelledIdleCheckGivesTheNewExitItsTwoSeconds() async throws {
+        service.cancelStart()
+        try await Task.sleep(for: .milliseconds(50))
+        let mainIsBusy = DispatchTime.now() + 2.2
+        while DispatchTime.now() < mainIsBusy {}
+
+        inputRuns = true
+        service.cancelStart()
+        try await Task.sleep(for: .milliseconds(200))
+        inputRuns = false
+
+        XCTAssertEqual(hosts.count, 1)
+        XCTAssertEqual(errors("inputLeftOpen").count, 0)
+    }
+
     // MARK: - Engine built ahead
 
     /// The engine is rebuilt after every teardown path, for the Settings microphone, never while recording.
@@ -318,6 +335,25 @@ final class AudioCaptureStartTests: XCTestCase {
         try await service.startRecording(deviceID: nil, maxDuration: .default)
         XCTAssertEqual(errors("warmEngineStartFailed").count, 1)
         XCTAssertEqual(errors("warmEngineStartFailed").first?.error?.parameters?["step"], "start")
+    }
+
+    /// A new default microphone may need a moment (issue #55): one retry per request, and never an ERROR.
+    func testDeviceUnavailableBuildWarnsAndRetriesOnce() async throws {
+        let host = hosts[0]
+        host.configure { $0.prewarmOutcome = .failed("readFormats: device unavailable") }
+        service.prewarm(deviceID: "42")
+        await waitUntil { !capture.entries("Warm engine device not ready").isEmpty }
+        XCTAssertEqual(capture.entries("Warm engine device not ready").first?.level, "WARN")
+        XCTAssertEqual(capture.entries("Warm engine device not ready").first?.metadata?["step"], "readFormats")
+
+        await waitUntil { host.prewarmDeviceIDs.count == 2 }
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(host.prewarmDeviceIDs, [42, 42], "a second failure in a row does not retry")
+
+        service.prewarm(deviceID: "43")
+        await waitUntil { host.prewarmDeviceIDs.count == 4 }
+        XCTAssertEqual(host.prewarmDeviceIDs, [42, 42, 43, 43], "a new request gets its own retry")
+        XCTAssertEqual(errors("warmEngineBuildFailed").count, 0)
     }
 
     func testNoPermissionSkipsWithoutAHostCall() async throws {

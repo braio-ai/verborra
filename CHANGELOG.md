@@ -17,6 +17,7 @@ Fixes for crashes, AirPods sound quality and lost recordings, and clearer messag
 - AirPods return to their normal sound quality after a recording ends, however it ends.
 - A recording that stops by itself, at the time limit or after a long silence, is no longer lost.
 - When your OpenAI account is out of credit or has reached its spend limit, Verborra says so at once instead of trying again and showing "Server error: 429".
+- After you switch microphones, for example when you take off a Bluetooth headset, the next dictation starts as fast as usual.
 
 ## [2.1.0] - 2026-12-02
 
