@@ -110,4 +110,46 @@ final class WarmEngineHardwareTests: XCTestCase {
 
         XCTAssertTrue(result.timings.reusedTriggerEngine)
     }
+
+    // MARK: - Abandoned host (issue #46)
+
+    /// Work queued on an abandoned host opens no microphone.
+    func testAbandonedHostStartsNothing() async {
+        let host = AudioEngineHost()
+        host.abandon()
+
+        do {
+            _ = try await host.start(deviceID: nil, generation: 1) { _, _ in }
+            XCTFail("an abandoned host must not start")
+            await host.stop()
+        } catch {
+            XCTAssertEqual(error as? AudioSetupError, .cancelled)
+        }
+        do {
+            _ = try await host.startBluetoothTrigger(deviceID: nil, generation: 1)
+            XCTFail("an abandoned host must not start a trigger")
+            await host.stop()
+        } catch {
+            XCTAssertEqual(error as? AudioSetupError, .cancelled)
+        }
+        let outcome = await host.prewarm(deviceID: nil)
+        XCTAssertEqual(outcome, .skipped(.disabled))
+        XCTAssertFalse(host.isEngineRunning)
+    }
+
+    func testAbandonedHostReleasesTheInput() async throws {
+        try XCTSkipUnless(hardwareEnabled, "set TEST_RUNNER_VERBORRA_AUDIO_HARDWARE=1")
+        let requested = try usableInput().requested
+        let host = AudioEngineHost()
+        _ = try await host.start(deviceID: requested, generation: 1) { _, _ in }
+        XCTAssertTrue(CoreAudioQuery.isThisProcessRunningInput())
+
+        host.abandon()
+
+        let deadline = ContinuousClock.now + .seconds(1)
+        while CoreAudioQuery.isThisProcessRunningInput(), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertFalse(CoreAudioQuery.isThisProcessRunningInput())
+    }
 }

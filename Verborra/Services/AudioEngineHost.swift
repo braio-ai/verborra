@@ -286,6 +286,9 @@ protocol AudioEngineHosting: AnyObject, Sendable {
     /// Fire-and-forget teardown of `generation` (or whatever engine is current).
     func teardown(generation: UInt64?)
     func stop() async
+    /// Issue #46: the facade drops this host. It opens no microphone from now on, and its engines are
+    /// released as soon as the call that hangs returns. Never blocks.
+    func abandon()
     /// Issue #28: builds the next engine ahead for `deviceID` (nil = system default) and keeps it
     /// stopped, with no tap; the next matching `start` records on it.
     func prewarm(deviceID: AudioDeviceID?) async -> WarmOutcome
@@ -293,6 +296,7 @@ protocol AudioEngineHosting: AnyObject, Sendable {
 
 extension AudioEngineHosting {
     func prewarm(deviceID: AudioDeviceID?) async -> WarmOutcome { .skipped(.disabled) }
+    func abandon() {}
 }
 
 // MARK: - AudioEngineHost
@@ -308,6 +312,8 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
     private var engineGeneration: UInt64 = 0
 
     private let currentStepRaw = ManagedAtomic<Int>(AudioSetupStep.idle.rawValue)
+    /// Set once by `abandon()`; calls already queued then start nothing.
+    private let abandoned = ManagedAtomic<Bool>(false)
 
     /// An engine built ahead: created, device set, formats read, `prepare()`d; never started, no tap.
     private final class WarmEngine {
@@ -414,11 +420,13 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
     /// Returns the resolved device. The next `start` replaces this engine.
     func startBluetoothTrigger(deviceID: AudioDeviceID?, generation: UInt64) async throws -> AudioDeviceID {
         try await runOnQueue {
+            try self.checkNotAbandoned()
             self.setStep(.btTrigger)
             defer { self.setStep(.idle) }
             self.discardEngine()
             let engine = AVAudioEngine()
             let resolved = try self.applyDevice(deviceID, to: engine)
+            try self.checkNotAbandoned()
             var startError: Error?
             if let exception = VBRTryCatch({
                 engine.prepare()
@@ -451,7 +459,19 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         _ = try? await runOnQueue { self.discardEngine() }
     }
 
+    func abandon() {
+        abandoned.store(true, ordering: .releasing)
+        queue.async {
+            self.discardEngine()
+            self.discardWarm()
+        }
+    }
+
     // MARK: - Private (host queue only)
+
+    private func checkNotAbandoned() throws {
+        if abandoned.load(ordering: .acquiring) { throw AudioSetupError.cancelled }
+    }
 
     private func runOnQueue<T>(_ work: @escaping () throws -> T) async throws -> T {
         try await withCheckedThrowingContinuation { continuation in
@@ -470,6 +490,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         generation: UInt64,
         onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
     ) throws -> AudioHostStartResult {
+        try checkNotAbandoned()
         defer { setStep(.idle) }
         if let reused = try startOnTrigger(generation: generation, onBuffer: onBuffer) {
             return reused
@@ -532,6 +553,8 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
         generation: UInt64,
         onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
     ) throws -> AudioHostStartResult {
+        // The engine calls before this one may have hung until the facade gave up on this host.
+        try checkNotAbandoned()
         let (engine, resolved, format) = (created.engine, created.device, created.format)
         var timings = startTimings
 
@@ -614,6 +637,7 @@ final class AudioEngineHost: AudioEngineHosting, @unchecked Sendable {
     /// is kept or a skip applies. An old built-ahead engine is discarded first, so none is ever left stale;
     /// one built before a sleep is never kept.
     private func performPrewarm(deviceID: AudioDeviceID?) -> WarmOutcome {
+        guard !abandoned.load(ordering: .acquiring) else { return .skipped(.disabled) }
         defer { setStep(.idle) }
         let defaultNow = CoreAudioQuery.defaultInputDevice()
         if let warm, warm.builtFor == deviceID, warm.deviceAtBuild == defaultNow,

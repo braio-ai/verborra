@@ -211,9 +211,15 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         logEngine.info("Audio host abandoned after timeout", metadata: [
             "step": host.currentStep.name
         ])
+        abandonHost()
+        return true
+    }
+
+    /// Replaces the host; the old one releases its engines once the call that hangs returns.
+    private func abandonHost() {
+        host.abandon()
         host = hostFactory()
         hostTimedOut.store(false, ordering: .releasing)
-        return true
     }
 
     /// Marks the current host as stuck; called from the timeout paths.
@@ -1044,8 +1050,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
         // Restart with a fresh engine off the main thread
         if hostTimedOut.load(ordering: .acquiring) {
-            host = hostFactory()
-            hostTimedOut.store(false, ordering: .releasing)
+            abandonHost()
         }
         let restartDeviceID = currentDeviceIDForRecording.flatMap { AudioDeviceID($0) }
         Task { @MainActor in

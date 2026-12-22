@@ -14,6 +14,7 @@ final class ScriptedEngineHost: AudioEngineHosting, @unchecked Sendable {
         var startCalls = 0
         var teardownCalls = 0
         var stopCalls = 0
+        var abandonCalls = 0
         var onBuffer: (@Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void)?
         var startFails = false
         var warmFailure = ""
@@ -46,6 +47,7 @@ final class ScriptedEngineHost: AudioEngineHosting, @unchecked Sendable {
     var startCalls: Int { state.withLock { $0.startCalls } }
     var teardownCalls: Int { state.withLock { $0.teardownCalls } }
     var stopCalls: Int { state.withLock { $0.stopCalls } }
+    var abandonCalls: Int { state.withLock { $0.abandonCalls } }
 
     /// Feeds one buffer to the tap of the last start.
     func deliver(_ buffer: AVAudioPCMBuffer) {
@@ -90,6 +92,10 @@ final class ScriptedEngineHost: AudioEngineHosting, @unchecked Sendable {
 
     func stop() async {
         state.withLock { $0.stopCalls += 1 }
+    }
+
+    func abandon() {
+        state.withLock { $0.abandonCalls += 1 }
     }
 
     func prewarm(deviceID: AudioDeviceID?) async -> WarmOutcome {
@@ -297,5 +303,6 @@ final class AudioCaptureStartTests: XCTestCase {
         }
         await waitUntil { hosts.count == 2 }
         XCTAssertEqual(hosts.count, 2)
+        XCTAssertEqual(hosts[0].abandonCalls, 1, "the old host is told to release its engines")
     }
 }
