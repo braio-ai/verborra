@@ -42,8 +42,10 @@ struct ErrorReportScrubber: Sendable {
     static let freeTextKeys: Set<String> = ["reason", "error"]
 
     /// Keys allowed only in one category: `from`/`to` are status words in `permissions`, but setting values elsewhere.
+    /// In `update` the host is the one that serves the app's own feed or archive.
     static let extraKeysByCategory: [String: Set<String>] = [
-        LogCategory.permissions.rawValue: ["from", "to"]
+        LogCategory.permissions.rawValue: ["from", "to"],
+        LogCategory.update.rawValue: ["underlyingDomain", "underlyingCode", "host"]
     ]
 
     /// The user's situation, not a defect: sent as a breadcrumb, never as an event.

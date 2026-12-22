@@ -61,6 +61,44 @@ final class UpdateServiceTests: XCTestCase {
         XCTAssertFalse(UpdatePolicy.isRoutineAbort(NSError(domain: "other", code: 1001)))
     }
 
+    /// Error 2001 as Sparkle 2.10.1 builds it for a failed feed fetch: 2001 around 2001 around the cause.
+    private func feedError(cause: NSError?, failingURL: String? = nil) -> NSError {
+        var innerInfo: [String: Any] = [NSLocalizedDescriptionKey: "inner text"]
+        innerInfo[NSUnderlyingErrorKey] = cause
+        innerInfo[NSURLErrorFailingURLErrorKey] = failingURL.flatMap(URL.init(string:))
+        return NSError(domain: SUSparkleErrorDomain, code: 2001, userInfo: [
+            NSLocalizedDescriptionKey: "outer text",
+            NSUnderlyingErrorKey: NSError(domain: SUSparkleErrorDomain, code: 2001, userInfo: innerInfo)
+        ])
+    }
+
+    /// `URLSession` puts a CFNetwork error under its own; the URL error is the one to name.
+    private let offlineError = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet, userInfo: [
+        NSLocalizedDescriptionKey: "offline",
+        NSUnderlyingErrorKey: NSError(domain: "kCFErrorDomainCFNetwork", code: -1009)
+    ])
+
+    func testAbortDetails() {
+        let offline = feedError(cause: offlineError, failingURL: "https://example.com/secret/appcast.xml?q=1")
+        XCTAssertEqual(UpdatePolicy.abortDetails(offline), [
+            "domain": SUSparkleErrorDomain, "code": "2001", "description": "outer text",
+            "underlyingDomain": NSURLErrorDomain, "underlyingCode": "-1009", "underlyingDescription": "offline",
+            "host": "example.com"
+        ])
+        XCTAssertEqual(UpdatePolicy.abortDetails(feedError(cause: nil)), [
+            "domain": SUSparkleErrorDomain, "code": "2001", "description": "outer text",
+            "underlyingDomain": SUSparkleErrorDomain, "underlyingCode": "2001", "underlyingDescription": "inner text"
+        ])
+        let single = NSError(domain: "other", code: 7, userInfo: [NSLocalizedDescriptionKey: "text"])
+        XCTAssertEqual(UpdatePolicy.abortDetails(single), ["domain": "other", "code": "7", "description": "text"])
+    }
+
+    func testIsNetworkAbort() {
+        XCTAssertTrue(UpdatePolicy.isNetworkAbort(feedError(cause: offlineError)))
+        XCTAssertFalse(UpdatePolicy.isNetworkAbort(feedError(cause: nil)), "an HTTP status such as 404 is a failure")
+        XCTAssertFalse(UpdatePolicy.isNetworkAbort(NSError(domain: SUSparkleErrorDomain, code: 2001)))
+    }
+
     func testCanUpdateInPlace() throws {
         let parent = FileManager.default.temporaryDirectory
             .appendingPathComponent("UpdateServiceTests-\(UUID().uuidString)")
