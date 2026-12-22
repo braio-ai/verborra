@@ -7,6 +7,7 @@ import XCTest
 /// Records teardown calls; start paths are never reached by these tests.
 private final class FakeEngineHost: AudioEngineHosting, @unchecked Sendable {
     private(set) var teardownCalls = 0
+    private(set) var abandonCalls = 0
     var currentStep: AudioSetupStep { .idle }
     var isEngineRunning: Bool { false }
 
@@ -27,6 +28,10 @@ private final class FakeEngineHost: AudioEngineHosting, @unchecked Sendable {
     }
 
     func stop() async {}
+
+    func abandon() {
+        abandonCalls += 1
+    }
 }
 
 // MARK: - AudioCaptureHostReuseTests
@@ -67,6 +72,16 @@ final class AudioCaptureHostReuseTests: XCTestCase {
 
         service.prepareHostForStart()
         XCTAssertEqual(hosts.count, 2, "the flag is cleared once a new host exists")
+    }
+
+    /// Issue #46: the old host must release its engine once the hung call returns.
+    func testTimedOutHostIsToldToRelease() {
+        service.noteHostTimedOut()
+        service.prepareHostForStart()
+
+        XCTAssertEqual(hosts[0].abandonCalls, 1)
+        XCTAssertEqual(hosts[0].teardownCalls, 0)
+        XCTAssertEqual(hosts[1].abandonCalls, 0)
     }
 
     func testDeviceDisplayNameIsUsedInsteadOfNumericID() {

@@ -95,6 +95,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     private var host: any AudioEngineHosting
     @ObservationIgnored private let hostFactory: @MainActor () -> any AudioEngineHosting
     @ObservationIgnored private let microphoneStatus: @MainActor () -> PermissionStatus
+    @ObservationIgnored private let isRunningInput: @MainActor () -> Bool
     /// Set when a call on the current host timed out; only then is the host abandoned.
     private nonisolated let hostTimedOut = ManagedAtomic<Bool>(false)
     /// Bumped on every attempt and on cancel; late results from older generations are ignored.
@@ -102,6 +103,14 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
     private nonisolated let activeGeneration = ManagedAtomic<UInt64>(0)
     /// While the engine restarts after a device format change, "engine not running" isn't a disconnect.
     private var isRestartingAfterFormatChange = false
+    /// The host holds this recording's engine. Unlike `_isRecording` it stays set after an auto-stop,
+    /// so the `stopRecording` or `resetRecording` that follows still releases the engine (issue #46).
+    private var holdsEngine = false
+    /// How the last recording or start ended, for `inputLeftOpen`.
+    private var lastExit = "idle"
+    /// One loop for the whole process, owned by the service that ended a recording last: the input state is per
+    /// process, so a service that sits idle must not judge another one's recording.
+    private static var idleChecks: Task<Void, Never>?
     private(set) var lastBluetoothSwitchMs: Double = 0
     private(set) var lastStart = StartInfo()
     /// 0 until the tap sees the first buffer of the current start; set once there with `compareExchange`.
@@ -183,10 +192,12 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
     init(
         hostFactory: @escaping @MainActor () -> any AudioEngineHosting = { AudioEngineHost() },
-        microphoneStatus: @escaping @MainActor () -> PermissionStatus = { PermissionManager.shared.microphoneStatus }
+        microphoneStatus: @escaping @MainActor () -> PermissionStatus = { PermissionManager.shared.microphoneStatus },
+        isRunningInput: @escaping @MainActor () -> Bool = { CoreAudioQuery.isThisProcessRunningInput() }
     ) {
         self.hostFactory = hostFactory
         self.microphoneStatus = microphoneStatus
+        self.isRunningInput = isRunningInput
         self.host = hostFactory()
     }
 
@@ -208,9 +219,16 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         logEngine.info("Audio host abandoned after timeout", metadata: [
             "step": host.currentStep.name
         ])
+        abandonHost()
+        noteExit("hostAbandoned")
+        return true
+    }
+
+    /// Replaces the host; the old one releases its engines once the call that hangs returns.
+    private func abandonHost() {
+        host.abandon()
         host = hostFactory()
         hostTimedOut.store(false, ordering: .releasing)
-        return true
     }
 
     /// Marks the current host as stuck; called from the timeout paths.
@@ -276,6 +294,9 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
         // Reuse a healthy host; replace one whose call timed out
         prepareHostForStart()
+        holdsEngine = false
+        Self.idleChecks?.cancel()
+        Self.idleChecks = nil
 
         generation &+= 1
         let gen = generation
@@ -328,6 +349,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             // Mark as recording after engine started. Issue #28: no wait for the first buffer;
             // an engine that stops before it is caught by `updateLevelsFromAtomic` as a device error.
             _isRecording.store(true, ordering: .releasing)
+            holdsEngine = true
 
             outcome = "ok"
             logRecordingOnDevice(timings: timings)
@@ -357,6 +379,8 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             // Only clean up if this attempt is still the current one; a cancel already did it.
             if activeGeneration.load(ordering: .acquiring) == gen {
                 _isRecording.store(false, ordering: .releasing)
+                holdsEngine = false
+                noteExit("startFailed")
                 removeDeviceFormatListener()
                 stopFileWriting()
                 cleanupBTStabilization()
@@ -387,6 +411,8 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         generation &+= 1
         activeGeneration.store(generation, ordering: .releasing)
         _isRecording.store(false, ordering: .releasing)
+        holdsEngine = false
+        noteExit("cancel")
         host.teardown(generation: nil)
         if let continuation = btStabilizationContinuation {
             btStabilizationContinuation = nil
@@ -496,11 +522,13 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
     func stopRecording() async throws -> Data {
         // Throw if not recording
-        guard _isRecording.load(ordering: .acquiring) else {
+        guard holdsEngine else {
             throw RecordingError.notRecording
         }
 
         _isRecording.store(false, ordering: .releasing)
+        holdsEngine = false
+        noteExit("stop")
 
         let duration = currentDuration
         logAudio.info("stopRecording", metadata: [
@@ -539,12 +567,14 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
     func resetRecording() {
         // Ignore if not recording
-        guard _isRecording.load(ordering: .acquiring) else {
+        guard holdsEngine else {
             logAudio.info("Reset ignored — not recording")
             return
         }
 
         _isRecording.store(false, ordering: .releasing)
+        holdsEngine = false
+        noteExit("reset")
         logAudio.info("resetRecording", metadata: [
             "deviceName": currentDeviceName ?? "Unknown",
             "deviceID": currentDeviceIDForRecording ?? "default"
@@ -621,6 +651,11 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         // Device error detection (engine stopped unexpectedly)
         if !isRestartingAfterFormatChange && !host.isEngineRunning {
             _isRecording.store(false, ordering: .releasing)
+            holdsEngine = false
+            noteExit("deviceError")
+            host.teardown(generation: nil)
+            removeDeviceFormatListener()
+            stopFileWriting()
             let name = currentDeviceName
             logAudio.error("Engine stopped unexpectedly",
                           parameters: ["deviceName": currentDeviceName ?? "Unknown", "deviceID": currentDeviceIDForRecording ?? "default"],
@@ -630,9 +665,38 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
         }
     }
 
+    // MARK: - Idle check (issue #46)
+
+    private func noteExit(_ exit: String) {
+        lastExit = exit
+        startIdleChecks()
+    }
+
+    /// Checks 2 s from now, when the engine must be gone, then every 5 s until the next start.
+    private func startIdleChecks() {
+        Self.idleChecks?.cancel()
+        Self.idleChecks = Task { @MainActor [weak self] in
+            var pause = Duration.seconds(2)
+            while (try? await Task.sleep(for: pause)) != nil, let self {
+                self.closeInputLeftOpen()
+                pause = .seconds(5)
+            }
+        }
+    }
+
+    /// Safety net: nothing records, yet this app holds the microphone, which keeps a Bluetooth headset in its
+    /// call profile. Drops the host, so its engines are released, and reports how the last recording ended.
+    func closeInputLeftOpen() {
+        guard !holdsEngine, !_isRecording.load(ordering: .acquiring), startsInFlight == 0, isRunningInput() else { return }
+        logEngine.error("Microphone input left open", parameters: ["step": lastExit], errorCode: "inputLeftOpen")
+        abandonHost()
+    }
+
     // MARK: - Engine built ahead (issue #28)
 
     func prewarm(deviceID: String?) {
+        // The first call comes at launch, when nothing may be checked yet; later ones follow a wake or a new default input.
+        if warmDeviceID != nil, Self.idleChecks == nil { startIdleChecks() }
         warmDeviceID = .some(deviceID)
         rebuildWarmEngine()
     }
@@ -1031,8 +1095,7 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
 
         // Restart with a fresh engine off the main thread
         if hostTimedOut.load(ordering: .acquiring) {
-            host = hostFactory()
-            hostTimedOut.store(false, ordering: .releasing)
+            abandonHost()
         }
         let restartDeviceID = currentDeviceIDForRecording.flatMap { AudioDeviceID($0) }
         Task { @MainActor in
@@ -1051,6 +1114,8 @@ final class AudioCaptureService: AudioCaptureServiceProtocol {
             } catch {
                 guard self.activeGeneration.load(ordering: .acquiring) == gen else { return }
                 self._isRecording.store(false, ordering: .releasing)
+                self.holdsEngine = false
+                self.noteExit("deviceError")
                 self.host.teardown(generation: gen)
                 self.logBluetooth.error("Failed to restart after format change",
                                         parameters: [
