@@ -152,6 +152,12 @@ struct ErrorReportScrubberTests {
         #expect(payload.kind == .breadcrumb(level: .error))
     }
 
+    /// Issue #56: a region OpenAI does not serve is the user's situation, not a defect.
+    @Test func regionCode_isErrorBreadcrumb() throws {
+        let payload = try #require(scrubber.payload(for: errorEntry(parameters: nil, errorCode: "regionNotSupported")))
+        #expect(payload.kind == .breadcrumb(level: .error))
+    }
+
     @Test func fingerprint_hasNoNumbers() throws {
         let withCode = try #require(scrubber.payload(for: errorEntry(parameters: nil, errorCode: "OSStatus:-50")))
         #expect(withCode.fingerprint == ["audio", "OSStatus:-"])

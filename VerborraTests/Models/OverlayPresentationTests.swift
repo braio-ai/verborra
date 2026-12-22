@@ -79,6 +79,9 @@ final class OverlayPresentationTests: XCTestCase {
                 chatAction: .dismiss),
             Row(id: "spendLimitReached", error: .spendLimitReached, symbol: "exclamationmark.circle",
                 hint: l10n.string("error.spendLimitReached"), action: .dismiss, tintsMicrophone: false,
+                chatAction: .dismiss),
+            Row(id: "regionNotSupported", error: .regionNotSupported, symbol: "exclamationmark.circle",
+                hint: l10n.string("error.regionNotSupported"), action: .dismiss, tintsMicrophone: false,
                 chatAction: .dismiss)
         ]
     }
@@ -173,7 +176,7 @@ final class OverlayPresentationTests: XCTestCase {
         }
     }
 
-    /// Issue #58: both account notices are read in full, in every interface language and in both windows.
+    /// Issues #58 and #56: the account and region notices are read in full, in every interface language and in both windows.
     func testAccountNoticesFitTheWindowAndThePill() throws {
         func width(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight) -> CGFloat {
             (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: weight)]).width
@@ -182,7 +185,8 @@ final class OverlayPresentationTests: XCTestCase {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language.rawValue, ofType: "lproj"))
             let manager = LocalizationManager(language: language, bundle: try XCTUnwrap(Bundle(path: path)))
             for (error, hintKey) in [
-                (RecordingError.outOfCredit, "error.outOfCredit"), (.spendLimitReached, "error.spendLimitReached")
+                (RecordingError.outOfCredit, "error.outOfCredit"), (.spendLimitReached, "error.spendLimitReached"),
+                (.regionNotSupported, "error.regionNotSupported")
             ] {
                 let notice = try XCTUnwrap(OverlayNotice.make(
                     error: error, microphoneGranted: true, phase: .preProcessing, l10n: manager

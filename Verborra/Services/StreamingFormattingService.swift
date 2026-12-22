@@ -256,6 +256,15 @@ final class StreamingFormattingService: StreamingFormattingServiceProtocol {
             )
             return error
         }
+        if RecordingError.isRegionNotSupported(status: status, body: body) {
+            let error = RecordingError.regionNotSupported
+            log.warn(
+                "OpenAI region not supported",
+                metadata: ["code": error.reportCode, "model": model.rawValue, "status": "\(status)"]
+                    .merging(RecordingError.openAIReportParameters(in: body)) { old, _ in old }
+            )
+            return error
+        }
         log.error(
             "Streaming API error",
             parameters: [

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - A recording that stops by itself, at the time limit or after a long silence, is no longer lost.
 - When your OpenAI account is out of credit or has reached its spend limit, Verborra says so at once instead of trying again and showing "Server error: 429".
 - After you switch microphones, for example when you take off a Bluetooth headset, the next dictation starts as fast as usual.
+- When OpenAI does not work in your region, Verborra says so in plain words instead of showing the raw server response.
 
 ## [2.1.0] - 2026-12-02
 

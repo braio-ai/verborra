@@ -324,6 +324,50 @@ final class DictationFlowTests: XCTestCase {
         XCTAssertEqual(vm.state, .error(.outOfCredit))
     }
 
+    // MARK: - A blocked region gets no fallback request (issue #56)
+
+    func test_regionNotSupported_onTheFirstVoiceTurn_makesNoFallbackRequest() async throws {
+        let stream = DFMockStreamingService()
+        stream.streamError = RecordingError.regionNotSupported
+        let formatting = DFMockFormattingService()
+        let (vm, _) = makeViewModel(streamingService: stream, formattingService: formatting)
+        _ = makeSession(on: vm, with: SystemPrompt(name: "P", content: "Base"))
+
+        vm.state = .recording(duration: 3, remaining: 10)
+        vm.stopRecording()
+        try await waitForPipeline(vm)
+
+        XCTAssertEqual(stream.streamChatCalls.count, 1)
+        XCTAssertEqual(formatting.formatCalls, 0)
+        XCTAssertEqual(vm.state, .error(.regionNotSupported))
+    }
+
+    func test_regionNotSupported_onRetryWithKeptAudio_makesNoFallbackRequest() async throws {
+        let stream = DFMockStreamingService()
+        stream.streamError = RecordingError.regionNotSupported
+        let transcription = DFMockTranscriptionService()
+        let formatting = DFMockFormattingService()
+        let (vm, _) = makeViewModel(
+            streamingService: stream, transcriptionService: transcription, formattingService: formatting
+        )
+        _ = makeSession(on: vm, with: SystemPrompt(name: "P", content: "Base"))
+
+        // An empty transcription keeps the audio, so Retry sends it again through `streamFormat`.
+        transcription.mockResult = ""
+        vm.state = .recording(duration: 3, remaining: 10)
+        vm.stopRecording()
+        try await waitForPipeline(vm)
+        XCTAssertEqual(vm.state, .error(.emptyTranscription))
+
+        transcription.mockResult = "hello?"
+        vm.retryFromError()
+        try await waitForPipeline(vm)
+
+        XCTAssertEqual(stream.streamFormatCalls.count, 1)
+        XCTAssertEqual(formatting.formatCalls, 0)
+        XCTAssertEqual(vm.state, .error(.regionNotSupported))
+    }
+
     // MARK: - Response-language override is in-memory only
 
     func test_changeTextLanguage_doesNotPersistToSettings() {
