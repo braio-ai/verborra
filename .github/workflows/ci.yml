@@ -54,4 +54,20 @@ jobs:
           need 'swift'          Package.swift
           exit "$failed"
 
-  # Add the project's build, lint and test jobs here.
+  # Full suite on the free standard runner of a public repo, ad-hoc signed: the runner has no team certificate.
+  # The hardware tests need a real microphone and run only on a developer's Mac (docs/rules/testing.md).
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    concurrency:
+      group: test-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show Xcode
+        run: xcodebuild -version
+      - name: Build and test
+        run: |
+          xcodebuild test -project Verborra.xcodeproj -scheme Verborra -destination platform=macOS \
+            -skip-testing:VerborraTests/WarmEngineHardwareTests \
+            CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
