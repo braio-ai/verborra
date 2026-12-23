@@ -35,7 +35,7 @@ final class UpdateServiceTests: XCTestCase {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
         XCTAssertEqual(
             info["SUFeedURL"] as? String,
-            "https://github.com/dbknv/verborra/releases/latest/download/appcast.xml"
+            "https://github.com/braio-ai/verborra/releases/latest/download/appcast.xml"
         )
         XCTAssertEqual((info["SUScheduledCheckInterval"] as? NSNumber)?.intValue, 86400)
         XCTAssertEqual(info["SUEnableAutomaticChecks"] as? Bool, true)

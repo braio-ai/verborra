@@ -72,7 +72,7 @@ struct AdvancedSettingsTab: View {
                     Text(l10n.string("settings.advanced.analytics.hint"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    if let url = URL(string: "https://github.com/dbknv/verborra/blob/main/docs/usage-statistics.md") {
+                    if let url = URL(string: "https://github.com/braio-ai/verborra/blob/main/docs/usage-statistics.md") {
                         Link(l10n.string("settings.advanced.analytics.details"), destination: url)
                             .font(.caption)
                     }

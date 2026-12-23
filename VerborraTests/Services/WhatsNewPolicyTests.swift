@@ -167,7 +167,7 @@ final class WhatsNewPolicyTests: XCTestCase {
     func testReleaseURL() {
         XCTAssertEqual(
             WhatsNewPolicy.releaseURL(version: "2.1.0-test1"),
-            URL(string: "https://github.com/dbknv/verborra/releases/tag/v2.1.0-test1")
+            URL(string: "https://github.com/braio-ai/verborra/releases/tag/v2.1.0-test1")
         )
     }
 

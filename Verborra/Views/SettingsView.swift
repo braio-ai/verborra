@@ -435,9 +435,9 @@ struct AboutSettingsTab: View {
                 .foregroundStyle(.secondary)
 
             HStack(spacing: 16) {
-                Link(l10n.string("settings.about.documentation"), destination: URL(string: "https://github.com/dbknv/verborra")!)
+                Link(l10n.string("settings.about.documentation"), destination: URL(string: "https://github.com/braio-ai/verborra")!)
                     .font(.caption)
-                Link(l10n.string("settings.about.support"), destination: URL(string: "https://github.com/dbknv/verborra/issues")!)
+                Link(l10n.string("settings.about.support"), destination: URL(string: "https://github.com/braio-ai/verborra/issues")!)
                     .font(.caption)
             }
 
